@@ -391,19 +391,22 @@ export default function Home(){
           <p style={{fontSize:'0.85rem',color:'#f3efe6',marginBottom:'12px',lineHeight:'1.8',textAlign:'center'}}>
             喧囂的世間，每個人都在找尋安放靈魂的角落，這裡是開運、療愈、藝術與和諧於一體的心靈家園，品心&紫墨老師歡迎您的到來！
           </p>
-          <p style={{fontSize:'0.8rem',color:'#d0c5b4',lineHeight:'1.8',marginBottom:'12px'}}>
+          <p style={{fontSize:'0.8rem',color:'#d0c5b4',lineHeight:'1.8',marginBottom:'14px'}}>
             老師十歲繼承家祖爺爺精準測數字絕學，傾於一生對數字、文學、玄學、及各學術類的興趣，藏拙於一身靈性與道行，歷經幾十載世俗的考驗，她清雅脫俗地出落在紅塵萬里天地之間，悉心等待著為值得的人送去福音，將她畢生的學術研究成果，盡心耕織於人類與環境實際需求，廣結善緣、讓福音傳遍千里之外，讓靈慧助人於無形之中。
           </p>
-          <div style={{borderTop:'1px dashed var(--border)',paddingTop:'12px',display:'flex',flexDirection:'column',gap:'8px',fontSize:'0.8rem',lineHeight:'1.8',color:'#f3efe6'}}>
-            <p style={{margin:0}}>
-              <strong style={{color:'var(--gold-l)'}}>精準測數字：</strong>科學邏輯精準測數字，不是民間簡單淺顯拆字的筆畫總和。
-            </p>
-            <p style={{margin:0}}>
-              <strong style={{color:'var(--gold-l)'}}>科學和數合五行：</strong>融合數字和數、自身五行與顏色，不是民間表面的合手機尾數。
-            </p>
-            <p style={{margin:0,color:'var(--gold-l)',fontWeight:'bold'}}>
-              科學和數合五行調和自身磁場，跟民間表面簡單淺顯的筆畫、合手機尾數截然不同，反之亦然！
-            </p>
+          <div style={{borderTop:'1px dashed var(--border)',paddingTop:'14px',display:'flex',flexDirection:'column',gap:'10px',fontSize:'0.8rem',lineHeight:'1.8',color:'#f3efe6'}}>
+            <div style={{display:'flex',alignItems:'flex-start',gap:'8px'}}>
+              <span style={{fontSize:'1rem',lineHeight:'1.5',flexShrink:0}}>🧭</span>
+              <p style={{margin:0}}>
+                <strong style={{color:'var(--gold-l)'}}>精準測數字・科學邏輯引導：</strong>以嚴密的科學邏輯推演數字規律，不同於民間簡單淺顯的拆字筆畫總和，陪您看清問題核心、找回清晰篤定的方向。
+              </p>
+            </div>
+            <div style={{display:'flex',alignItems:'flex-start',gap:'8px'}}>
+              <span style={{fontSize:'1rem',lineHeight:'1.5',flexShrink:0}}>💠</span>
+              <p style={{margin:0}}>
+                <strong style={{color:'var(--gold-l)'}}>科學和數合五行・全面磁場調頻：</strong>跳脫民間表面僅看手機尾數的做法，完整融合整串數字和數、自身五行與顏色配置，透過科學邏輯溫和調和磁場，輔助您穩步提升生活品質與自身運勢。
+              </p>
+            </div>
           </div>
         </section>
 
@@ -448,10 +451,15 @@ export default function Home(){
 
         <section id="services">
           <h3 style={{color:'var(--gold-l)',borderLeft:'3px solid var(--gold)',paddingLeft:'8px',margin:'20px 0 8px 0'}}>紫墨數字風水</h3>
-          <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'10px 14px', textAlign:'center', borderColor:'rgba(212,175,55,0.45)'}}>
-            <p style={{fontSize:'0.88rem', color:'var(--gold-l)', fontWeight:'bold', letterSpacing:'1px', margin:0}}>改變自己，先要改變磁場。</p>
+          <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'12px 14px', borderColor:'rgba(212,175,55,0.55)', background:'rgba(212,175,55,0.08)'}}>
+            <p style={{fontSize:'0.88rem', color:'var(--gold-l)', fontWeight:'bold', letterSpacing:'1px', margin:'0 0 6px 0', textAlign:'center'}}>
+              🎯 輔導重點 ｜ 改變自己，先要改變磁場
+            </p>
+            <p style={{fontSize:'0.78rem', color:'#f3efe6', lineHeight:'1.75', margin:0}}>
+              以<strong>「科學和數合五行」</strong>為核心邏輯，不同於民間單看手機尾數或表面筆畫的做法；由老師親自解析整串數字結構，並對照您的<strong>自身五行與專屬顏色</strong>進行整體調頻，陪您在日常中穩固正向磁場，循序提升生活品質與自身運勢。
+            </p>
           </div>
-          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'10px',paddingLeft:'4px'}}>專業數字風水配置、手機車牌住址選吉與八字命理諮詢服務。</p>
+          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'10px',paddingLeft:'4px'}}>結合科學邏輯與五行調頻，提供手機、車牌、住址與店鋪門牌專屬生旺配置。</p>
           <div className="notice-box" style={{marginTop:'0', marginBottom:'12px'}}>
             <h4 style={{color:'var(--gold-l)',marginBottom:'6px'}}>📌 購買服務注意事項與流程說明</h4>
             <ul style={{paddingLeft:'16px',fontSize:'0.75rem',lineHeight:'1.6'}}>
@@ -560,11 +568,19 @@ export default function Home(){
 
         {/* 🎨 原創開運數位藝術畫專區 */}
         <section id="art">
-          <h3 style={{color:'var(--gold-l)',borderLeft:'3px solid var(--gold)',paddingLeft:'8px',margin:'20px 0 8px 0'}}>原創開運數位藝術畫</h3>
-          <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'10px 14px', textAlign:'center', borderColor:'rgba(212,175,55,0.45)'}}>
-            <p style={{fontSize:'0.88rem', color:'var(--gold-l)', fontWeight:'bold', letterSpacing:'1px', margin:0}}>品心美學 原創數位藝術授權</p>
+          <h3 style={{color:'var(--gold-l)',borderLeft:'3px solid var(--gold)',paddingLeft:'8px',margin:'20px 0 8px 0',display:'flex',alignItems:'center',flexWrap:'wrap',gap:'8px'}}>
+            <span>原創開運數位藝術畫</span>
+            <span style={{fontSize:'0.75rem',background:'rgba(212,175,55,0.18)',border:'1px solid var(--gold)',color:'var(--gold-l)',padding:'2px 8px',borderRadius:'12px',letterSpacing:'1px'}}>五行搭配</span>
+          </h3>
+          <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'12px 14px', borderColor:'rgba(212,175,55,0.55)', background:'rgba(212,175,55,0.08)'}}>
+            <p style={{fontSize:'0.88rem', color:'var(--gold-l)', fontWeight:'bold', letterSpacing:'1px', margin:'0 0 6px 0', textAlign:'center'}}>
+              🌟 輔導重點 ｜ 品心美學・科學五行藝術搭配
+            </p>
+            <p style={{fontSize:'0.78rem', color:'#f3efe6', lineHeight:'1.75', margin:0}}>
+              藝術畫作不只是空間裝飾，更是日常磁場的溫和調頻。每幅原創畫作皆依循<strong>科學邏輯的五行色彩與構圖原理</strong>，結合您的<strong>自身五行屬性、顏色喜用與空間方位</strong>進行搭配，讓好氣場自然融入居家與辦公環境，輔助提升生活品質與自身運勢。
+            </p>
           </div>
-          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>品心美學精選高解析度東方水墨與五行開運藝術掛畫（已自動從雲端同步全部畫作）。</p>
+          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>品心美學原創數位藝術授權｜高解析東方水墨與科學五行開運掛畫（已自動從雲端同步全部畫作）。</p>
           
           <div className="notice-box" style={{marginTop:'0', marginBottom:'15px'}}>
             <h4 style={{color:'var(--gold-l)',marginBottom:'8px'}}>🎨 數位藝術畫空間配置與版權說明</h4>
