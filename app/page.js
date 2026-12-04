@@ -391,9 +391,20 @@ export default function Home(){
           <p style={{fontSize:'0.85rem',color:'#f3efe6',marginBottom:'12px',lineHeight:'1.8',textAlign:'center'}}>
             喧囂的世間，每個人都在找尋安放靈魂的角落，這裡是開運、療愈、藝術與和諧於一體的心靈家園，品心&紫墨老師歡迎您的到來！
           </p>
-          <p style={{fontSize:'0.8rem',color:'#d0c5b4',lineHeight:'1.8'}}>
-            老師十歲繼承家祖爺爺精準測字絕學，傾於一生對數字、文學、玄學、及各學術類的興趣，藏拙於一身靈性與道行，歷經幾十載世俗的考驗，她清雅脫俗地出落在紅塵萬里天地之間，悉心等待著為值得的人送去福音，將她畢生的學術研究成果，盡心耕織於人類與環境實際需求，廣結善緣、讓福音傳遍千里之外，讓靈慧助人於無形之中。
+          <p style={{fontSize:'0.8rem',color:'#d0c5b4',lineHeight:'1.8',marginBottom:'12px'}}>
+            老師十歲繼承家祖爺爺精準測數字絕學，傾於一生對數字、文學、玄學、及各學術類的興趣，藏拙於一身靈性與道行，歷經幾十載世俗的考驗，她清雅脫俗地出落在紅塵萬里天地之間，悉心等待著為值得的人送去福音，將她畢生的學術研究成果，盡心耕織於人類與環境實際需求，廣結善緣、讓福音傳遍千里之外，讓靈慧助人於無形之中。
           </p>
+          <div style={{borderTop:'1px dashed var(--border)',paddingTop:'12px',display:'flex',flexDirection:'column',gap:'8px',fontSize:'0.8rem',lineHeight:'1.8',color:'#f3efe6'}}>
+            <p style={{margin:0}}>
+              <strong style={{color:'var(--gold-l)'}}>精準測數字：</strong>科學邏輯精準測數字，不是民間簡單淺顯拆字的筆畫總和。
+            </p>
+            <p style={{margin:0}}>
+              <strong style={{color:'var(--gold-l)'}}>科學和數合五行：</strong>融合數字和數、自身五行與顏色，不是民間表面的合手機尾數。
+            </p>
+            <p style={{margin:0,color:'var(--gold-l)',fontWeight:'bold'}}>
+              科學和數合五行調和自身磁場，跟民間表面簡單淺顯的筆畫、合手機尾數截然不同，反之亦然！
+            </p>
+          </div>
         </section>
 
         <section id="books">
