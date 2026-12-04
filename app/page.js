@@ -467,9 +467,14 @@ export default function Home(){
         <section id="services">
           <h3 className="section-title">紫墨科學數字美學</h3>
           <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'12px 14px', borderColor:'rgba(212,175,55,0.55)', background:'rgba(212,175,55,0.08)'}}>
-            <p style={{fontSize:'0.88rem', color:'var(--gold-bright)', fontWeight:'800', letterSpacing:'1px', margin:'0 0 6px 0', textAlign:'center'}}>
-              🎯 輔導重點 ｜ 以數調氣・改變自己，先要改變磁場
-            </p>
+            <div style={{textAlign:'center', margin:'0 0 8px 0'}}>
+              <p style={{fontSize:'0.82rem', color:'var(--gold-l)', fontWeight:'700', letterSpacing:'1px', margin:'0 0 2px 0'}}>
+                🎯 輔導重點 ｜ 以數調氣
+              </p>
+              <p style={{fontSize:'0.92rem', color:'var(--gold-bright)', fontWeight:'800', letterSpacing:'1px', margin:0}}>
+                改變自己，先從改變磁場開始
+              </p>
+            </div>
             <p style={{fontSize:'0.78rem', color:'#e6dfd3', lineHeight:'1.75', margin:0}}>
               以<strong>「科學和數合五行」</strong>為核心邏輯，絕不同於民間單看手機尾數或表面拆字筆畫的做法；由老師親自逐一解析整串數字結構，並對照您的<strong>自身五行與專屬色彩</strong>進行整體調頻，以養心養眼的正統科學方法，陪您在日常中穩固正向磁場，循序提升生活品質與發展格局。
             </p>
@@ -588,9 +593,14 @@ export default function Home(){
             <span style={{fontSize:'0.75rem',background:'rgba(212,175,55,0.18)',border:'1px solid var(--gold)',color:'var(--gold-bright)',padding:'2px 8px',borderRadius:'12px',letterSpacing:'1px',textShadow:'none'}}>科學五行搭配</span>
           </h3>
           <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'12px 14px', borderColor:'rgba(212,175,55,0.55)', background:'rgba(212,175,55,0.08)'}}>
-            <p style={{fontSize:'0.88rem', color:'var(--gold-bright)', fontWeight:'800', letterSpacing:'1px', margin:'0 0 6px 0', textAlign:'center'}}>
-              🌟 輔導重點 ｜ 以畫養眼・科學五行美學搭配
-            </p>
+            <div style={{textAlign:'center', margin:'0 0 8px 0'}}>
+              <p style={{fontSize:'0.82rem', color:'var(--gold-l)', fontWeight:'700', letterSpacing:'1px', margin:'0 0 2px 0'}}>
+                🌟 輔導重點 ｜ 以畫養眼
+              </p>
+              <p style={{fontSize:'0.92rem', color:'var(--gold-bright)', fontWeight:'800', letterSpacing:'1px', margin:0}}>
+                科學五行美學搭配
+              </p>
+            </div>
             <p style={{fontSize:'0.78rem', color:'#e6dfd3', lineHeight:'1.75', margin:0}}>
               藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，在養眼賞心之餘讓舒心氣場自然融入居家與辦公環境，輔助提升生活品質與正向能量。
             </p>
