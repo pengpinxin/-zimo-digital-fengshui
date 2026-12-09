@@ -11,6 +11,7 @@ export default function Home(){
   const [artworks, setArtworks] = useState([]);
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
+  const [showServiceGuide, setShowServiceGuide] = useState(false);
   const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
   const [cPhone, setCPhone] = useState('');
@@ -356,6 +357,16 @@ export default function Home(){
         .wrap{max-width:750px;margin:0 auto;padding:15px;}
         .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:15px;margin-bottom:15px;display:flex;gap:15px;align-items:center;}
         .card img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);}
+        /* 📚 書籍專屬左右平衡橫式卡片（各尺寸手機比例固定） */
+        .book-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:stretch;}
+        .book-left{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0;}
+        .book-left img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;cursor:pointer;}
+        .book-desc{font-size:clamp(10.5px,2.8vw,12.5px);color:#d0c5b4;line-height:1.45;text-align:center;text-wrap:balance;margin:0;}
+        .book-right{display:flex;flex-direction:column;justify-content:center;gap:6px;border-left:1px solid rgba(212,175,55,0.22);padding-left:10px;min-width:0;}
+        .book-title{color:#e6dfd3;font-size:clamp(13px,3.6vw,16px);font-weight:700;text-align:center;white-space:nowrap;line-height:1.25;margin:0;}
+        .book-price{color:var(--gold);font-weight:800;font-size:clamp(13px,3.5vw,15.5px);text-align:center;line-height:1.2;margin-bottom:2px;}
+        .book-right .btn-art-buy{height:32px;font-size:clamp(11px,3vw,12.5px);padding:0 4px;}
+        .book-right .btn-art-link{height:28px;font-size:clamp(10px,2.75vw,11.5px);padding:0 4px;}
         .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px;}
         .s-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;}
         .drawer{position:fixed;top:0;right:-100%;width:100%;max-width:320px;height:100%;background:var(--card);border-left:1px solid var(--border);z-index:1000;padding:15px;transition:0.3s;display:flex;flex-direction:column;overflow-y:auto;}
@@ -406,20 +417,10 @@ export default function Home(){
           <img src="/1792354723564.png" style={{width:'100%',display:'block'}} alt="b" onContextMenu={(e)=>e.preventDefault()} onDragStart={(e)=>e.preventDefault()} />
         </div>
 
-        <div id="vip" style={{background:'rgba(212,175,55,0.08)',border:'1px solid var(--gold)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'12px'}}>
+        <div id="vip" style={{background:'rgba(212,175,55,0.08)',border:'1px solid var(--gold)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'20px'}}>
           <h3 style={{color:'var(--gold-bright)',fontWeight:'800',letterSpacing:'0.8px',marginBottom:'5px',textShadow:'0 0 8px rgba(252,238,167,0.25)'}}>✨ VIP 880 會員專屬福利</h3>
-          <p style={{fontSize:'0.8rem',color:'#d0c5b4',marginBottom:'10px'}}>享有全館學術著作、科學數字配置與原創美學畫作<strong style={{color:'#e6dfd3'}}>終身九折</strong>禮遇！</p>
+          <p style={{fontSize:'0.8rem',color:'#d0c5b4',marginBottom:'10px',textWrap:'balance'}}>享有全館著作、科學數字配置與原創美學畫作<strong style={{color:'#e6dfd3'}}>終身九折</strong>禮遇！</p>
           <button className="btn" onClick={(e)=>addToCart('VIP 880 終身會員方案', 880, 'VIP880', e)}>加入 VIP 880 方案 (NT$ 880)</button>
-        </div>
-
-        {/* 極簡公告：置於 VIP 880 區塊正下方 */}
-        <div style={{background:'rgba(212,175,55,0.06)',border:'1px solid rgba(212,175,55,0.55)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'20px',lineHeight:'1.75'}}>
-          <h3 style={{fontSize:'1.15rem',color:'var(--gold-bright)',fontWeight:'800',marginBottom:'8px',letterSpacing:'1px',textShadow:'0 0 8px rgba(252,238,167,0.22)'}}>
-            <strong>品心美學 ｜ 雙重禮遇：</strong>
-          </h3>
-          <p style={{fontSize:'0.86rem',color:'#e6dfd3',fontWeight:'bold',margin:0}}>
-            <strong>畫區滿 $2,480 送 $1,680 科學數字配置服務；服務滿 $1,680 送官網 4K 原創美學畫作任選乙幅，下單備註即可領取。</strong>
-          </p>
         </div>
 
         {/* 第一核心：創立初衷（品牌科學系統根基） */}
@@ -463,37 +464,49 @@ export default function Home(){
           <h3 className="section-title">學術文學著作</h3>
           <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>以文養心｜彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。</p>
 
-          <div className="card">
-            <img src="/1792440195898.jpg" alt="b1" onClick={()=>setActiveImage('/1792440195898.jpg')} style={{cursor:'pointer'}} onContextMenu={(e)=>e.preventDefault()} onDragStart={(e)=>e.preventDefault()} />
-            <div style={{flex:1}}>
-              <h4 style={{color:'#e6dfd3'}}>生命的出口</h4>
-              <div style={{color:'var(--gold)',fontWeight:'bold'}}>NT$ 269</div>
-              <p style={{fontSize:'0.8rem',color:'#d0c5b4'}}>心靈轉折與思維突圍經典力作。</p>
-              <div style={{display:'flex',gap:'6px',marginTop:'8px',flexWrap:'wrap'}}>
-                <button type="button" className="btn-art-buy" style={{width:'auto',padding:'0 14px'}} onClick={(e)=>addToCart('生命的出口', 269, 'book-exit', e)}>加入購物車</button>
-                <button type="button" className="btn-art-link" style={{width:'auto',padding:'0 12px'}} onClick={()=>{
-                  const url = window.location.origin + '/exit';
-                  navigator.clipboard.writeText(url);
-                  alert('已複製《生命的出口》專屬分頁連結！');
-                }}>🔗 複製專屬連結</button>
-              </div>
+          <div className="book-card">
+            <div className="book-left">
+              <img
+                src="/1792440195898.jpg"
+                alt="b1"
+                onClick={()=>setActiveImage('/1792440195898.jpg')}
+                onContextMenu={(e)=>e.preventDefault()}
+                onDragStart={(e)=>e.preventDefault()}
+              />
+              <p className="book-desc">心靈轉折與思維突圍經典力作。</p>
+            </div>
+            <div className="book-right">
+              <h4 className="book-title">生命的出口</h4>
+              <div className="book-price">NT$ 269</div>
+              <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('生命的出口', 269, 'book-exit', e)}>加入購物車</button>
+              <button type="button" className="btn-art-link" onClick={()=>{
+                const url = window.location.origin + '/exit';
+                navigator.clipboard.writeText(url);
+                alert('已複製《生命的出口》專屬分頁連結！');
+              }}>🔗 複製專屬連結</button>
             </div>
           </div>
 
-          <div className="card">
-            <img src="/1792450518058.jpg" alt="b2" onClick={()=>setActiveImage('/1792450518058.jpg')} style={{cursor:'pointer'}} onContextMenu={(e)=>e.preventDefault()} onDragStart={(e)=>e.preventDefault()} />
-            <div style={{flex:1}}>
-              <h4 style={{color:'#e6dfd3'}}>進階思維的後裔</h4>
-              <div style={{color:'var(--gold)',fontWeight:'bold'}}>NT$ 269</div>
-              <p style={{fontSize:'0.8rem',color:'#d0c5b4'}}>開啟高維度邏輯思維與人生格局。</p>
-              <div style={{display:'flex',gap:'6px',marginTop:'8px',flexWrap:'wrap'}}>
-                <button type="button" className="btn-art-buy" style={{width:'auto',padding:'0 14px'}} onClick={(e)=>addToCart('進階思維的後裔', 269, 'book-descendant', e)}>加入購物車</button>
-                <button type="button" className="btn-art-link" style={{width:'auto',padding:'0 12px'}} onClick={()=>{
-                  const url = window.location.origin + '/descendant';
-                  navigator.clipboard.writeText(url);
-                  alert('已複製《進階思維的後裔》專屬分頁連結！');
-                }}>🔗 複製專屬連結</button>
-              </div>
+          <div className="book-card">
+            <div className="book-left">
+              <img
+                src="/1792450518058.jpg"
+                alt="b2"
+                onClick={()=>setActiveImage('/1792450518058.jpg')}
+                onContextMenu={(e)=>e.preventDefault()}
+                onDragStart={(e)=>e.preventDefault()}
+              />
+              <p className="book-desc">開啟高維度邏輯思維與人生格局。</p>
+            </div>
+            <div className="book-right">
+              <h4 className="book-title">進階思維的後裔</h4>
+              <div className="book-price">NT$ 269</div>
+              <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('進階思維的後裔', 269, 'book-descendant', e)}>加入購物車</button>
+              <button type="button" className="btn-art-link" onClick={()=>{
+                const url = window.location.origin + '/descendant';
+                navigator.clipboard.writeText(url);
+                alert('已複製《進階思維的後裔》專屬分頁連結！');
+              }}>🔗 複製專屬連結</button>
             </div>
           </div>
         </section>
@@ -515,16 +528,28 @@ export default function Home(){
             </p>
           </div>
           <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'10px',paddingLeft:'4px'}}>結合嚴謹的科學和數邏輯與五行色彩調頻，提供手機、車牌、住址與店鋪門牌一對一專屬數字配置。</p>
-          <div className="notice-box" style={{marginTop:'0', marginBottom:'12px'}}>
-            <h4 style={{color:'var(--gold-l)',marginBottom:'6px'}}>📌 購買服務注意事項與流程說明</h4>
-            <ul style={{paddingLeft:'16px',fontSize:'0.75rem',lineHeight:'1.6'}}>
-              <li><strong>1. 預約流程：</strong>手機、車牌、住址、店鋪專屬科學數字配置，須請您先自行向相關單位申請或初步選定您喜歡的 3～5 組候選號碼，再透過預約表單提供給紫墨老師，老師將為您進行人工深度和數解析與最終平衡配置！</li>
-              <li><strong>2. 專業鑑定聲明：</strong>經過老師科學和數分析之後，如若您的原生號碼本身即與您的自身五行高度契合、結構平衡，便是最理想的數字配置，無須額外更換；然而，老師同樣會收取您的專業分析費用。因為這是耗費大量心力的人工深度諮詢服務，還請貴賓尊重正統學術與專業推演的價值。</li>
-              <li><strong>3. 服務性質與鑑賞期例外：</strong>本服務屬「例外商品類別」，不適用 7 天鑑賞期法規（屬依消費者要求所為之客製化給付，及非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供）。確認開始執行後，恕不接受無理由退款。</li>
-              <li><strong>4. 理性參考：</strong>所有科學數字配置與磁場調頻旨在輔助提升生活品質、思緒清明與日常狀態，自身踏實努力與正向心念亦為成就之本。</li>
-              <li><strong>5. 備註填寫：</strong>購買服務請在備註欄位填寫您的出生年月日時（用以核對個人五行屬性），及現有號碼與欲評估更換的候選號碼，謝謝您！</li>
-            </ul>
-          </div>
+
+          <button
+            type="button"
+            className="art-guide-toggle"
+            onClick={() => setShowServiceGuide(prev => !prev)}
+            aria-expanded={showServiceGuide}
+          >
+            <span>📌 購買服務注意事項與流程說明</span>
+            <span style={{flexShrink:0,color:'var(--gold-bright)',fontSize:'0.72rem'}}>{showServiceGuide ? '收合 ▴' : '展開 ▾'}</span>
+          </button>
+
+          {showServiceGuide && (
+            <div className="notice-box" style={{marginTop:'-4px', marginBottom:'12px'}}>
+              <ul style={{listStyle:'none',paddingLeft:'0',fontSize:'0.75rem',lineHeight:'1.65'}}>
+                <li><strong>1. 預約流程：</strong>手機、車牌、住址、店鋪專屬科學數字配置，須請您先自行向相關單位申請或初步選定您喜歡的 3～5 組候選號碼，再透過預約表單提供給紫墨老師，老師將為您進行人工深度和數解析與最終平衡配置！</li>
+                <li><strong>2. 專業鑑定聲明：</strong>經過老師科學和數分析之後，如若您的原生號碼本身即與您的自身五行高度契合、結構平衡，便是最理想的數字配置，無須額外更換；然而，老師同樣會收取您的專業分析費用。因為這是耗費大量心力的人工深度諮詢服務，還請貴賓尊重正統學術與專業推演的價值。</li>
+                <li><strong>3. 服務性質與鑑賞期例外：</strong>本服務屬「例外商品類別」，不適用 7 天鑑賞期法規（屬依消費者要求所為之客製化給付，及非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供）。確認開始執行後，恕不接受無理由退款。</li>
+                <li><strong>4. 理性參考：</strong>所有科學數字配置與磁場調頻旨在輔助提升生活品質、思緒清明與日常狀態，自身踏實努力與正向心念亦為成就之本。</li>
+                <li><strong>5. 備註填寫：</strong>購買服務請在備註欄位填寫您的出生年月日時（用以核對個人五行屬性），及現有號碼與欲評估更換的候選號碼，謝謝您！</li>
+              </ul>
+            </div>
+          )}
 
           <div className="grid">
             <div className="s-card">
@@ -534,7 +559,7 @@ export default function Home(){
                   <span>手機數字配置</span>
                 </h4>
                 <div style={{color:'var(--gold)',fontWeight:'bold'}}>NT$ 1,680</div>
-                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>科學和數調頻，穩固日常磁場。</p>
+                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>科學和數調頻，穩固磁場。</p>
               </div>
               <div className="art-btn-group">
                 <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('手機數字配置', 1680, 'service-phone', e)}>選購專屬配置</button>
@@ -553,7 +578,7 @@ export default function Home(){
                   <span>車牌數字配置</span>
                 </h4>
                 <div style={{color:'var(--gold)',fontWeight:'bold'}}>NT$ 1,880</div>
-                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>合五行校準，守護出行平順。</p>
+                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>合五行校準，出行平順。</p>
               </div>
               <div className="art-btn-group">
                 <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('車牌數字配置', 1880, 'service-car', e)}>選購專屬配置</button>
@@ -572,7 +597,7 @@ export default function Home(){
                   <span>住址門牌配置</span>
                 </h4>
                 <div style={{color:'var(--gold)',fontWeight:'bold'}}>NT$ 3,680</div>
-                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>空間數理平衡，打造舒心氣場。</p>
+                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>空間數理平衡，舒心氣場。</p>
               </div>
               <div className="art-btn-group">
                 <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('住址門牌配置', 3680, 'service-address', e)}>選購專屬配置</button>
@@ -591,7 +616,7 @@ export default function Home(){
                   <span>店鋪門牌配置</span>
                 </h4>
                 <div style={{color:'var(--gold)',fontWeight:'bold'}}>NT$ 5,680</div>
-                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>商業磁場佈局，凝聚穩健格局。</p>
+                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>商業磁場佈局，穩健格局。</p>
               </div>
               <div className="art-btn-group">
                 <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('店鋪門牌配置', 5680, 'service-store', e)}>選購專屬配置</button>
@@ -608,14 +633,26 @@ export default function Home(){
         {/* 📞 聯絡方式區塊 */}
         <section id="contact">
           <h3 className="section-title">生命值得更好地待遇</h3>
-          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'10px',paddingLeft:'4px'}}>官方私域引流與專屬預約管道</p>
+          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'10px',paddingLeft:'4px'}}>專屬預約與官方聯繫管道</p>
           <div className="notice-box" style={{marginTop:'0', marginBottom:'12px'}}>
             <h4 style={{color:'var(--gold-l)',marginBottom:'6px'}}>📞 聯絡方式與預約專線</h4>
             <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>服務老師：</strong>彭品心 (紫墨老師)</p>
             <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>服務電話：</strong><a href="tel:0228323010" style={{color:'var(--gold-l)',textDecoration:'none'}}>02-28323010</a></p>
             <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>預約電話：</strong><a href="tel:0987955906" style={{color:'var(--gold-l)',textDecoration:'none'}}>0987-955-906</a></p>
-            <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>官方 LINE ID：</strong>0987955906</p>
-            <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>電子信箱：</strong>aaa0987955906aaa@gmail.com</p>
+            <p style={{fontSize:'0.8rem',margin:'6px 0'}}>
+              <strong>官方 LINE ID：</strong>
+              <button
+                type="button"
+                onClick={() => {
+                  navigator.clipboard.writeText('0987955906');
+                  alert('已複製官方 LINE ID：0987955906');
+                }}
+                style={{background:'none',border:'none',color:'var(--gold-l)',textDecoration:'underline',cursor:'pointer',fontSize:'0.8rem',padding:0}}
+              >
+                0987955906（點擊複製）
+              </button>
+            </p>
+            <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{color:'var(--gold-l)',textDecoration:'none'}}>aaa0987955906aaa@gmail.com</a></p>
             <p style={{fontSize:'0.8rem',margin:'6px 0'}}><strong>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{color:'var(--gold-l)',textDecoration:'underline'}}>https://www.facebook.com/pengpinxin/</a></p>
             <p style={{fontSize:'0.8rem',margin:'8px 0 0 0',borderTop:'1px dashed var(--border)',paddingTop:'8px'}}><strong>工作時間：</strong>早上 10 點至晚上 10 點</p>
           </div>
@@ -770,7 +807,9 @@ export default function Home(){
                       />
                       <span style={{position:'absolute',bottom:'4px',right:'4px',fontSize:'0.55rem',background:'rgba(0,0,0,0.7)',color:'#e6dfd3',padding:'2px 4px',borderRadius:'3px'}}>品心美學</span>
                     </div>
-                    <div style={{color:'#8f8474',fontSize:'0.62rem',letterSpacing:'0.5px',marginBottom:'2px',wordBreak:'break-all'}}>{item.name}</div>
+                    <div style={{color:'#8f8474',fontSize:'0.62rem',letterSpacing:'0.5px',marginBottom:'2px',wordBreak:'break-all'}}>
+                      {item.name.replace(/^Screenshot[\s_-]*/i, '')}
+                    </div>
                     <h4 style={{color:'var(--gold-l)',fontSize:'0.82rem',letterSpacing:'1px'}}>{item.category || '科學五行美學'}</h4>
                   </div>
 
