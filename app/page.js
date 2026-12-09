@@ -2,11 +2,16 @@
 import { useState, useEffect } from 'react';
 
 const META_PIXEL_ID = '2001571467480785';
+const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
+const ITEMS_PER_PAGE = 20;
 
 export default function Home(){
   const [cart, setCart] = useState([]);
   const [isVip, setIsVip] = useState(false);
   const [artworks, setArtworks] = useState([]);
+  const [activeCategory, setActiveCategory] = useState('全部畫作');
+  const [currentPage, setCurrentPage] = useState(1);
+  const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
   const [cPhone, setCPhone] = useState('');
   const [cEmail, setCEmail] = useState('');
@@ -80,10 +85,12 @@ export default function Home(){
     if (targetArt) {
       const targetIdx = artworks.findIndex(item => item.name === targetArt);
       if (targetIdx !== -1) {
+        setActiveCategory('全部畫作');
+        setCurrentPage(Math.floor(targetIdx / ITEMS_PER_PAGE) + 1);
         setHighlightedArt(targetArt);
         setTimeout(() => {
-          document.getElementById('art-card-' + targetIdx)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }, 300);
+          document.getElementById('art-card-' + encodeURIComponent(targetArt))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 350);
       }
     }
   }, [artworks]);
@@ -187,13 +194,13 @@ export default function Home(){
   };
 
   const handleCheckout = async () => {
-    if(!cName || !cPhone || !cEmail || !cAddress){ 
-      alert('請完整填寫收件與聯絡資訊'); 
-      return; 
+    if(!cName || !cPhone || !cEmail || !cAddress){
+      alert('請完整填寫收件與聯絡資訊');
+      return;
     }
-    if(cart.length === 0){ 
-      alert('購物車是空的'); 
-      return; 
+    if(cart.length === 0){
+      alert('購物車是空的');
+      return;
     }
     if(!agreedTerms){
       alert('請先勾選同意「授權條款與例外商品不適用 7 天鑑賞期聲明」再送出訂單');
@@ -287,6 +294,26 @@ export default function Home(){
   const openMenu = () => document.getElementById('menu')?.classList.add('open');
   const closeMenu = () => document.getElementById('menu')?.classList.remove('open');
 
+  const handleSelectCategory = (cat) => {
+    setActiveCategory(cat);
+    setCurrentPage(1);
+  };
+
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    document.getElementById('art-gallery-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const filteredArtworks = activeCategory === '全部畫作'
+    ? artworks
+    : artworks.filter(item => item.category === activeCategory);
+  const totalPages = Math.max(1, Math.ceil(filteredArtworks.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(currentPage, totalPages);
+  const paginatedArtworks = filteredArtworks.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
+
   const subtotal = cart.reduce((s, i) => s + i.price, 0);
   const isFullDiscount = subtotal >= 5000;
   const hasDiscount = isVip || isFullDiscount;
@@ -318,6 +345,14 @@ export default function Home(){
         .btn-art-buy{width:100%;height:34px;padding:0 8px;border-radius:14px;background:#1a1714 !important;color:#f3e5ab !important;border:1px solid #d4af37 !important;font-size:0.75rem;font-weight:700;letter-spacing:0.4px;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;cursor:pointer;}
         .btn-art-buy:active{background:#2f281f !important;}
         .btn-art-link{width:100%;height:30px;padding:0 8px;border-radius:14px;background:transparent !important;color:#d0c5b4 !important;border:1px solid rgba(212,175,55,0.4) !important;font-size:0.7rem;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;cursor:pointer;}
+        /* 📂 畫區分類頁籤、說明收合與分頁 */
+        .art-guide-toggle{width:100%;background:rgba(212,175,55,0.06) !important;border:1px solid var(--border) !important;color:var(--gold-l) !important;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;font-weight:700;text-align:left;cursor:pointer;}
+        .art-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 8px 0;}
+        .art-tab{padding:8px 2px;border-radius:8px;background:#24201c !important;border:1px solid rgba(212,175,55,0.45) !important;color:#f3e5ab !important;font-size:clamp(10px,2.9vw,13px);font-weight:700;letter-spacing:0;text-align:center;white-space:nowrap;cursor:pointer;transition:0.2s;}
+        .art-tab.active{background:linear-gradient(135deg,#d4af37,#b59226) !important;color:#1a1714 !important;border-color:#fceea7 !important;box-shadow:0 0 10px rgba(212,175,55,0.35);}
+        .art-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 22px 0;}
+        .art-page-btn{padding:7px 14px;border-radius:14px;background:#24201c !important;border:1px solid var(--gold) !important;color:#f3e5ab !important;font-size:0.76rem;font-weight:700;cursor:pointer;}
+        .art-page-btn:disabled{opacity:0.35;cursor:not-allowed;}
         .wrap{max-width:750px;margin:0 auto;padding:15px;}
         .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:15px;margin-bottom:15px;display:flex;gap:15px;align-items:center;}
         .card img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);}
@@ -370,7 +405,7 @@ export default function Home(){
         <div style={{width:'100%',borderRadius:'8px',overflow:'hidden',border:'1px solid var(--border)',marginBottom:'15px'}}>
           <img src="/1792354723564.png" style={{width:'100%',display:'block'}} alt="b" onContextMenu={(e)=>e.preventDefault()} onDragStart={(e)=>e.preventDefault()} />
         </div>
-        
+
         <div id="vip" style={{background:'rgba(212,175,55,0.08)',border:'1px solid var(--gold)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'12px'}}>
           <h3 style={{color:'var(--gold-bright)',fontWeight:'800',letterSpacing:'0.8px',marginBottom:'5px',textShadow:'0 0 8px rgba(252,238,167,0.25)'}}>✨ VIP 880 會員專屬福利</h3>
           <p style={{fontSize:'0.8rem',color:'#d0c5b4',marginBottom:'10px'}}>享有全館學術著作、科學數字配置與原創美學畫作<strong style={{color:'#e6dfd3'}}>終身九折</strong>禮遇！</p>
@@ -427,7 +462,7 @@ export default function Home(){
         <section id="books">
           <h3 className="section-title">學術文學著作</h3>
           <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>以文養心｜彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。</p>
-          
+
           <div className="card">
             <img src="/1792440195898.jpg" alt="b1" onClick={()=>setActiveImage('/1792440195898.jpg')} style={{cursor:'pointer'}} onContextMenu={(e)=>e.preventDefault()} onDragStart={(e)=>e.preventDefault()} />
             <div style={{flex:1}}>
@@ -490,7 +525,7 @@ export default function Home(){
               <li><strong>5. 備註填寫：</strong>購買服務請在備註欄位填寫您的出生年月日時（用以核對個人五行屬性），及現有號碼與欲評估更換的候選號碼，謝謝您！</li>
             </ul>
           </div>
-          
+
           <div className="grid">
             <div className="s-card">
               <div>
@@ -592,6 +627,7 @@ export default function Home(){
             <span>原創科學五行美學畫</span>
             <span style={{fontSize:'0.75rem',background:'rgba(212,175,55,0.18)',border:'1px solid var(--gold)',color:'var(--gold-bright)',padding:'2px 8px',borderRadius:'12px',letterSpacing:'1px',textShadow:'none'}}>科學五行搭配</span>
           </h3>
+
           <div className="notice-box" style={{marginTop:'0', marginBottom:'10px', padding:'12px 14px', borderColor:'rgba(212,175,55,0.55)', background:'rgba(212,175,55,0.08)'}}>
             <div style={{textAlign:'center', margin:'0 0 8px 0'}}>
               <p style={{fontSize:'0.82rem', color:'var(--gold-l)', fontWeight:'700', letterSpacing:'1px', margin:'0 0 2px 0'}}>
@@ -605,101 +641,137 @@ export default function Home(){
               藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，在養眼賞心之餘讓舒心氣場自然融入居家與辦公環境，輔助提升生活品質與正向能量。
             </p>
           </div>
-          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>品心美學原創數位藝術授權｜高解析東方水墨與科學五行美學掛畫（已自動從雲端同步全部畫作）。</p>
-          
-          <div className="notice-box" style={{marginTop:'0', marginBottom:'15px'}}>
-            <h4 style={{color:'var(--gold-l)',marginBottom:'8px'}}>🎨 數位藝術畫空間配置與版權說明</h4>
-            <p style={{fontSize:'0.8rem',lineHeight:'1.7',color:'#e6dfd3',marginBottom:'10px'}}>
-              品心美學科學五行數位藝術畫作，不僅適用於<strong>客廳、玄關、房間、餐廳、書房</strong>等居家空間，更是<strong>送人首選、豪宅首選</strong>，亦是傳遞心意與情感交流的雅緻之禮。高解析原圖檔購買後可永久保存，享有自由選框搭配的空間優勢，並可透過線上網路輕鬆印製畫作，依空間自由挑選做框規格與大小比例。
-            </p>
-            <p style={{fontSize:'0.8rem',lineHeight:'1.7',color:'#e6dfd3',marginBottom:'12px'}}>
-              全系列提供 <strong>4K（5,000 像素以上）</strong> 與 <strong>8K（10,000 像素以上）</strong> 稀缺高解析原檔（直式／橫式），遠超一般網路縮圖；除了居家珍藏與禮贈，亦具有廣泛商用價值，適用於<strong>總裁與領導辦公室、茶舍、餐廳，以及各行各業開業典禮增彩</strong>，為空間注入溫潤氣場與生生不息的格局。
-            </p>
 
-            <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
-              <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'4px'}}>📩 數位藝術典藏與寄送</p>
-              <p style={{fontSize:'0.78rem',lineHeight:'1.6',color:'#d0c5b4'}}>
-                付款確認後，專人將透過電子郵件直接寄送未壓縮超高畫質原圖大檔，請確保填寫正確的 Email 地址以利接收。
+          <button
+            type="button"
+            className="art-guide-toggle"
+            onClick={() => setShowArtGuide(prev => !prev)}
+            aria-expanded={showArtGuide}
+          >
+            <span>🎨 空間配置、4K／8K 輸出規格、裝裱與版權說明</span>
+            <span style={{flexShrink:0,color:'var(--gold-bright)',fontSize:'0.72rem'}}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
+          </button>
+
+          {showArtGuide && (
+            <div className="notice-box" style={{marginTop:'-4px', marginBottom:'14px'}}>
+              <p style={{fontSize:'0.8rem',lineHeight:'1.7',color:'#e6dfd3',marginBottom:'10px'}}>
+                品心美學科學五行數位藝術畫作，不僅適用於<strong>客廳、玄關、房間、餐廳、書房</strong>等居家空間，更是<strong>送人首選、豪宅首選</strong>，亦是傳遞心意與情感交流的雅緻之禮。高解析原圖檔購買後可永久保存，享有自由選框搭配的空間優勢，並可透過線上網路輕鬆印製畫作，依空間自由挑選做框規格與大小比例。
               </p>
-            </div>
-
-            <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
-              <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'6px'}}>🖥️ 稀缺超高像素・科學無損輸出規格指南</p>
-              <ul style={{paddingLeft:'16px',fontSize:'0.78rem',lineHeight:'1.65',color:'#d0c5b4'}}>
-                <li>
-                  <strong style={{color:'var(--gold-l)'}}>4K 高清珍藏版（5,000 像素以上）｜NT$ 1,280：</strong>
-                  依藝術微噴科學標準實算，300 DPI 微距細節達 <strong>42 cm</strong>、畫廊級 150 DPI 無損直出約 <strong>85 cm</strong>，客廳沙發牆觀賞標準（100–120 DPI）最高可無損印製 <strong>105～127 cm</strong>（適用：居家客廳沙發牆、書房、主臥、玄關）。
-                </li>
-                <li>
-                  <strong style={{color:'var(--gold-l)'}}>8K 巨幅大師版（10,000 像素以上）｜NT$ 2,480：</strong>
-                  市場罕見萬級像素原檔！300 DPI 微距細節達 <strong>85 cm</strong>、畫廊級 150 DPI 無損直出高達 <strong>169 cm</strong>，大廳遠距觀賞標準（100–120 DPI）可無損印製 <strong>210～254 cm 巨幅主牆</strong>，放大依然筆觸清晰絕不馬賽克（適用：挑高客廳、豪宅、企業辦公室主位、商業空間）。
-                </li>
-                <li>建議選擇<strong>藝術微噴（Giclée）</strong>輸出以呈現最佳墨韻與層次。</li>
-              </ul>
-            </div>
-
-            <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
-              <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'6px'}}>🖼️ 客製化裝裱與印製建議</p>
-              <ul style={{paddingLeft:'16px',fontSize:'0.78rem',lineHeight:'1.6',color:'#d0c5b4'}}>
-                <li>1. 推薦選擇側邊包邊（Canvas Wrap）的無框畫，展現藝術品完整氣韻。</li>
-                <li>2. 建議選用化纖油畫布（Polyester Canvas）或純棉藝術油畫布（Cotton Canvas）。</li>
-                <li>3. 4K 建議至蝦皮購物平台搜尋「客製化無框畫」服務，並直接將檔案傳給店家詢價與訂製。</li>
-                <li>4. 8K 以上建議 Google 搜尋本地大型印刷廠客製化印製與裝裱服務，並直接將檔案傳給店家詢價與訂製。</li>
-                <li>5. 避免陽光直射與潮濕環境，以保護作品長久保存。</li>
-              </ul>
-            </div>
-
-            <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
-              <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'6px'}}>📜 個人居家使用 vs. 商業空間授權條款</p>
-              <ul style={{paddingLeft:'16px',fontSize:'0.78rem',lineHeight:'1.65',color:'#d0c5b4'}}>
-                <li>
-                  <strong style={{color:'var(--gold-l)'}}>個人居家珍藏授權（官網 4K／8K 直接選購適用）：</strong>
-                  限購買者本人於居家空間（客廳、玄關、書房、臥室、餐廳）自用輸出裝裱，或作為非營利性質之私人禮贈。嚴禁將原圖檔轉售、重製實體畫作販售、用於商品包裝／廣告投放／品牌商標，或上傳至公開圖庫及 AI 模型訓練。
-                </li>
-                <li>
-                  <strong style={{color:'var(--gold-l)'}}>商業空間與企業專案授權（需另行洽詢授權）：</strong>
-                  舉凡企業與總裁辦公室、飯店、茶舍、餐廳、診所、商業會館陳列、室內設計專案採購、開業批量印製，或客製化專屬商用圖案，請加入官方 LINE（0987955906）或來信洽詢專案報價與書面授權書。
-                </li>
-                <li>
-                  <strong style={{color:'var(--gold-l)'}}>著作權歸屬：</strong>
-                  本站所有科學五行美學畫作之完整著作權均永久歸屬「品心美學／彭品心老師」所有；購買僅取得對應範圍之非專屬使用授權，而非買斷完整版權。
-                </li>
-              </ul>
-            </div>
-
-            <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px'}}>
-              <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'4px'}}>⚠️ 數位商品不適用 7 天鑑賞期聲明</p>
-              <p style={{fontSize:'0.78rem',lineHeight:'1.65',color:'#e6dfd3'}}>
-                <strong>此商品屬「例外商品類別」，不適用 7 天鑑賞期法規。</strong>非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供。高解析原圖大檔一經 Email 寄出即完成交付，恕不接受退換貨或退款。
+              <p style={{fontSize:'0.8rem',lineHeight:'1.7',color:'#e6dfd3',marginBottom:'12px'}}>
+                全系列提供 <strong>4K（5,000 像素以上）</strong> 與 <strong>8K（10,000 像素以上）</strong> 稀缺高解析原檔（直式／橫式），遠超一般網路縮圖；除了居家珍藏與禮贈，亦具有廣泛商用價值，適用於<strong>總裁與領導辦公室、茶舍、餐廳，以及各行各業開業典禮增彩</strong>，為空間注入溫潤氣場與生生不息的格局。
               </p>
+
+              <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
+                <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'4px'}}>📩 數位藝術典藏與寄送</p>
+                <p style={{fontSize:'0.78rem',lineHeight:'1.6',color:'#d0c5b4'}}>
+                  付款確認後，專人將透過電子郵件直接寄送未壓縮超高畫質原圖大檔，請確保填寫正確的 Email 地址以利接收。
+                </p>
+              </div>
+
+              <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
+                <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'6px'}}>🖥️ 稀缺超高像素・科學無損輸出規格指南</p>
+                <ul style={{paddingLeft:'16px',fontSize:'0.78rem',lineHeight:'1.65',color:'#d0c5b4'}}>
+                  <li>
+                    <strong style={{color:'var(--gold-l)'}}>4K 高清珍藏版（5,000 像素以上）｜NT$ 1,280：</strong>
+                    依藝術微噴科學標準實算，300 DPI 微距細節達 <strong>42 cm</strong>、畫廊級 150 DPI 無損直出約 <strong>85 cm</strong>，客廳沙發牆觀賞標準（100–120 DPI）最高可無損印製 <strong>105～127 cm</strong>（適用：居家客廳沙發牆、書房、主臥、玄關）。
+                  </li>
+                  <li>
+                    <strong style={{color:'var(--gold-l)'}}>8K 巨幅大師版（10,000 像素以上）｜NT$ 2,480：</strong>
+                    市場罕見萬級像素原檔！300 DPI 微距細節達 <strong>85 cm</strong>、畫廊級 150 DPI 無損直出高達 <strong>169 cm</strong>，大廳遠距觀賞標準（100–120 DPI）可無損印製 <strong>210～254 cm 巨幅主牆</strong>，放大依然筆觸清晰絕不馬賽克（適用：挑高客廳、豪宅、企業辦公室主位、商業空間）。
+                  </li>
+                  <li>建議選擇<strong>藝術微噴（Giclée）</strong>輸出以呈現最佳墨韻與層次。</li>
+                </ul>
+              </div>
+
+              <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
+                <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'6px'}}>🖼️ 客製化裝裱與印製建議</p>
+                <ul style={{paddingLeft:'16px',fontSize:'0.78rem',lineHeight:'1.6',color:'#d0c5b4'}}>
+                  <li>1. 推薦選擇側邊包邊（Canvas Wrap）的無框畫，展現藝術品完整氣韻。</li>
+                  <li>2. 建議選用化纖油畫布（Polyester Canvas）或純棉藝術油畫布（Cotton Canvas）。</li>
+                  <li>3. 4K 建議至蝦皮購物平台搜尋「客製化無框畫」服務，並直接將檔案傳給店家詢價與訂製。</li>
+                  <li>4. 8K 以上建議 Google 搜尋本地大型印刷廠客製化印製與裝裱服務，並直接將檔案傳給店家詢價與訂製。</li>
+                  <li>5. 避免陽光直射與潮濕環境，以保護作品長久保存。</li>
+                </ul>
+              </div>
+
+              <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px',marginBottom:'10px'}}>
+                <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'6px'}}>📜 個人居家使用 vs. 商業空間授權條款</p>
+                <ul style={{paddingLeft:'16px',fontSize:'0.78rem',lineHeight:'1.65',color:'#d0c5b4'}}>
+                  <li>
+                    <strong style={{color:'var(--gold-l)'}}>個人居家珍藏授權（官網 4K／8K 直接選購適用）：</strong>
+                    限購買者本人於居家空間（客廳、玄關、書房、臥室、餐廳）自用輸出裝裱，或作為非營利性質之私人禮贈。嚴禁將原圖檔轉售、重製實體畫作販售、用於商品包裝／廣告投放／品牌商標，或上傳至公開圖庫及 AI 模型訓練。
+                  </li>
+                  <li>
+                    <strong style={{color:'var(--gold-l)'}}>商業空間與企業專案授權（需另行洽詢授權）：</strong>
+                    舉凡企業與總裁辦公室、飯店、茶舍、餐廳、診所、商業會館陳列、室內設計專案採購、開業批量印製，或客製化專屬商用圖案，請加入官方 LINE（0987955906）或來信洽詢專案報價與書面授權書。
+                  </li>
+                  <li>
+                    <strong style={{color:'var(--gold-l)'}}>著作權歸屬：</strong>
+                    本站所有科學五行美學畫作之完整著作權均永久歸屬「品心美學／彭品心老師」所有；購買僅取得對應範圍之非專屬使用授權，而非買斷完整版權。
+                  </li>
+                </ul>
+              </div>
+
+              <div style={{borderTop:'1px dashed var(--border)',paddingTop:'10px'}}>
+                <p style={{fontSize:'0.82rem',fontWeight:'bold',color:'var(--gold-l)',marginBottom:'4px'}}>⚠️ 數位商品不適用 7 天鑑賞期聲明</p>
+                <p style={{fontSize:'0.78rem',lineHeight:'1.65',color:'#e6dfd3'}}>
+                  <strong>此商品屬「例外商品類別」，不適用 7 天鑑賞期法規。</strong>非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供。高解析原圖大檔一經 Email 寄出即完成交付，恕不接受退換貨或退款。
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* 畫作分類分頁籤 */}
+          <div id="art-gallery-top" style={{scrollMarginTop:'68px'}}>
+            <div className="art-tabs">
+              {ART_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`art-tab${activeCategory === cat ? ' active' : ''}`}
+                  onClick={() => handleSelectCategory(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+            <div style={{display:'flex',justifyContent:'space-between',alignItems:'center',fontSize:'0.72rem',color:'#b8ae9e',marginBottom:'10px',padding:'0 2px'}}>
+              <span>{activeCategory}｜共 {filteredArtworks.length} 幅</span>
+              {filteredArtworks.length > 0 && <span>第 {safePage} / {totalPages} 頁</span>}
             </div>
           </div>
-          
+
           <div className="grid">
             {artworks.length === 0 ? (
               <p style={{color:'#d0c5b4',gridColumn:'span 2',textAlign:'center',padding:'15px'}}>正在從雲端載入畫作或目前尚無畫作...</p>
+            ) : filteredArtworks.length === 0 ? (
+              <div style={{gridColumn:'span 2',textAlign:'center',padding:'24px 12px',background:'var(--card)',border:'1px solid var(--border)',borderRadius:'8px'}}>
+                <p style={{color:'#d0c5b4',fontSize:'0.82rem',marginBottom:'10px'}}>「{activeCategory}」系列作品陸續分類上架中</p>
+                <button type="button" className="btn btn-o" onClick={() => handleSelectCategory('全部畫作')}>先瀏覽全部畫作</button>
+              </div>
             ) : (
-              artworks.map((item, idx) => (
-                <div 
-                  className="s-card" 
-                  key={idx} 
-                  id={'art-card-' + idx}
+              paginatedArtworks.map((item, idx) => (
+                <div
+                  className="s-card"
+                  key={item.url || item.name + '-' + idx}
+                  id={'art-card-' + encodeURIComponent(item.name)}
                   style={highlightedArt === item.name ? {border:'1.5px solid var(--gold)', boxShadow:'0 0 14px rgba(212,175,55,0.4)'} : {}}
                 >
                   <div>
                     <div style={{position:'relative',marginBottom:'6px'}}>
-                      <img 
-                        src={item.url} 
-                        style={{width:'100%',height:'110px',objectFit:'cover',borderRadius:'6px',cursor:'pointer',display:'block'}} 
-                        alt="art" 
+                      <img
+                        src={item.url}
+                        loading="lazy"
+                        style={{width:'100%',height:'110px',objectFit:'cover',borderRadius:'6px',cursor:'pointer',display:'block'}}
+                        alt={item.name}
                         onClick={() => setActiveImage(item.url)}
-                        onContextMenu={(e) => e.preventDefault()} 
-                        onDragStart={(e) => e.preventDefault()} 
+                        onContextMenu={(e) => e.preventDefault()}
+                        onDragStart={(e) => e.preventDefault()}
                       />
                       <span style={{position:'absolute',bottom:'4px',right:'4px',fontSize:'0.55rem',background:'rgba(0,0,0,0.7)',color:'#e6dfd3',padding:'2px 4px',borderRadius:'3px'}}>品心美學</span>
                     </div>
                     <div style={{color:'#8f8474',fontSize:'0.62rem',letterSpacing:'0.5px',marginBottom:'2px',wordBreak:'break-all'}}>{item.name}</div>
-                    <h4 style={{color:'var(--gold-l)',fontSize:'0.82rem',letterSpacing:'1px'}}>科學五行美學</h4>
+                    <h4 style={{color:'var(--gold-l)',fontSize:'0.82rem',letterSpacing:'1px'}}>{item.category || '科學五行美學'}</h4>
                   </div>
 
                   <div className="art-btn-group">
@@ -733,6 +805,30 @@ export default function Home(){
               ))
             )}
           </div>
+
+          {totalPages > 1 && (
+            <div className="art-pagination">
+              <button
+                type="button"
+                className="art-page-btn"
+                disabled={safePage <= 1}
+                onClick={() => handlePageChange(safePage - 1)}
+              >
+                上一頁
+              </button>
+              <span style={{fontSize:'0.78rem',color:'var(--gold-l)',fontWeight:'700'}}>
+                {safePage} / {totalPages}
+              </span>
+              <button
+                type="button"
+                className="art-page-btn"
+                disabled={safePage >= totalPages}
+                onClick={() => handlePageChange(safePage + 1)}
+              >
+                下一頁
+              </button>
+            </div>
+          )}
         </section>
 
         <section id="legal" className="notice-box">
@@ -755,11 +851,11 @@ export default function Home(){
         <div className="lightbox-overlay" onClick={() => setActiveImage(null)}>
           <div className="lightbox-content" onClick={(e) => e.stopPropagation()}>
             <button className="lightbox-close" onClick={() => setActiveImage(null)}>✕ 關閉</button>
-            <img 
-              src={activeImage} 
-              alt="放大預覽" 
-              onContextMenu={(e) => e.preventDefault()} 
-              onDragStart={(e) => e.preventDefault()} 
+            <img
+              src={activeImage}
+              alt="放大預覽"
+              onContextMenu={(e) => e.preventDefault()}
+              onDragStart={(e) => e.preventDefault()}
             />
           </div>
         </div>
@@ -770,7 +866,7 @@ export default function Home(){
           <h3 style={{color:'var(--gold-bright)',fontWeight:'800',fontSize:'0.98rem',letterSpacing:'0.8px'}}>🛒 購物車與結帳</h3>
           <button onClick={closeCart} style={{background:'none',border:'none',color:'#e6dfd3',fontSize:'1.2rem'}}>✕</button>
         </div>
-        
+
         {isVip && (
           <div style={{background:'rgba(212,175,55,0.15)',border:'1px solid var(--gold)',borderRadius:'6px',padding:'8px',marginBottom:'10px',textAlign:'center'}}>
             <span style={{color:'var(--gold-l)',fontSize:'0.8rem',fontWeight:'bold'}}>👑 尊榮 VIP 9折會員已認證</span>
