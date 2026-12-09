@@ -346,9 +346,9 @@ export default function Home(){
         .btn-art-buy:active{background:#2f281f !important;}
         .btn-art-link{width:100%;height:30px;padding:0 8px;border-radius:14px;background:transparent !important;color:#d0c5b4 !important;border:1px solid rgba(212,175,55,0.4) !important;font-size:0.7rem;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;cursor:pointer;}
         /* 📂 畫區分類頁籤、說明收合與分頁 */
-        .art-guide-toggle{width:100%;background:rgba(212,175,55,0.1) !important;border:1px solid rgba(212,175,55,0.6) !important;color:var(--gold-bright) !important;border-radius:8px;padding:12px 14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:0.95rem;font-weight:800;line-height:1.45;letter-spacing:0.4px;text-align:left;cursor:pointer;}
-        .art-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 8px 0;}
-        .art-tab{flex:1 1 30%;padding:9px 4px;border-radius:10px;background:#24201c !important;border:1px solid rgba(212,175,55,0.45) !important;color:#f3e5ab !important;font-size:0.76rem;font-weight:700;letter-spacing:0.5px;text-align:center;white-space:nowrap;cursor:pointer;transition:0.2s;}
+        .art-guide-toggle{width:100%;background:rgba(212,175,55,0.06) !important;border:1px solid var(--border) !important;color:var(--gold-l) !important;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;font-weight:700;text-align:left;cursor:pointer;}
+        .art-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 8px 0;}
+        .art-tab{padding:8px 2px;border-radius:8px;background:#24201c !important;border:1px solid rgba(212,175,55,0.45) !important;color:#f3e5ab !important;font-size:clamp(10px,2.9vw,13px);font-weight:700;letter-spacing:0;text-align:center;white-space:nowrap;cursor:pointer;transition:0.2s;}
         .art-tab.active{background:linear-gradient(135deg,#d4af37,#b59226) !important;color:#1a1714 !important;border-color:#fceea7 !important;box-shadow:0 0 10px rgba(212,175,55,0.35);}
         .art-pagination{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0 22px 0;}
         .art-page-btn{padding:7px 14px;border-radius:14px;background:#24201c !important;border:1px solid var(--gold) !important;color:#f3e5ab !important;font-size:0.76rem;font-weight:700;cursor:pointer;}
@@ -649,7 +649,7 @@ export default function Home(){
             aria-expanded={showArtGuide}
           >
             <span>🎨 空間配置、4K／8K 輸出規格、裝裱與版權說明</span>
-            <span style={{flexShrink:0,color:'var(--gold-bright)',fontSize:'0.85rem',fontWeight:'800'}}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
+            <span style={{flexShrink:0,color:'var(--gold-bright)',fontSize:'0.72rem'}}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showArtGuide && (
