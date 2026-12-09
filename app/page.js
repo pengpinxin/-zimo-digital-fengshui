@@ -416,20 +416,10 @@ export default function Home(){
           <img src="/1792354723564.png" style={{width:'100%',display:'block'}} alt="b" onContextMenu={(e)=>e.preventDefault()} onDragStart={(e)=>e.preventDefault()} />
         </div>
 
-        <div id="vip" style={{background:'rgba(212,175,55,0.08)',border:'1px solid var(--gold)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'12px'}}>
+        <div id="vip" style={{background:'rgba(212,175,55,0.08)',border:'1px solid var(--gold)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'20px'}}>
           <h3 style={{color:'var(--gold-bright)',fontWeight:'800',letterSpacing:'0.8px',marginBottom:'5px',textShadow:'0 0 8px rgba(252,238,167,0.25)'}}>✨ VIP 880 會員專屬福利</h3>
           <p style={{fontSize:'0.8rem',color:'#d0c5b4',marginBottom:'10px'}}>享有全館學術著作、科學數字配置與原創美學畫作<strong style={{color:'#e6dfd3'}}>終身九折</strong>禮遇！</p>
           <button className="btn" onClick={(e)=>addToCart('VIP 880 終身會員方案', 880, 'VIP880', e)}>加入 VIP 880 方案 (NT$ 880)</button>
-        </div>
-
-        {/* 極簡公告：置於 VIP 880 區塊正下方 */}
-        <div style={{background:'rgba(212,175,55,0.06)',border:'1px solid rgba(212,175,55,0.55)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'20px',lineHeight:'1.75'}}>
-          <h3 style={{fontSize:'1.15rem',color:'var(--gold-bright)',fontWeight:'800',marginBottom:'8px',letterSpacing:'1px',textShadow:'0 0 8px rgba(252,238,167,0.22)'}}>
-            <strong>品心美學 ｜ 雙重禮遇：</strong>
-          </h3>
-          <p style={{fontSize:'0.86rem',color:'#e6dfd3',fontWeight:'bold',margin:0}}>
-            <strong>畫區滿 $2,480 送 $1,680 科學數字配置服務；服務滿 $1,680 送官網 4K 原創美學畫作任選乙幅，下單備註即可領取。</strong>
-          </p>
         </div>
 
         {/* 第一核心：創立初衷（品牌科學系統根基） */}
