@@ -356,11 +356,16 @@ export default function Home(){
         .wrap{max-width:750px;margin:0 auto;padding:15px;}
         .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:15px;margin-bottom:15px;display:flex;gap:15px;align-items:center;}
         .card img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);}
-        /* 📚 書籍專屬左右平衡橫式卡片 */
-        .book-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:stretch;}
-        .book-left{display:flex;flex-direction:column;justify-content:center;min-width:0;}
-        .book-left img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;margin-bottom:7px;cursor:pointer;}
-        .book-right{display:flex;flex-direction:column;justify-content:center;gap:7px;border-left:1px solid rgba(212,175,55,0.22);padding-left:12px;min-width:0;}
+        /* 📚 書籍專屬左右平衡橫式卡片（各尺寸手機比例固定） */
+        .book-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px;align-items:stretch;}
+        .book-left{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0;}
+        .book-left img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;cursor:pointer;}
+        .book-desc{font-size:clamp(10.5px,2.8vw,12.5px);color:#d0c5b4;line-height:1.45;text-align:center;text-wrap:balance;margin:0;}
+        .book-right{display:flex;flex-direction:column;justify-content:center;gap:6px;border-left:1px solid rgba(212,175,55,0.22);padding-left:10px;min-width:0;}
+        .book-title{color:#e6dfd3;font-size:clamp(13px,3.6vw,16px);font-weight:700;text-align:center;white-space:nowrap;line-height:1.25;margin:0;}
+        .book-price{color:var(--gold);font-weight:800;font-size:clamp(13px,3.5vw,15.5px);text-align:center;line-height:1.2;margin-bottom:2px;}
+        .book-right .btn-art-buy{height:32px;font-size:clamp(11px,3vw,12.5px);padding:0 4px;}
+        .book-right .btn-art-link{height:28px;font-size:clamp(10px,2.75vw,11.5px);padding:0 4px;}
         .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px;}
         .s-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;}
         .drawer{position:fixed;top:0;right:-100%;width:100%;max-width:320px;height:100%;background:var(--card);border-left:1px solid var(--border);z-index:1000;padding:15px;transition:0.3s;display:flex;flex-direction:column;overflow-y:auto;}
@@ -477,11 +482,11 @@ export default function Home(){
                 onContextMenu={(e)=>e.preventDefault()}
                 onDragStart={(e)=>e.preventDefault()}
               />
-              <h4 style={{color:'#e6dfd3',fontSize:'0.94rem',marginBottom:'2px'}}>生命的出口</h4>
-              <p style={{fontSize:'0.74rem',color:'#d0c5b4',lineHeight:'1.45'}}>心靈轉折與思維突圍經典力作。</p>
+              <p className="book-desc">心靈轉折與思維突圍經典力作。</p>
             </div>
             <div className="book-right">
-              <div style={{color:'var(--gold)',fontWeight:'bold',fontSize:'1.05rem',textAlign:'center',marginBottom:'2px'}}>NT$ 269</div>
+              <h4 className="book-title">生命的出口</h4>
+              <div className="book-price">NT$ 269</div>
               <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('生命的出口', 269, 'book-exit', e)}>加入購物車</button>
               <button type="button" className="btn-art-link" onClick={()=>{
                 const url = window.location.origin + '/exit';
@@ -500,11 +505,11 @@ export default function Home(){
                 onContextMenu={(e)=>e.preventDefault()}
                 onDragStart={(e)=>e.preventDefault()}
               />
-              <h4 style={{color:'#e6dfd3',fontSize:'0.94rem',marginBottom:'2px'}}>進階思維的後裔</h4>
-              <p style={{fontSize:'0.74rem',color:'#d0c5b4',lineHeight:'1.45'}}>開啟高維度邏輯思維與人生格局。</p>
+              <p className="book-desc">開啟高維度邏輯思維與人生格局。</p>
             </div>
             <div className="book-right">
-              <div style={{color:'var(--gold)',fontWeight:'bold',fontSize:'1.05rem',textAlign:'center',marginBottom:'2px'}}>NT$ 269</div>
+              <h4 className="book-title">進階思維的後裔</h4>
+              <div className="book-price">NT$ 269</div>
               <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('進階思維的後裔', 269, 'book-descendant', e)}>加入購物車</button>
               <button type="button" className="btn-art-link" onClick={()=>{
                 const url = window.location.origin + '/descendant';
