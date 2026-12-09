@@ -356,6 +356,11 @@ export default function Home(){
         .wrap{max-width:750px;margin:0 auto;padding:15px;}
         .card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:15px;margin-bottom:15px;display:flex;gap:15px;align-items:center;}
         .card img{width:140px;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);}
+        /* 📚 書籍專屬左右平衡橫式卡片 */
+        .book-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:1.25fr 1fr;gap:12px;align-items:stretch;}
+        .book-left{display:flex;flex-direction:column;justify-content:center;min-width:0;}
+        .book-left img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;border:1px solid var(--border);display:block;margin-bottom:7px;cursor:pointer;}
+        .book-right{display:flex;flex-direction:column;justify-content:center;gap:7px;border-left:1px solid rgba(212,175,55,0.22);padding-left:12px;min-width:0;}
         .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:20px;}
         .s-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;}
         .drawer{position:fixed;top:0;right:-100%;width:100%;max-width:320px;height:100%;background:var(--card);border-left:1px solid var(--border);z-index:1000;padding:15px;transition:0.3s;display:flex;flex-direction:column;overflow-y:auto;}
@@ -463,53 +468,49 @@ export default function Home(){
           <h3 className="section-title">學術文學著作</h3>
           <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>以文養心｜彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。</p>
 
-          <div className="grid">
-            <div className="s-card">
-              <div>
-                <img
-                  src="/1792440195898.jpg"
-                  alt="b1"
-                  onClick={()=>setActiveImage('/1792440195898.jpg')}
-                  style={{width:'100%',aspectRatio:'16/9',objectFit:'cover',borderRadius:'6px',border:'1px solid var(--border)',cursor:'pointer',display:'block',marginBottom:'8px'}}
-                  onContextMenu={(e)=>e.preventDefault()}
-                  onDragStart={(e)=>e.preventDefault()}
-                />
-                <h4 style={{color:'#e6dfd3',fontSize:'0.9rem'}}>生命的出口</h4>
-                <div style={{color:'var(--gold)',fontWeight:'bold',margin:'2px 0 4px 0'}}>NT$ 269</div>
-                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>心靈轉折與思維突圍經典力作。</p>
-              </div>
-              <div className="art-btn-group">
-                <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('生命的出口', 269, 'book-exit', e)}>加入購物車</button>
-                <button type="button" className="btn-art-link" onClick={()=>{
-                  const url = window.location.origin + '/exit';
-                  navigator.clipboard.writeText(url);
-                  alert('已複製《生命的出口》專屬分頁連結！');
-                }}>🔗 複製專屬連結</button>
-              </div>
+          <div className="book-card">
+            <div className="book-left">
+              <img
+                src="/1792440195898.jpg"
+                alt="b1"
+                onClick={()=>setActiveImage('/1792440195898.jpg')}
+                onContextMenu={(e)=>e.preventDefault()}
+                onDragStart={(e)=>e.preventDefault()}
+              />
+              <h4 style={{color:'#e6dfd3',fontSize:'0.94rem',marginBottom:'2px'}}>生命的出口</h4>
+              <p style={{fontSize:'0.74rem',color:'#d0c5b4',lineHeight:'1.45'}}>心靈轉折與思維突圍經典力作。</p>
             </div>
+            <div className="book-right">
+              <div style={{color:'var(--gold)',fontWeight:'bold',fontSize:'1.05rem',textAlign:'center',marginBottom:'2px'}}>NT$ 269</div>
+              <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('生命的出口', 269, 'book-exit', e)}>加入購物車</button>
+              <button type="button" className="btn-art-link" onClick={()=>{
+                const url = window.location.origin + '/exit';
+                navigator.clipboard.writeText(url);
+                alert('已複製《生命的出口》專屬分頁連結！');
+              }}>🔗 複製專屬連結</button>
+            </div>
+          </div>
 
-            <div className="s-card">
-              <div>
-                <img
-                  src="/1792450518058.jpg"
-                  alt="b2"
-                  onClick={()=>setActiveImage('/1792450518058.jpg')}
-                  style={{width:'100%',aspectRatio:'16/9',objectFit:'cover',borderRadius:'6px',border:'1px solid var(--border)',cursor:'pointer',display:'block',marginBottom:'8px'}}
-                  onContextMenu={(e)=>e.preventDefault()}
-                  onDragStart={(e)=>e.preventDefault()}
-                />
-                <h4 style={{color:'#e6dfd3',fontSize:'0.9rem'}}>進階思維的後裔</h4>
-                <div style={{color:'var(--gold)',fontWeight:'bold',margin:'2px 0 4px 0'}}>NT$ 269</div>
-                <p style={{fontSize:'0.75rem',color:'#d0c5b4'}}>開啟高維度邏輯思維與人生格局。</p>
-              </div>
-              <div className="art-btn-group">
-                <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('進階思維的後裔', 269, 'book-descendant', e)}>加入購物車</button>
-                <button type="button" className="btn-art-link" onClick={()=>{
-                  const url = window.location.origin + '/descendant';
-                  navigator.clipboard.writeText(url);
-                  alert('已複製《進階思維的後裔》專屬分頁連結！');
-                }}>🔗 複製專屬連結</button>
-              </div>
+          <div className="book-card">
+            <div className="book-left">
+              <img
+                src="/1792450518058.jpg"
+                alt="b2"
+                onClick={()=>setActiveImage('/1792450518058.jpg')}
+                onContextMenu={(e)=>e.preventDefault()}
+                onDragStart={(e)=>e.preventDefault()}
+              />
+              <h4 style={{color:'#e6dfd3',fontSize:'0.94rem',marginBottom:'2px'}}>進階思維的後裔</h4>
+              <p style={{fontSize:'0.74rem',color:'#d0c5b4',lineHeight:'1.45'}}>開啟高維度邏輯思維與人生格局。</p>
+            </div>
+            <div className="book-right">
+              <div style={{color:'var(--gold)',fontWeight:'bold',fontSize:'1.05rem',textAlign:'center',marginBottom:'2px'}}>NT$ 269</div>
+              <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('進階思維的後裔', 269, 'book-descendant', e)}>加入購物車</button>
+              <button type="button" className="btn-art-link" onClick={()=>{
+                const url = window.location.origin + '/descendant';
+                navigator.clipboard.writeText(url);
+                alert('已複製《進階思維的後裔》專屬分頁連結！');
+              }}>🔗 複製專屬連結</button>
             </div>
           </div>
         </section>
