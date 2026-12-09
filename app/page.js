@@ -663,6 +663,17 @@ export default function Home(){
           <h3 className="section-title">原創科學五行美學畫</h3>
           <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>以畫養眼｜依循科學五行色彩與構圖美學原創設計，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。</p>
 
+          <div className="notice-box" style={{marginTop:'0', marginBottom:'12px', padding:'12px 14px', borderColor:'rgba(212,175,55,0.55)', background:'rgba(212,175,55,0.08)'}}>
+            <div style={{textAlign:'center', margin:'0 0 8px 0'}}>
+              <p style={{fontSize:'0.88rem', color:'var(--gold-bright)', fontWeight:'800', letterSpacing:'1px', margin:0}}>
+                🌟 輔導重點 ｜ 以畫養眼
+              </p>
+            </div>
+            <p style={{fontSize:'0.78rem', color:'#e6dfd3', lineHeight:'1.75', margin:0}}>
+              藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，在養眼賞心之餘讓舒心氣場自然融入居家與辦公環境，輔助提升生活品質與正向能量。
+            </p>
+          </div>
+
           <button
             type="button"
             className="art-guide-toggle"
