@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 
 const IMAGE_EXT_REGEX = /\.(jpg|jpeg|png|webp|gif)$/i;
-const CATEGORY_FOLDERS = ['五行山水', '五行聖像', '開運牡丹'];
+const CATEGORY_FOLDERS = ['五行山水', '五行聖像', '開運牡丹', '實境展示'];
 
 export async function GET() {
   try {
@@ -16,7 +16,7 @@ export async function GET() {
     const artworks = [];
     const categorizedKeys = new Set();
 
-    // 1. 讀取三個分類資料夾
+    // 1. 讀取四個分類資料夾
     for (const category of CATEGORY_FOLDERS) {
       const subDir = path.join(artworksDir, category);
       if (!fs.existsSync(subDir)) continue;
