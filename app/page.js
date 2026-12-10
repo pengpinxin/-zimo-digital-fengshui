@@ -12,6 +12,7 @@ export default function Home(){
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
   const [showServiceGuide, setShowServiceGuide] = useState(false);
+  const [showDesignGuide, setShowDesignGuide] = useState(false);
   const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
   const [cPhone, setCPhone] = useState('');
@@ -341,11 +342,18 @@ export default function Home(){
           100% { transform: scale(1); }
         }
         .cart-bump { animation: cartBump 0.35s ease; }
-        /* 🎨 全站商品購買與連結按鈕（書籍、四大服務、畫作顏色完全統一） */
+        /* 🎨 全站商品購買與連結按鈕（書籍、四大服務、視覺設計、畫作顏色完全統一） */
         .art-btn-group{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
         .btn-art-buy{width:100%;height:34px;padding:0 8px;border-radius:14px;background:#1a1714 !important;color:#f3e5ab !important;border:1px solid #d4af37 !important;font-size:0.75rem;font-weight:700;letter-spacing:0.4px;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;cursor:pointer;}
         .btn-art-buy:active{background:#2f281f !important;}
         .btn-art-link{width:100%;height:30px;padding:0 8px;border-radius:14px;background:transparent !important;color:#d0c5b4 !important;border:1px solid rgba(212,175,55,0.4) !important;font-size:0.7rem;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;cursor:pointer;}
+        /* ✨ 五行創意視覺設計專屬精緻卡片與金框徽章圖標 */
+        .design-card{background:linear-gradient(180deg, rgba(212,175,55,0.09) 0%, #24201c 38%, #1e1a16 100%);border:1px solid rgba(212,175,55,0.52);border-radius:10px;padding:13px 12px 12px 12px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;overflow:hidden;box-shadow:inset 0 1px 0 rgba(252,238,167,0.22), 0 4px 14px rgba(0,0,0,0.32);}
+        .design-card-head{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+        .design-icon-badge{width:32px;height:32px;border-radius:9px;flex-shrink:0;background:radial-gradient(circle at 30% 25%, rgba(252,238,167,0.22), rgba(212,175,55,0.06) 72%);border:1px solid rgba(212,175,55,0.68);display:flex;align-items:center;justify-content:center;box-shadow:0 0 10px rgba(212,175,55,0.18);}
+        .design-card-title{color:#fceea7;font-size:0.9rem;font-weight:800;letter-spacing:0.6px;line-height:1.25;margin:0;}
+        .design-card-price{color:var(--gold);font-weight:800;font-size:0.96rem;letter-spacing:0.4px;margin-bottom:4px;}
+        .design-card-desc{font-size:0.73rem;color:#d0c5b4;line-height:1.45;margin:0;}
         /* 📂 畫區分類頁籤、說明收合與分頁 */
         .art-guide-toggle{width:100%;background:rgba(212,175,55,0.06) !important;border:1px solid var(--border) !important;color:var(--gold-l) !important;border-radius:8px;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.78rem;font-weight:700;text-align:left;cursor:pointer;}
         .art-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 8px 0;}
@@ -406,8 +414,9 @@ export default function Home(){
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
-          <a href="#art" onClick={closeMenu} className="nav-link">🎨 原創科學五行美學畫</a>
+          <a href="#design" onClick={closeMenu} className="nav-link">✒️ 五行創意視覺設計</a>
           <a href="#contact" onClick={closeMenu} className="nav-link">📞 聯絡方式</a>
+          <a href="#art" onClick={closeMenu} className="nav-link">🎨 原創科學五行美學畫</a>
           <a href="#legal" onClick={closeMenu} className="nav-link">⚖️ 法律責任與聲明</a>
         </div>
       </div>
@@ -419,7 +428,7 @@ export default function Home(){
 
         <div id="vip" style={{background:'rgba(212,175,55,0.08)',border:'1px solid var(--gold)',borderRadius:'8px',padding:'15px',textAlign:'center',marginBottom:'20px'}}>
           <h3 style={{color:'var(--gold-bright)',fontWeight:'800',letterSpacing:'0.8px',marginBottom:'5px',textShadow:'0 0 8px rgba(252,238,167,0.25)'}}>✨ VIP 880 會員專屬福利</h3>
-          <p style={{fontSize:'0.8rem',color:'#d0c5b4',marginBottom:'10px',textWrap:'balance'}}>享有全館著作、科學數字配置與原創美學畫作<strong style={{color:'#e6dfd3'}}>終身九折</strong>禮遇！</p>
+          <p style={{fontSize:'0.8rem',color:'#d0c5b4',marginBottom:'10px',textWrap:'balance'}}>享有全館著作、科學數字配置、視覺設計與原創美學畫作<strong style={{color:'#e6dfd3'}}>終身九折</strong>禮遇！</p>
           <button className="btn" onClick={(e)=>addToCart('VIP 880 終身會員方案', 880, 'VIP880', e)}>加入 VIP 880 方案 (NT$ 880)</button>
         </div>
 
@@ -624,6 +633,153 @@ export default function Home(){
                   const url = window.location.origin + '/store';
                   navigator.clipboard.writeText(url);
                   alert('已複製「店鋪門牌配置」專屬分頁連結！');
+                }}>🔗 複製專屬連結</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ✨ 新增核心服務：五行創意視覺設計（Logo・海報・名片・DM） */}
+        <section id="design" style={{scrollMarginTop:'68px'}}>
+          <h3 className="section-title">五行創意視覺設計</h3>
+          <p style={{fontSize:'0.75rem',color:'#d0c5b4',marginBottom:'12px',paddingLeft:'4px'}}>
+            以象載道｜融合科學五行色彩與東方美學底蘊，量身訂製品牌 Logo、藝術海報、開運名片與宣傳 DM，形塑專屬商業格局。
+          </p>
+
+          <div style={{width:'100%',borderRadius:'10px',overflow:'hidden',border:'1px solid rgba(212,175,55,0.55)',marginBottom:'12px',boxShadow:'0 6px 18px rgba(0,0,0,0.4)'}}>
+            <img
+              src="/1796895973490.png"
+              alt="五行創意視覺設計服務"
+              style={{width:'100%',display:'block',cursor:'pointer'}}
+              onClick={() => setActiveImage('/1796895973490.png')}
+              onContextMenu={(e) => e.preventDefault()}
+              onDragStart={(e) => e.preventDefault()}
+            />
+          </div>
+
+          <button
+            type="button"
+            className="art-guide-toggle"
+            onClick={() => setShowDesignGuide(prev => !prev)}
+            aria-expanded={showDesignGuide}
+          >
+            <span>📌 視覺設計流程、交付規格與修改說明</span>
+            <span style={{flexShrink:0,color:'var(--gold-bright)',fontSize:'0.72rem'}}>{showDesignGuide ? '收合 ▴' : '展開 ▾'}</span>
+          </button>
+
+          {showDesignGuide && (
+            <div className="notice-box" style={{marginTop:'-4px', marginBottom:'12px'}}>
+              <ul style={{listStyle:'none',paddingLeft:'0',fontSize:'0.75rem',lineHeight:'1.65'}}>
+                <li><strong>1. 五行專屬配色：</strong>下單後請於備註欄留下品牌名稱、行業別與主理人出生年月日時（或偏好的五行色系），並加入官方 LINE（0987955906）一對一溝通視覺方向。</li>
+                <li><strong>2. 交付規格與修改：</strong>均交付高解析無壓縮數位原檔（Logo 另附透明去背檔），每項服務含 <strong>2 次細節微調修改</strong>，方便您直接交由印刷廠印製或線上宣傳（報價不含實體印刷）。</li>
+                <li><strong>3. 客製化服務聲明：</strong>本服務屬依消費者要求所為之客製化給付及數位內容，不適用 7 天鑑賞期法規，確認啟動設計後恕不退費。</li>
+              </ul>
+            </div>
+          )}
+
+          <div className="grid">
+            {/* 1. 開運名片設計 */}
+            <div className="design-card">
+              <div>
+                <div className="design-card-head">
+                  <div className="design-icon-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fceea7" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+                      <circle cx="8.5" cy="11" r="2"/>
+                      <path d="M5.5 16c.7-1.4 1.8-2 3-2s2.3.6 3 2"/>
+                      <line x1="14" y1="9.5" x2="18.5" y2="9.5"/>
+                      <line x1="14" y1="13" x2="17.5" y2="13"/>
+                    </svg>
+                  </div>
+                  <h4 className="design-card-title">開運名片設計</h4>
+                </div>
+                <div className="design-card-price">NT$ 1,280</div>
+                <p className="design-card-desc">五行配色排版，個人質感門面。</p>
+              </div>
+              <div className="art-btn-group">
+                <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('開運名片設計', 1280, 'design-card', e)}>選購專屬設計</button>
+                <button type="button" className="btn-art-link" onClick={()=>{
+                  const url = window.location.origin + '/#design';
+                  navigator.clipboard.writeText(url);
+                  alert('已複製「開運名片設計」專屬連結！');
+                }}>🔗 複製專屬連結</button>
+              </div>
+            </div>
+
+            {/* 2. 宣傳 DM 設計 */}
+            <div className="design-card">
+              <div>
+                <div className="design-card-head">
+                  <div className="design-icon-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fceea7" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 6.5l6-2 6 2 6-2v13l-6 2-6-2-6 2v-13z"/>
+                      <line x1="9" y1="4.5" x2="9" y2="17.5"/>
+                      <line x1="15" y1="6.5" x2="15" y2="19.5"/>
+                    </svg>
+                  </div>
+                  <h4 className="design-card-title">宣傳 DM 設計</h4>
+                </div>
+                <div className="design-card-price">NT$ 1,880</div>
+                <p className="design-card-desc">活動摺頁文宣，清晰吸睛推廣。</p>
+              </div>
+              <div className="art-btn-group">
+                <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('宣傳 DM 設計', 1880, 'design-dm', e)}>選購專屬設計</button>
+                <button type="button" className="btn-art-link" onClick={()=>{
+                  const url = window.location.origin + '/#design';
+                  navigator.clipboard.writeText(url);
+                  alert('已複製「宣傳 DM 設計」專屬連結！');
+                }}>🔗 複製專屬連結</button>
+              </div>
+            </div>
+
+            {/* 3. 藝術海報設計 */}
+            <div className="design-card">
+              <div>
+                <div className="design-card-head">
+                  <div className="design-icon-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fceea7" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="4" y="2.5" width="16" height="19" rx="2"/>
+                      <circle cx="9.5" cy="8.5" r="1.6"/>
+                      <path d="M4 16.5l4.8-4.5 3.6 3.2 2.6-2.4 5 4.2"/>
+                      <line x1="8" y1="18.8" x2="16" y2="18.8"/>
+                    </svg>
+                  </div>
+                  <h4 className="design-card-title">藝術海報設計</h4>
+                </div>
+                <div className="design-card-price">NT$ 2,480</div>
+                <p className="design-card-desc">開業活動主視覺，大氣美學質感。</p>
+              </div>
+              <div className="art-btn-group">
+                <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('藝術海報設計', 2480, 'design-poster', e)}>選購專屬設計</button>
+                <button type="button" className="btn-art-link" onClick={()=>{
+                  const url = window.location.origin + '/#design';
+                  navigator.clipboard.writeText(url);
+                  alert('已複製「藝術海報設計」專屬連結！');
+                }}>🔗 複製專屬連結</button>
+              </div>
+            </div>
+
+            {/* 4. 品牌 Logo 設計 */}
+            <div className="design-card">
+              <div>
+                <div className="design-card-head">
+                  <div className="design-icon-badge">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fceea7" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 2.8l7.5 4.2v10L12 21.2 4.5 17V7L12 2.8z"/>
+                      <path d="M12 7.2l1.4 3.4 3.4 1.4-3.4 1.4-1.4 3.4-1.4-3.4-3.4-1.4 3.4-1.4L12 7.2z"/>
+                    </svg>
+                  </div>
+                  <h4 className="design-card-title">品牌 Logo 設計</h4>
+                </div>
+                <div className="design-card-price">NT$ 3,280</div>
+                <p className="design-card-desc">企業店鋪專屬標誌，五行聚氣。</p>
+              </div>
+              <div className="art-btn-group">
+                <button type="button" className="btn-art-buy" onClick={(e)=>addToCart('品牌 Logo 設計', 3280, 'design-logo', e)}>選購專屬設計</button>
+                <button type="button" className="btn-art-link" onClick={()=>{
+                  const url = window.location.origin + '/#design';
+                  navigator.clipboard.writeText(url);
+                  alert('已複製「品牌 Logo 設計」專屬連結！');
                 }}>🔗 複製專屬連結</button>
               </div>
             </div>
@@ -868,7 +1024,7 @@ export default function Home(){
         <section id="legal" className="notice-box">
           <h4 style={{color:'var(--gold-bright)',fontWeight:'800',fontSize:'1rem',letterSpacing:'1px',textShadow:'0 0 8px rgba(252,238,167,0.22)'}}>⚖️ 法律責任、授權與鑑賞期例外聲明</h4>
           <ul>
-            <li><strong>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+            <li><strong>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、五行創意視覺設計與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
             <li><strong>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
             <li><strong>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
@@ -973,7 +1129,7 @@ export default function Home(){
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{fontSize:'0.7rem',lineHeight:'1.5',color:'#d0c5b4'}}>
-              我已詳閱並同意<strong style={{color:'var(--gold-l)'}}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容）及客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{color:'var(--gold-l)'}}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{color:'var(--gold-l)'}}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容）及客製化科學數字配置、視覺設計服務（一經提供即為完成之線上服務），均屬<strong style={{color:'var(--gold-l)'}}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
