@@ -182,13 +182,13 @@ export default function Home() {
         width: 26px;
         height: 26px;
         border-radius: 50%;
-        background: linear-gradient(135deg, #d6c39c 0%, #b8985e 55%, #967843 100%);
-        color: #1c1a17;
+        background: linear-gradient(135deg, #e8cf91 0%, #c89d47 55%, #9e7528 100%);
+        color: #120d0b;
         font-size: 13px;
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 0 8px rgba(184, 152, 94, 0.5);
+        box-shadow: 0 0 10px rgba(212, 172, 84, 0.65);
         pointer-events: none;
         z-index: 9999;
         transform: translate3d(0, 0, 0) scale(1);
@@ -376,26 +376,27 @@ export default function Home() {
   const discountText = isVip ? ' (已享 VIP 9折)' : (isFullDiscount ? ' (已享滿5000九折)' : '');
 
   return (
-    <div style={{ minHeight: '100vh', background: '#1c1a17', color: '#c8bfb0' }} onContextMenu={(e) => e.preventDefault()}>
+    <div style={{ minHeight: '100vh', background: '#120d0b', color: '#d4c9bc' }} onContextMenu={(e) => e.preventDefault()}>
       <style jsx global>{`
         :root {
-          /* 霧面柔光炭褐＋古銅香檳金（低眩光不刺眼、保有高級質感） */
-          --bg: #1c1a17;
-          --card: #24211d;
-          --card-soft: #201d1a;
-          --border: rgba(191, 160, 107, 0.24);
-          --border-strong: rgba(198, 169, 118, 0.44);
-          --text: #c8bfb0;
-          --text-muted: #9a9183;
-          --gold: #b0915a;
-          --gold-edge: #ccb486;
-          --gold-l: #d2be96;
-          --gold-bright: #d9c8a5;
+          /* 純正深焙咖啡褐底（零發黃霧感、溫潤耐看）＋ 鮮明金屬金邊與濃底按鈕 */
+          --bg: #120d0b;
+          --card: #1c1512;
+          --card-soft: #16100e;
+          --card-deep: #0e0a08;
+          --border: rgba(206, 166, 88, 0.3);
+          --border-strong: rgba(216, 178, 96, 0.62);
+          --text: #d4c9bc;
+          --text-muted: #a39586;
+          --gold: #cfa550;
+          --gold-edge: #e2c27a;
+          --gold-l: #e8cfa0;
+          --gold-bright: #f2dca2;
           color-scheme: dark;
         }
         html, body {
-          background: #1c1a17 !important;
-          color: #c8bfb0 !important;
+          background: #120d0b !important;
+          color: #d4c9bc !important;
           -webkit-text-size-adjust: 100%;
           text-size-adjust: 100%;
           forced-color-adjust: none;
@@ -427,7 +428,7 @@ export default function Home() {
           forced-color-adjust: none;
         }
         header {
-          background: rgba(28, 26, 23, 0.96) !important;
+          background: rgba(18, 13, 11, 0.97) !important;
           backdrop-filter: blur(8px);
           border-bottom: 1px solid var(--border);
           padding: 12px 14px;
@@ -442,26 +443,26 @@ export default function Home() {
           transform: translateZ(0);
         }
 
-        /* ✨ 霧面香檳鎏金漸層字（沉穩不刺眼） */
+        /* ✨ 精品香檳鎏金漸層字（在深咖底上銳利清晰、不刺眼） */
         .gold-grad-text {
           color: var(--gold-edge);
-          background: linear-gradient(180deg, #dfd0b0 0%, #bfa06b 58%, #9a7d4a 100%);
+          background: linear-gradient(180deg, #f3e0b0 0%, #d4ab58 58%, #a87e31 100%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
         }
 
-        /* 主漸層霧金按鈕（VIP／結帳） */
+        /* 主漸層金屬金按鈕（VIP／結帳） */
         .btn {
-          background: linear-gradient(135deg, #d6c39c 0%, #b8985e 55%, #967843 100%) !important;
-          color: #1c1a17 !important;
-          border: 1px solid #d4c098;
-          box-shadow: inset 0 1px 0 rgba(255, 248, 230, 0.25), 0 2px 10px rgba(0, 0, 0, 0.28);
+          background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
+          color: #120d0b !important;
+          border: 1.5px solid #f2dca2;
+          box-shadow: inset 0 1px 0 rgba(255, 249, 232, 0.42), 0 3px 12px rgba(0, 0, 0, 0.42);
           padding: 8px 16px;
           border-radius: 18px;
-          font-size: 0.8rem;
+          font-size: 0.81rem;
           font-weight: 700;
-          letter-spacing: 0.5px;
+          letter-spacing: 0.6px;
           cursor: pointer;
           display: inline-flex;
           align-items: center;
@@ -470,29 +471,29 @@ export default function Home() {
           line-height: 1.2;
         }
         .btn-o {
-          background: linear-gradient(180deg, #2a2621 0%, #211e1a 100%) !important;
-          border: 1px solid var(--border-strong) !important;
-          color: var(--gold-edge) !important;
-          box-shadow: inset 0 1px 0 rgba(223, 208, 176, 0.08);
+          background: linear-gradient(180deg, #241913 0%, #100b08 100%) !important;
+          border: 1.5px solid var(--gold) !important;
+          color: var(--gold-bright) !important;
+          box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
         }
 
-        /* 💎 VIP 專屬霧金漸層卡 */
+        /* 💎 VIP 專屬深咖金框卡（純正深咖底＋立體金框，不發黃） */
         .vip-card {
           scroll-margin-top: 72px;
-          background: linear-gradient(145deg, rgba(191, 160, 107, 0.13) 0%, rgba(36, 33, 29, 0.98) 48%, rgba(154, 125, 74, 0.1) 100%);
-          border: 1px solid rgba(198, 169, 118, 0.46);
-          box-shadow: inset 0 1px 0 rgba(223, 208, 176, 0.16), 0 4px 16px rgba(0, 0, 0, 0.28);
+          background: linear-gradient(155deg, #251a14 0%, #17100d 56%, #1f1611 100%);
+          border: 1.5px solid rgba(212, 172, 84, 0.65);
+          box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.24), 0 6px 20px rgba(0, 0, 0, 0.45);
           border-radius: 12px;
           padding: 18px 16px;
           text-align: center;
           margin-bottom: 20px;
         }
 
-        /* 🏛️ 主題霧金漸層橫幅（創立初衷／學術專論總覽） */
+        /* 🏛️ 主題深咖金邊橫幅（創立初衷／學術專論總覽／輔導重點） */
         .theme-gold-banner {
-          background: linear-gradient(145deg, rgba(191, 160, 107, 0.12) 0%, rgba(36, 33, 29, 0.96) 54%, rgba(154, 125, 74, 0.08) 100%);
-          border: 1px solid rgba(198, 169, 118, 0.42);
-          box-shadow: inset 0 1px 0 rgba(223, 208, 176, 0.14);
+          background: linear-gradient(155deg, #241914 0%, #17110e 58%, #1d1511 100%);
+          border: 1px solid rgba(212, 172, 84, 0.56);
+          box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
           border-radius: 10px;
           padding: 15px 14px;
           text-align: center;
@@ -504,14 +505,14 @@ export default function Home() {
         }
         .section-title {
           position: relative;
-          padding-left: 11px;
+          padding-left: 12px;
           margin: 0 0 8px 0;
           font-weight: 700;
-          font-size: 1.12rem;
+          font-size: 1.14rem;
           letter-spacing: 1.4px;
           line-height: 1.38;
           color: var(--gold-edge);
-          background: linear-gradient(180deg, #dfd0b0 0%, #bfa06b 58%, #9a7d4a 100%);
+          background: linear-gradient(180deg, #f3e0b0 0%, #d4ab58 58%, #a87e31 100%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
@@ -522,9 +523,9 @@ export default function Home() {
           left: 0;
           top: 3px;
           bottom: 3px;
-          width: 3px;
+          width: 3.5px;
           border-radius: 2px;
-          background: linear-gradient(180deg, #d8c7a3 0%, #b0915a 60%, #82693d 100%);
+          background: linear-gradient(180deg, #f3e0b0 0%, #cfa550 58%, #8f6823 100%);
           -webkit-background-clip: border-box;
           background-clip: border-box;
         }
@@ -536,57 +537,60 @@ export default function Home() {
           padding-left: 4px;
         }
         .nav-link {
-          color: var(--gold-edge);
+          color: var(--gold-bright);
           font-weight: 600;
           font-size: 0.93rem;
           letter-spacing: 0.8px;
           text-decoration: none;
           padding: 7px 2px;
-          border-bottom: 1px solid rgba(191, 160, 107, 0.14);
+          border-bottom: 1px solid rgba(206, 166, 88, 0.16);
         }
         @keyframes cartBump {
           0% { transform: scale(1); }
-          40% { transform: scale(1.14); box-shadow: 0 0 8px rgba(191, 160, 107, 0.45); }
+          40% { transform: scale(1.14); box-shadow: 0 0 10px rgba(212, 172, 84, 0.6); }
           100% { transform: scale(1); }
         }
         .cart-bump { animation: cartBump 0.35s ease; }
 
-        /* 全站統一購買鈕（柔和深炭底＋霧金細邊） */
+        /* 🛒 全站主要購買按鈕（濃深黑咖底＋加粗 1.5px 顯目金線＋高辨識亮金字） */
         .art-btn-group {
           display: flex;
           flex-direction: column;
-          gap: 6px;
+          gap: 7px;
           margin-top: 10px;
         }
         .btn-art-buy {
           width: 100%;
-          height: 34px;
+          height: 36px;
           padding: 0 8px;
-          border-radius: 16px;
-          background: linear-gradient(180deg, #292520 0%, #1e1b18 100%) !important;
-          color: var(--gold-bright) !important;
-          border: 1px solid rgba(191, 160, 107, 0.56) !important;
-          box-shadow: inset 0 1px 0 rgba(223, 208, 176, 0.09);
-          font-size: 0.77rem;
-          font-weight: 600;
-          letter-spacing: 0.5px;
+          border-radius: 17px;
+          background: linear-gradient(180deg, #2d1f14 0%, #120c08 100%) !important;
+          color: #f4dfa4 !important;
+          border: 1.5px solid #d6ae55 !important;
+          box-shadow: inset 0 1px 0 rgba(247, 228, 176, 0.3), 0 2px 8px rgba(0, 0, 0, 0.5);
+          font-size: 0.79rem;
+          font-weight: 700;
+          letter-spacing: 0.6px;
           display: flex;
           align-items: center;
           justify-content: center;
           white-space: nowrap;
           line-height: 1;
           cursor: pointer;
-          transition: background 0.18s ease;
+          transition: transform 0.12s ease, background 0.18s ease;
         }
-        .btn-art-buy:active { background: #332d26 !important; }
+        .btn-art-buy:active {
+          background: linear-gradient(180deg, #3c2a1b 0%, #1c130d 100%) !important;
+          transform: scale(0.98);
+        }
         .btn-art-link {
           width: 100%;
-          height: 30px;
+          height: 29px;
           padding: 0 8px;
-          border-radius: 16px;
+          border-radius: 15px;
           background: transparent !important;
           color: var(--text-muted) !important;
-          border: 1px solid rgba(191, 160, 107, 0.25) !important;
+          border: 1px solid rgba(206, 166, 88, 0.28) !important;
           font-size: 0.72rem;
           font-weight: 500;
           display: flex;
@@ -600,7 +604,7 @@ export default function Home() {
         /* 展開收合鈕 */
         .art-guide-toggle {
           width: 100%;
-          background: linear-gradient(180deg, rgba(191, 160, 107, 0.08) 0%, rgba(191, 160, 107, 0.03) 100%) !important;
+          background: linear-gradient(180deg, #221813 0%, #17110e 100%) !important;
           border: 1px solid var(--border-strong) !important;
           color: var(--gold-edge) !important;
           border-radius: 9px;
@@ -638,9 +642,9 @@ export default function Home() {
           transition: 0.2s;
         }
         .art-tab.active {
-          background: linear-gradient(135deg, #d6c39c 0%, #b8985e 55%, #967843 100%) !important;
-          color: #1c1a17 !important;
-          border-color: #d4c098 !important;
+          background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
+          color: #120d0b !important;
+          border-color: #f2dca2 !important;
         }
         .art-pagination {
           display: flex;
@@ -652,11 +656,11 @@ export default function Home() {
         .art-page-btn {
           padding: 7px 16px;
           border-radius: 16px;
-          background: var(--card) !important;
-          border: 1px solid var(--border-strong) !important;
-          color: var(--gold-edge) !important;
+          background: var(--card-deep) !important;
+          border: 1.5px solid var(--gold) !important;
+          color: var(--gold-bright) !important;
           font-size: 0.78rem;
-          font-weight: 600;
+          font-weight: 700;
           cursor: pointer;
         }
         .art-page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -670,10 +674,11 @@ export default function Home() {
           .wrap { padding: 16px; }
         }
 
-        /* 📚 書籍＆學術專論：統一左右平衡橫式卡片 */
+        /* 📚 書籍＆學術專論：深咖卡片左右平衡 */
         .book-card {
           background: var(--card);
           border: 1px solid var(--border);
+          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
           border-radius: 10px;
           padding: 13px;
           margin-bottom: 12px;
@@ -700,7 +705,7 @@ export default function Home() {
         }
         .book-left img.academic-img {
           object-fit: contain;
-          background: #161411;
+          background: #0e0a08;
         }
         .book-desc {
           font-size: clamp(11.5px, 2.8vw, 12.5px);
@@ -715,7 +720,7 @@ export default function Home() {
           flex-direction: column;
           justify-content: center;
           gap: 7px;
-          border-left: 1px solid rgba(191, 160, 107, 0.2);
+          border-left: 1px solid rgba(206, 166, 88, 0.24);
           padding-left: 12px;
           min-width: 0;
         }
@@ -731,12 +736,12 @@ export default function Home() {
         .book-price {
           color: var(--gold-edge);
           font-weight: 700;
-          font-size: clamp(14px, 3.6vw, 15.5px);
+          font-size: clamp(14.5px, 3.6vw, 16px);
           text-align: center;
           line-height: 1.2;
           margin-bottom: 3px;
         }
-        .book-right .btn-art-buy { height: 34px; font-size: clamp(12px, 3vw, 13px); padding: 0 6px; }
+        .book-right .btn-art-buy { height: 35px; font-size: clamp(12px, 3vw, 13px); padding: 0 6px; }
         .book-right .btn-art-link { height: 29px; font-size: clamp(11px, 2.7vw, 12px); padding: 0 6px; }
 
         /* 2x2 服務網格 */
@@ -763,6 +768,7 @@ export default function Home() {
         .s-card {
           background: var(--card);
           border: 1px solid var(--border);
+          box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
           border-radius: 10px;
           padding: 12px;
           display: flex;
@@ -772,7 +778,7 @@ export default function Home() {
           overflow: hidden;
         }
 
-        /* 🐑 十二生肖：手機＆電腦皆 2 欄對稱並排；單卡內部再左右平衡分欄 */
+        /* 🐑 十二生肖：雙欄並排＋卡內左右平衡＋深濃底色顯目圖標與購買鈕 */
         .zodiac-pair-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -783,8 +789,9 @@ export default function Home() {
           .zodiac-pair-grid { gap: 11px; }
         }
         .zodiac-duo-card {
-          background: linear-gradient(155deg, rgba(191, 160, 107, 0.06) 0%, var(--card) 58%, var(--card-soft) 100%);
-          border: 1px solid var(--border);
+          background: linear-gradient(165deg, #201814 0%, #18120f 100%);
+          border: 1px solid rgba(206, 166, 88, 0.34);
+          box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
           border-radius: 10px;
           padding: 9px 7px;
           display: flex;
@@ -820,20 +827,21 @@ export default function Home() {
           gap: 5px;
           min-width: 0;
         }
+        /* 加重深咖黑底＋加粗 1.5px 雙金環印章，顯目高級 */
         .zodiac-seal {
-          width: clamp(26px, 7vw, 34px);
-          height: clamp(26px, 7vw, 34px);
+          width: clamp(28px, 7.4vw, 36px);
+          height: clamp(28px, 7.4vw, 36px);
           flex-shrink: 0;
           border-radius: 50%;
-          border: 1px solid var(--gold);
-          box-shadow: inset 0 0 0 1.5px rgba(28, 26, 23, 0.9), inset 0 0 0 2.5px rgba(191, 160, 107, 0.28);
-          background: rgba(28, 26, 23, 0.92);
+          border: 1.5px solid #d9b25a;
+          box-shadow: inset 0 0 0 2px #0c0806, inset 0 0 0 3px rgba(217, 178, 90, 0.52), 0 2px 6px rgba(0, 0, 0, 0.55);
+          background: radial-gradient(circle at 35% 30%, #261b13 0%, #0c0806 78%);
           display: flex;
           align-items: center;
           justify-content: center;
-          color: var(--gold-edge);
+          color: #f4dfa4;
           font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
-          font-size: clamp(9.5px, 2.5vw, 12.5px);
+          font-size: clamp(10px, 2.6vw, 13px);
           font-weight: 700;
           letter-spacing: 0;
           line-height: 1;
@@ -848,7 +856,7 @@ export default function Home() {
           margin: 0;
         }
         .zodiac-tag {
-          color: var(--gold);
+          color: var(--gold-edge);
           font-size: clamp(10px, 2.65vw, 12px);
           font-weight: 600;
           letter-spacing: 0;
@@ -858,7 +866,7 @@ export default function Home() {
           text-overflow: ellipsis;
         }
         .zodiac-right {
-          border-left: 1px solid rgba(191, 160, 107, 0.2);
+          border-left: 1px solid rgba(206, 166, 88, 0.24);
           padding-left: 6px;
           display: flex;
           flex-direction: column;
@@ -871,33 +879,39 @@ export default function Home() {
           .zodiac-right { padding-left: 10px; gap: 6px; }
         }
         .zodiac-price {
-          color: var(--gold-edge);
+          color: var(--gold-bright);
           font-weight: 700;
-          font-size: clamp(11.5px, 3.1vw, 14px);
+          font-size: clamp(12px, 3.15vw, 14.5px);
           line-height: 1.15;
           white-space: nowrap;
         }
+        /* 生肖顯目購買按鈕：濃深底＋1.5px 加粗金框 */
         .btn-zodiac-buy {
           width: 100%;
-          height: clamp(25px, 6.8vw, 30px);
+          height: clamp(27px, 7.2vw, 32px);
           padding: 0 3px;
-          border-radius: 14px;
-          background: linear-gradient(180deg, #292520 0%, #1e1b18 100%) !important;
-          color: var(--gold-bright) !important;
-          border: 1px solid rgba(191, 160, 107, 0.56) !important;
-          font-size: clamp(9.5px, 2.55vw, 12px);
-          font-weight: 600;
-          letter-spacing: 0.2px;
+          border-radius: 15px;
+          background: linear-gradient(180deg, #2d1f14 0%, #120c08 100%) !important;
+          color: #f4dfa4 !important;
+          border: 1.5px solid #d6ae55 !important;
+          box-shadow: inset 0 1px 0 rgba(247, 228, 176, 0.3), 0 2px 6px rgba(0, 0, 0, 0.48);
+          font-size: clamp(10px, 2.65vw, 12px);
+          font-weight: 700;
+          letter-spacing: 0.3px;
           display: flex;
           align-items: center;
           justify-content: center;
           white-space: nowrap;
           line-height: 1;
           cursor: pointer;
+          transition: transform 0.12s ease;
         }
-        .btn-zodiac-buy:active { background: #332d26 !important; }
+        .btn-zodiac-buy:active {
+          background: linear-gradient(180deg, #3c2a1b 0%, #1c130d 100%) !important;
+          transform: scale(0.97);
+        }
         .zodiac-desc {
-          border-top: 1px dashed rgba(191, 160, 107, 0.16);
+          border-top: 1px dashed rgba(206, 166, 88, 0.2);
           padding-top: 6px;
           font-size: clamp(10.5px, 2.75vw, 12px);
           color: var(--text-muted);
@@ -928,20 +942,21 @@ export default function Home() {
           width: 100%;
           padding: 10px 12px;
           margin-bottom: 9px;
-          background: #1c1a17 !important;
+          background: #120d0b !important;
           border: 1px solid var(--border);
-          color: #c8bfb0 !important;
+          color: #d4c9bc !important;
           border-radius: 7px;
           font-size: 0.88rem;
           -webkit-appearance: none;
           appearance: none;
         }
         input::placeholder, textarea::placeholder {
-          color: #82796b;
+          color: #7d7064;
         }
         .notice-box {
-          background: rgba(36, 33, 29, 0.94);
+          background: var(--card);
           border: 1px solid var(--border);
+          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.3);
           border-radius: 10px;
           padding: 16px;
           margin: 14px 0;
@@ -963,7 +978,7 @@ export default function Home() {
           left: 0;
           width: 100vw;
           height: 100vh;
-          background: rgba(14, 12, 10, 0.92);
+          background: rgba(10, 7, 5, 0.92);
           z-index: 2000;
           display: flex;
           align-items: center;
@@ -983,16 +998,16 @@ export default function Home() {
           max-height: 80vh;
           object-fit: contain;
           border-radius: 8px;
-          border: 1px solid var(--border-strong);
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+          border: 1.5px solid var(--gold);
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
         }
         .lightbox-close {
           position: absolute;
           top: -44px;
           right: 0;
-          background: var(--card);
-          border: 1px solid var(--gold);
-          color: var(--gold-edge);
+          background: var(--card-deep);
+          border: 1.5px solid var(--gold);
+          color: var(--gold-bright);
           padding: 6px 14px;
           border-radius: 20px;
           font-size: 0.84rem;
@@ -1003,7 +1018,7 @@ export default function Home() {
 
       <header>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-          <div style={{ width: '36px', height: '36px', flexShrink: 0, border: '1px solid var(--gold)', boxShadow: 'inset 0 0 0 2px var(--bg), inset 0 0 0 3px rgba(191, 160, 107, 0.28)', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.96rem' }}>品</div>
+          <div style={{ width: '36px', height: '36px', flexShrink: 0, border: '1.5px solid #d9b25a', boxShadow: 'inset 0 0 0 2px #0c0806, inset 0 0 0 3px rgba(217, 178, 90, 0.45)', background: '#0c0806', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f4dfa4', fontWeight: '700', fontSize: '0.96rem' }}>品</div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
             <h1 className="gold-grad-text" style={{ fontSize: '1.02rem', fontWeight: '700', letterSpacing: '1.6px', whiteSpace: 'nowrap', lineHeight: 1.15, margin: 0 }}>品心美學</h1>
             <p style={{ fontSize: '0.67rem', color: 'var(--text-muted)', letterSpacing: '0.6px', whiteSpace: 'nowrap', lineHeight: 1.15, margin: 0 }}>彭品心老師官方網站</p>
@@ -1018,7 +1033,7 @@ export default function Home() {
       <div className="drawer" id="menu">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', paddingBottom: '10px', borderBottom: '1px solid var(--border)' }}>
           <h3 className="gold-grad-text" style={{ fontWeight: '700', fontSize: '1.04rem', letterSpacing: '1.5px' }}>網站導覽</h3>
-          <button onClick={closeMenu} style={{ background: 'none', border: 'none', color: 'var(--gold-edge)', fontSize: '1.25rem', cursor: 'pointer' }}>✕</button>
+          <button onClick={closeMenu} style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', fontSize: '1.25rem', cursor: 'pointer' }}>✕</button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <a href="#vip" onClick={closeMenu} className="nav-link">💎 VIP 880 會員專屬福利</a>
@@ -1038,14 +1053,14 @@ export default function Home() {
           <img src="/1792354723564.png" style={{ width: '100%', display: 'block' }} alt="品心美學首圖" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()} />
         </div>
 
-        {/* 💎 VIP 880 霧金漸層區 */}
+        {/* 💎 VIP 880 深咖金框尊榮區 */}
         <div id="vip" className="vip-card">
-          <h3 style={{ fontWeight: '700', fontSize: '1.04rem', letterSpacing: '1.2px', marginBottom: '7px' }}>
+          <h3 style={{ fontWeight: '700', fontSize: '1.05rem', letterSpacing: '1.2px', marginBottom: '7px' }}>
             <span style={{ marginRight: '5px' }}>✨</span>
             <span className="gold-grad-text">VIP 880 會員專屬福利</span>
           </h3>
           <p style={{ fontSize: '0.82rem', color: 'var(--text)', marginBottom: '13px', textWrap: 'balance', lineHeight: 1.75 }}>
-            享有全館著作、學術專論、科學數字配置、流年全解析與原創美學畫作<strong style={{ color: 'var(--gold-edge)' }}>終身九折</strong>禮遇
+            享有全館著作、學術專論、科學數字配置、流年全解析與原創美學畫作<strong style={{ color: 'var(--gold-bright)' }}>終身九折</strong>禮遇
           </p>
           <button className="btn" onClick={(e) => addToCart('VIP 880 終身會員方案', 880, 'VIP880', e)}>加入 VIP 880 方案 (NT$ 880)</button>
         </div>
@@ -1150,7 +1165,7 @@ export default function Home() {
             aria-expanded={showAcademicGuide}
           >
             <span>📌 學術電子書寄送方式與閱讀說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-edge)', fontSize: '0.75rem' }}>{showAcademicGuide ? '收合 ▴' : '展開 ▾'}</span>
+            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showAcademicGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showAcademicGuide && (
@@ -1228,7 +1243,7 @@ export default function Home() {
             aria-expanded={showServiceGuide}
           >
             <span>📌 購買服務注意事項與流程說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-edge)', fontSize: '0.75rem' }}>{showServiceGuide ? '收合 ▴' : '展開 ▾'}</span>
+            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showServiceGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showServiceGuide && (
@@ -1250,7 +1265,7 @@ export default function Home() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg>
                   <span>手機數字配置</span>
                 </h4>
-                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.93rem', marginBottom: '5px' }}>NT$ 1,680</div>
+                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.94rem', marginBottom: '5px' }}>NT$ 1,680</div>
                 <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>科學和數調頻，穩固磁場。</p>
               </div>
               <div className="art-btn-group">
@@ -1269,7 +1284,7 @@ export default function Home() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg>
                   <span>車牌數字配置</span>
                 </h4>
-                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.93rem', marginBottom: '5px' }}>NT$ 1,880</div>
+                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.94rem', marginBottom: '5px' }}>NT$ 1,880</div>
                 <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>合五行校準，出行平順。</p>
               </div>
               <div className="art-btn-group">
@@ -1288,7 +1303,7 @@ export default function Home() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
                   <span>住址門牌配置</span>
                 </h4>
-                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.93rem', marginBottom: '5px' }}>NT$ 3,680</div>
+                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.94rem', marginBottom: '5px' }}>NT$ 3,680</div>
                 <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>空間數理平衡，舒心氣場。</p>
               </div>
               <div className="art-btn-group">
@@ -1307,7 +1322,7 @@ export default function Home() {
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 9l1-5h16l1 5" /><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" /></svg>
                   <span>店鋪門牌配置</span>
                 </h4>
-                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.93rem', marginBottom: '5px' }}>NT$ 5,680</div>
+                <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.94rem', marginBottom: '5px' }}>NT$ 5,680</div>
                 <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>商業磁場佈局，穩健格局。</p>
               </div>
               <div className="art-btn-group">
@@ -1334,7 +1349,7 @@ export default function Home() {
             aria-expanded={showZodiacGuide}
           >
             <span>📌 流年全解析五大核心內容、交付方式與說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-edge)', fontSize: '0.75rem' }}>{showZodiacGuide ? '收合 ▴' : '展開 ▾'}</span>
+            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showZodiacGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showZodiacGuide && (
@@ -1383,8 +1398,8 @@ export default function Home() {
           <div className="notice-box" style={{ marginTop: '0', marginBottom: '12px' }}>
             <h4 style={{ color: 'var(--gold-edge)', marginBottom: '9px' }}>📞 聯絡方式與預約專線</h4>
             <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務老師：</strong>彭品心（紫墨老師）</p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務電話：</strong><a href="tel:0228323010" style={{ color: 'var(--gold-edge)', textDecoration: 'none' }}>02-28323010</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>預約電話：</strong><a href="tel:0987955906" style={{ color: 'var(--gold-edge)', textDecoration: 'none' }}>0987-955-906</a></p>
+            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務電話：</strong><a href="tel:0228323010" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>02-28323010</a></p>
+            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>預約電話：</strong><a href="tel:0987955906" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>0987-955-906</a></p>
             <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}>
               <strong style={{ color: 'var(--gold-l)' }}>官方 LINE ID：</strong>
               <button
@@ -1393,13 +1408,13 @@ export default function Home() {
                   navigator.clipboard.writeText('0987955906');
                   alert('已複製官方 LINE ID：0987955906');
                 }}
-                style={{ background: 'none', border: 'none', color: 'var(--gold-edge)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.82rem', padding: 0 }}
+                style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.82rem', padding: 0 }}
               >
                 0987955906（點擊複製）
               </button>
             </p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{ color: 'var(--gold-edge)', textDecoration: 'none' }}>aaa0987955906aaa@gmail.com</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-edge)', textDecoration: 'underline', wordBreak: 'break-all' }}>https://www.facebook.com/pengpinxin/</a></p>
+            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>aaa0987955906aaa@gmail.com</a></p>
+            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', wordBreak: 'break-all' }}>https://www.facebook.com/pengpinxin/</a></p>
             <p style={{ fontSize: '0.82rem', margin: '10px 0 0 0', borderTop: '1px dashed var(--border)', paddingTop: '9px', color: 'var(--text-muted)' }}><strong style={{ color: 'var(--gold-l)' }}>工作時間：</strong>早上 10 點至晚上 10 點</p>
           </div>
         </section>
@@ -1428,7 +1443,7 @@ export default function Home() {
             aria-expanded={showArtGuide}
           >
             <span>🎨 空間配置、4K／8K 輸出規格、裝裱與版權說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-edge)', fontSize: '0.75rem' }}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
+            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showArtGuide && (
@@ -1534,7 +1549,7 @@ export default function Home() {
                   className="s-card"
                   key={item.url || item.name + '-' + idx}
                   id={'art-card-' + encodeURIComponent(item.name)}
-                  style={highlightedArt === item.name ? { border: '1.5px solid var(--gold)', boxShadow: '0 0 10px rgba(191, 160, 107, 0.3)' } : {}}
+                  style={highlightedArt === item.name ? { border: '1.5px solid var(--gold)', boxShadow: '0 0 12px rgba(212, 172, 84, 0.38)' } : {}}
                 >
                   <div>
                     <div style={{ position: 'relative', marginBottom: '7px' }}>
@@ -1547,9 +1562,9 @@ export default function Home() {
                         onContextMenu={(e) => e.preventDefault()}
                         onDragStart={(e) => e.preventDefault()}
                       />
-                      <span style={{ position: 'absolute', bottom: '4px', right: '4px', fontSize: '0.6rem', background: 'rgba(24, 21, 18, 0.78)', color: '#ccb486', padding: '2px 5px', borderRadius: '4px' }}>品心美學</span>
+                      <span style={{ position: 'absolute', bottom: '4px', right: '4px', fontSize: '0.6rem', background: 'rgba(14, 10, 8, 0.82)', color: '#e2c27a', padding: '2px 5px', borderRadius: '4px' }}>品心美學</span>
                     </div>
-                    <div style={{ color: '#8a8173', fontSize: '0.65rem', letterSpacing: '0.4px', marginBottom: '2px', wordBreak: 'break-all' }}>
+                    <div style={{ color: '#8a7e71', fontSize: '0.65rem', letterSpacing: '0.4px', marginBottom: '2px', wordBreak: 'break-all' }}>
                       {item.name.replace(/^Screenshot[\s_-]*/i, '')}
                     </div>
                     <h4 style={{ color: 'var(--gold-edge)', fontSize: '0.83rem', fontWeight: '600', letterSpacing: '0.8px' }}>{item.category || '科學五行美學'}</h4>
@@ -1597,7 +1612,7 @@ export default function Home() {
               >
                 上一頁
               </button>
-              <span style={{ fontSize: '0.81rem', color: 'var(--gold-edge)', fontWeight: '600' }}>
+              <span style={{ fontSize: '0.81rem', color: 'var(--gold-bright)', fontWeight: '600' }}>
                 {safePage} / {totalPages}
               </span>
               <button
@@ -1627,7 +1642,7 @@ export default function Home() {
 
         <footer style={{ borderTop: '1px dashed var(--border)', paddingTop: '16px', marginTop: '30px', fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '6px' }}>
           <p>© 品心美學 ｜ 學術創作 彭品心 ｜ 數字風水 紫墨老師</p>
-          <p>官方臉書粉專：<a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-edge)', textDecoration: 'underline', marginLeft: '4px' }}>https://www.facebook.com/pengpinxin/</a></p>
+          <p>官方臉書粉專：<a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', marginLeft: '4px' }}>https://www.facebook.com/pengpinxin/</a></p>
         </footer>
       </div>
 
@@ -1651,12 +1666,12 @@ export default function Home() {
             <span style={{ marginRight: '5px' }}>🛒</span>
             <span className="gold-grad-text">購物車與結帳</span>
           </h3>
-          <button onClick={closeCart} style={{ background: 'none', border: 'none', color: 'var(--gold-edge)', fontSize: '1.25rem', cursor: 'pointer' }}>✕</button>
+          <button onClick={closeCart} style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', fontSize: '1.25rem', cursor: 'pointer' }}>✕</button>
         </div>
 
         {isVip && (
-          <div style={{ background: 'rgba(191, 160, 107, 0.12)', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px', marginBottom: '10px', textAlign: 'center' }}>
-            <span style={{ color: 'var(--gold-edge)', fontSize: '0.81rem', fontWeight: '600' }}>👑 尊榮 VIP 9折會員已認證</span>
+          <div style={{ background: '#140e0a', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px', marginBottom: '10px', textAlign: 'center' }}>
+            <span style={{ color: 'var(--gold-bright)', fontSize: '0.81rem', fontWeight: '600' }}>👑 尊榮 VIP 9折會員已認證</span>
           </div>
         )}
 
@@ -1665,9 +1680,9 @@ export default function Home() {
             <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '18px', fontSize: '0.83rem' }}>購物車是空的</p>
           ) : (
             cart.map((i, idx) => (
-              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: '1px solid rgba(191, 160, 107, 0.15)', fontSize: '0.79rem' }}>
+              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: '1px solid rgba(206, 166, 88, 0.16)', fontSize: '0.79rem' }}>
                 <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: 'var(--text)' }}>{i.name}</span>
-                <span style={{ flexShrink: 0, whiteSpace: 'nowrap', color: 'var(--gold-edge)', fontWeight: '600' }}>
+                <span style={{ flexShrink: 0, whiteSpace: 'nowrap', color: 'var(--gold-bright)', fontWeight: '600' }}>
                   NT$ {i.price}
                   <button onClick={() => removeFromCart(idx)} style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', marginLeft: '6px', fontSize: '0.74rem', textDecoration: 'underline' }}>刪除</button>
                 </span>
@@ -1677,10 +1692,10 @@ export default function Home() {
         </div>
 
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px' }}>
-          <div style={{ background: 'rgba(191, 160, 107, 0.09)', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px 10px', marginBottom: '8px', textAlign: 'center', fontSize: '0.79rem', color: 'var(--gold-edge)', fontWeight: '600' }}>
+          <div style={{ background: '#140e0a', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px 10px', marginBottom: '8px', textAlign: 'center', fontSize: '0.79rem', color: 'var(--gold-bright)', fontWeight: '600' }}>
             {isFullDiscount ? '🎉 已達滿 5,000，自動享 9 折優惠' : '✨ 滿 5,000 自動打九折'}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.93rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.93rem', fontWeight: '700', color: 'var(--gold-bright)', marginBottom: '10px' }}>
             <span>總計：<span>NT$ {total} {discountText}</span></span>
           </div>
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
@@ -1699,8 +1714,8 @@ export default function Home() {
               display: 'flex',
               alignItems: 'flex-start',
               gap: '8px',
-              background: 'rgba(191, 160, 107, 0.07)',
-              border: agreedTerms ? '1px solid var(--gold)' : '1px solid var(--border)',
+              background: '#140e0a',
+              border: agreedTerms ? '1.5px solid var(--gold)' : '1px solid var(--border)',
               borderRadius: '7px',
               padding: '9px 10px',
               marginBottom: '10px',
@@ -1716,8 +1731,8 @@ export default function Home() {
                 flexShrink: 0,
                 borderRadius: '4px',
                 border: '1.5px solid var(--gold)',
-                background: agreedTerms ? 'var(--gold)' : '#1c1a17',
-                color: '#1c1a17',
+                background: agreedTerms ? 'var(--gold)' : '#120d0b',
+                color: '#120d0b',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
