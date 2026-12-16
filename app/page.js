@@ -21,7 +21,7 @@ const ACADEMIC_BOOKS = [
   {
     id: 'academic-luoshu',
     title: '貳・洛書為用',
-    img: '/1797045367444.jpg',
+    img: '/1797441025812.jpg',
     desc: '九宮幻方與火金易位｜空間方位動態制衡專論（PDF）',
     price: ACADEMIC_PRICE,
   },
