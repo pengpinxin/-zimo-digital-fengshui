@@ -14,28 +14,28 @@ const ACADEMIC_BOOKS = [
     id: 'academic-hetu',
     title: '壹・河圖為體',
     img: '/1797041677387.jpg',
-    desc: '天地生成數與順時針相生｜正統數理本體專論（PDF）',
+    desc: '十數圓環與相生結構｜看圖論數專論（籌備中）',
     price: ACADEMIC_PRICE,
   },
   {
     id: 'academic-luoshu',
     title: '貳・洛書為用',
     img: '/1797441025812.jpg',
-    desc: '九宮幻方與火金易位｜空間方位動態制衡專論（PDF）',
+    desc: '九宮幻方與火金易位｜十五守衡專論（籌備中）',
     price: ACADEMIC_PRICE,
   },
   {
     id: 'academic-origins',
     title: '參・正本清源',
     img: '/1797041693079.jpg',
-    desc: '三大數理體系終極對照｜破除諧音與補缺迷思（PDF）',
+    desc: '九位和數與陰陽生日對照｜五行平衡專論（籌備中）',
     price: ACADEMIC_PRICE,
   },
   {
     id: 'academic-colors',
     title: '肆・五方正色',
     img: '/1797041698916.jpg',
-    desc: '周禮考工記五方正色｜東方高階美學色彩專論（PDF）',
+    desc: '五方五色與日常平衡應用｜色彩搭配專論（籌備中）',
     price: ACADEMIC_PRICE,
   },
 ];
@@ -706,6 +706,19 @@ export default function Home() {
           padding-left: 12px;
           min-width: 0;
         }
+        .book-status-badge {
+          align-self: center;
+          display: inline-block;
+          padding: 2px 9px;
+          border-radius: 10px;
+          background: #140e0a;
+          border: 1px solid var(--border-strong);
+          color: var(--gold-edge);
+          font-size: clamp(10px, 2.5vw, 11px);
+          font-weight: 600;
+          letter-spacing: 1px;
+          line-height: 1.4;
+        }
         .book-title {
           color: var(--gold-bright);
           font-size: clamp(14px, 3.6vw, 16px);
@@ -986,13 +999,13 @@ export default function Home() {
         {/* 📜 學術專論電子書區 */}
         <section id="academic" className="section-block">
           <h3 className="section-title">學術專論電子書</h3>
-          <p className="section-sub">正本清源｜嚴考《周易・繫辭》與《周禮・考工記》，還原正統河圖洛書數理法度與五方正色科學美學。</p>
+          <p className="section-sub">以圖論數・籌備中｜從河圖十數與洛書九宮結構出發，結合陰陽生日和數與五行平衡邏輯，直觀好懂、貼近日常應用。</p>
 
           <div className="theme-gold-banner" style={{ marginBottom: '13px' }}>
-            <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 東方數理與五行專論系列</p>
-            <h4 className="gold-grad-text" style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1.4px', marginBottom: '6px' }}>正統河圖洛書與五方正色全解析</h4>
+            <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 新版專論籌備中</p>
+            <h4 className="gold-grad-text" style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1.4px', marginBottom: '6px' }}>看圖論數：和數合陰陽五行與守衡全解析</h4>
             <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: '1.75', margin: 0, textWrap: 'balance' }}>
-              四冊獨立專論皆為完整長篇 PDF 電子典藏版，附清晰數理結構與色票對照；付款後由專人以 Email 寄送，點擊左側圖卡可放大預覽核心總表。
+              四冊獨立專論現正依四張核心圖卡重新編撰校訂（籌備中），以清晰邏輯解析「為何人有所缺」與「如何動態平衡」；點擊左側圖卡可放大預覽。
             </p>
           </div>
 
@@ -1009,7 +1022,7 @@ export default function Home() {
           {showAcademicGuide && (
             <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
               <ul style={{ listStyle: 'none', paddingLeft: '0', fontSize: '0.8rem', lineHeight: '1.8' }}>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 寄送方式：</strong>全系列均為高解析排版 PDF 電子專論，付款確認後將直接寄送至您結帳填寫的電子信箱，手機、平板與電腦皆可永久保存閱讀。</li>
+                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 籌備與寄送：</strong>本系列四冊正依新版邏輯重新校訂編撰中（籌備中），完稿確認後將以高解析排版 PDF 直接寄送至您結帳填寫的電子信箱，手機、平板與電腦皆可永久保存閱讀。</li>
                 <li><strong style={{ color: 'var(--gold-edge)' }}>2. 單冊獨立選購：</strong>每冊皆為完整獨立之學術主題，可依需求單獨購買；日後將持續推出更多東方數理與美學專論。</li>
                 <li><strong style={{ color: 'var(--gold-edge)' }}>3. 版權與鑑賞期聲明：</strong>本電子書屬非以有形媒介提供之數位內容，不適用 7 天鑑賞期法規，檔案一經 Email 寄出恕不退費；限購買者個人閱讀收藏，嚴禁轉傳或商業重製。</li>
               </ul>
@@ -1030,6 +1043,7 @@ export default function Home() {
                 <p className="book-desc">{book.desc}</p>
               </div>
               <div className="book-right">
+                <span className="book-status-badge">籌備中</span>
                 <h4 className="book-title">{book.title}</h4>
                 <div className="book-price">NT$ {book.price}</div>
                 <button
