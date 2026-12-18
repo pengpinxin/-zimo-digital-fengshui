@@ -5,9 +5,8 @@ const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 48;
 
-// 💰 單獨定價設定區（日後調整測試價只需改這兩個數字）
+// 💰 單獨定價設定區（日後調整測試價只需改這個數字）
 const ACADEMIC_PRICE = 188;
-const PHONE_TEST_PRICE = 380;
 
 // 📜 學術專論電子書清單（日後新增第 5、6 本直接往下加即可）
 const ACADEMIC_BOOKS = [
@@ -332,9 +331,9 @@ export default function Home() {
   );
 
   const subtotal = cart.reduce((s, i) => s + i.price, 0);
-  const isFullDiscount = subtotal >= 5000;
+  const isFullDiscount = subtotal >= 6000;
   const total = isFullDiscount ? Math.round(subtotal * 0.9) : subtotal;
-  const discountText = isFullDiscount ? ' (已享滿5000九折)' : '';
+  const discountText = isFullDiscount ? ' (已享滿6000九折)' : '';
 
   return (
     <div style={{ minHeight: '100vh', background: '#120d0b', color: '#d4c9bc' }} onContextMenu={(e) => e.preventDefault()}>
@@ -739,42 +738,6 @@ export default function Home() {
           min-width: 0;
           overflow: hidden;
         }
-        .s-card-full {
-          grid-column: 1 / -1;
-          background: linear-gradient(155deg, #241914 0%, #17110e 58%, #1d1511 100%);
-          border: 1px solid var(--border-strong);
-          padding: 14px;
-        }
-        .s-card-full-head {
-          display: flex;
-          justify-content: space-between;
-          align-items: baseline;
-          gap: 8px;
-          flex-wrap: wrap;
-          margin-bottom: 6px;
-        }
-        .s-card-tag {
-          display: inline-block;
-          padding: 1px 8px;
-          border-radius: 10px;
-          background: #140e0a;
-          border: 1px solid var(--border-strong);
-          color: var(--gold-edge);
-          font-size: 0.68rem;
-          font-weight: 600;
-          letter-spacing: 0.6px;
-          line-height: 1.5;
-        }
-        .s-card-full-actions {
-          display: grid;
-          grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-          gap: 8px;
-          margin-top: 11px;
-        }
-        .s-card-full-actions .btn-art-link {
-          height: 36px;
-          border-radius: 17px;
-        }
 
         .drawer {
           position: fixed;
@@ -1091,43 +1054,16 @@ export default function Home() {
           {showServiceGuide && (
             <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
               <ul style={{ listStyle: 'none', paddingLeft: '0', fontSize: '0.8rem', lineHeight: '1.8' }}>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 預約流程：</strong>「現有手機號碼檢測」無須自備候選號碼，僅須提供目前使用的手機號碼與出生年月日時；其餘四項「專屬配置」服務，請先自行向相關單位申請或初步選定 3～5 組候選號碼，再於結帳備註一併提供，由紫墨老師進行人工深度和數解析與平衡配置。</li>
+                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 預約流程：</strong>手機、車牌、住址、店鋪專屬科學數字配置，須請您先自行向相關單位申請或初步選定您喜歡的 3～5 組候選號碼，再透過預約表單提供給紫墨老師，老師將為您進行人工深度和數解析與最終平衡配置。</li>
                 <li><strong style={{ color: 'var(--gold-edge)' }}>2. 專業鑑定聲明：</strong>經過老師科學和數分析之後，如若您的原生號碼本身即與您的自身五行高度契合、結構平衡，便是最理想的數字配置，無須額外更換；然而，老師同樣會收取您的專業分析費用，還請貴賓尊重正統學術與專業推演的價值。</li>
                 <li><strong style={{ color: 'var(--gold-edge)' }}>3. 服務性質與鑑賞期例外：</strong>本服務屬「例外商品類別」，不適用 7 天鑑賞期法規（依消費者要求所為之客製化給付及一經提供即為完成之線上服務）。確認開始執行後，恕不接受無理由退款。</li>
                 <li><strong style={{ color: 'var(--gold-edge)' }}>4. 理性參考：</strong>所有科學數字配置與磁場調頻旨在輔助提升生活品質、思緒清明與日常狀態，自身踏實努力與正向心念亦為成就之本。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>5. 備註填寫：</strong>購買服務請在備註欄位填寫您的出生年月日時（用以核對個人五行屬性）及現有號碼；若選購「專屬配置」服務，請一併附上欲評估更換的候選號碼。</li>
+                <li><strong style={{ color: 'var(--gold-edge)' }}>5. 備註填寫：</strong>購買服務請在備註欄位填寫您的出生年月日時（用以核對個人五行屬性），及現有號碼與欲評估更換的候選號碼。</li>
               </ul>
             </div>
           )}
 
           <div className="grid">
-            <div className="s-card s-card-full">
-              <div>
-                <div className="s-card-full-head">
-                  <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--gold-bright)', fontSize: '0.96rem', margin: 0 }}>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg>
-                    <span>現有手機號碼檢測</span>
-                    <span className="s-card-tag">入門單次</span>
-                  </h4>
-                  <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.98rem', whiteSpace: 'nowrap' }}>NT$ {PHONE_TEST_PRICE}</div>
-                </div>
-                <p style={{ fontSize: '0.79rem', color: 'var(--text)', lineHeight: 1.72, margin: '0 0 4px 0' }}>
-                  免自備候選號碼，只需提供目前使用的手機號碼與出生年月日時，由老師人工檢視整體數字結構與個人五行的契合狀態，給予簡明結論與「續留或調整」建議。
-                </p>
-                <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
-                  若檢測後需進一步評估新號碼，可再依個人需求選購下方「手機數字配置」。
-                </p>
-              </div>
-              <div className="s-card-full-actions">
-                <button type="button" className="btn-art-buy" onClick={(e) => addToCart('現有手機號碼檢測', PHONE_TEST_PRICE, 'service-phone-test', e)}>選購現有號碼檢測</button>
-                <button type="button" className="btn-art-link" onClick={() => {
-                  const url = window.location.origin + '/#services';
-                  navigator.clipboard.writeText(url);
-                  alert('已複製「現有手機號碼檢測」服務連結！');
-                }}>🔗 複製專屬連結</button>
-              </div>
-            </div>
-
             <div className="s-card">
               <div>
                 <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--gold-bright)', fontSize: '0.93rem', marginBottom: '5px' }}>
@@ -1448,7 +1384,7 @@ export default function Home() {
             <span className="gold-grad-text">法律責任、授權與鑑賞期例外聲明</span>
           </h4>
           <ul>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書與紫墨科學數字美學客製化檢測及配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、學術專論電子書、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
@@ -1502,7 +1438,7 @@ export default function Home() {
 
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px' }}>
           <div style={{ background: '#140e0a', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px 10px', marginBottom: '8px', textAlign: 'center', fontSize: '0.79rem', color: 'var(--gold-bright)', fontWeight: '600' }}>
-            {isFullDiscount ? '🎉 已達滿 5,000，自動享 9 折優惠' : (subtotal > 0 ? `✨ 滿 5,000 自動享 9 折（再差 NT$ ${(5000 - subtotal).toLocaleString()}）` : '✨ 單筆滿 5,000 自動享 9 折')}
+            {isFullDiscount ? '🎉 已達滿 6,000，自動享 9 折優惠' : (subtotal > 0 ? `✨ 滿 6,000 自動享 9 折（再差 NT$ ${(6000 - subtotal).toLocaleString()}）` : '✨ 單筆滿 6,000 自動享 9 折')}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.93rem', fontWeight: '700', color: 'var(--gold-bright)', marginBottom: '10px' }}>
             <span>總計：<span>NT$ {total} {discountText}</span></span>
@@ -1553,7 +1489,7 @@ export default function Home() {
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{ fontSize: '0.74rem', lineHeight: '1.65', color: 'var(--text)' }}>
-              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔與學術專論電子書（非以有形媒介提供之數位內容），與客製化科學數字檢測及配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔與學術專論電子書（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
