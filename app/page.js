@@ -14,14 +14,14 @@ const ACADEMIC_BOOKS = [
     id: 'academic-hetu',
     title: '壹・河圖為體',
     img: '/1797041677387.jpg',
-    desc: '論河圖五行相生圖之火金方位平衡破局點',
+    desc: '論河圖五行相生圖之火金方位平衡原理',
     price: ACADEMIC_PRICE,
   },
   {
     id: 'academic-luoshu',
     title: '貳・洛書為用',
     img: '/1797441025812.jpg',
-    desc: '論洛書五行相剋圖之水木方位平衡破局點',
+    desc: '論洛書五行相剋圖之水木方位平衡原理',
     price: ACADEMIC_PRICE,
   },
   {
@@ -35,7 +35,7 @@ const ACADEMIC_BOOKS = [
     id: 'academic-colors',
     title: '肆・五方正色',
     img: '/1797041698916.jpg',
-    desc: '論五方正色與自身和數生剋之平衡搭配生旺之術',
+    desc: '論五方正色與五行屬性之色彩搭配脈絡',
     price: ACADEMIC_PRICE,
   },
 ];
@@ -999,13 +999,13 @@ export default function Home() {
         {/* 📜 學術專論電子書區 */}
         <section id="academic" className="section-block">
           <h3 className="section-title">學術專論電子書</h3>
-          <p className="section-sub">以圖論數，以數論術，以科學和數合五行來平衡相生與制衡之間的破局點。</p>
+          <p className="section-sub">河圖洛書現代論｜以現代視角梳理圖像結構、方位秩序與五方色彩，呈現清晰易懂的古典數理脈絡。</p>
 
           <div className="theme-gold-banner" style={{ marginBottom: '13px' }}>
-            <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 新版專論籌備中</p>
-            <h4 className="gold-grad-text" style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1.4px', marginBottom: '6px' }}>看圖論數：和數合陰陽五行與守衡全解析</h4>
+            <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 河圖洛書現代論系列</p>
+            <h4 className="gold-grad-text" style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1.4px', marginBottom: '6px' }}>河圖洛書與五方色彩的現代論述</h4>
             <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: '1.75', margin: 0, textWrap: 'balance' }}>
-              四冊獨立專論現正依四張核心圖卡重新編撰校訂（籌備中），以清晰邏輯解析「為何人有所缺」與「如何動態平衡」；點擊左側圖卡可放大預覽。
+              四冊專論以四張圖卡為主軸（籌備中），依序解讀相生結構、九宮守衡、體系差異與五方色彩，以現代邏輯呈現古典脈絡；點擊圖卡可放大預覽。
             </p>
           </div>
 
