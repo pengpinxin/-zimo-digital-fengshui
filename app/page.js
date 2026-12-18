@@ -5,9 +5,8 @@ const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 48;
 
-// 💰 單獨定價設定區（日後調整測試價只需改這兩個數字）
+// 💰 單獨定價設定區（日後調整測試價只需改這個數字）
 const ACADEMIC_PRICE = 188;
-const ZODIAC_PRICE = 680;
 
 // 📜 學術專論電子書清單（日後新增第 5、6 本直接往下加即可）
 const ACADEMIC_BOOKS = [
@@ -41,22 +40,6 @@ const ACADEMIC_BOOKS = [
   },
 ];
 
-// 🐑 2027 丁未年・十二生肖流年全解析（回歸純五行生剋本質，字數對齊保持雙欄齊高）
-const ZODIAC_2027 = [
-  { id: 'zodiac-rat', branch: '子', name: '鼠', tag: '土剋水・守成', desc: '未土剋子水，受制宜穩守收斂。' },
-  { id: 'zodiac-ox', branch: '丑', name: '牛', tag: '雙土疊・調衡', desc: '雙土過重易阻滯，重疏通彈性。' },
-  { id: 'zodiac-tiger', branch: '寅', name: '虎', tag: '木剋土・破局', desc: '木剋未土主開拓，須節制耗損。' },
-  { id: 'zodiac-rabbit', branch: '卯', name: '兔', tag: '木剋土・破迷', desc: '非三合實為木剋土，量力佈局。' },
-  { id: 'zodiac-dragon', branch: '辰', name: '龍', tag: '濕土潤・求和', desc: '濕土調和未年燥氣，利內整合。' },
-  { id: 'zodiac-snake', branch: '巳', name: '蛇', tag: '火生土・防勞', desc: '火生流年土，忌過度燃燒透支。' },
-  { id: 'zodiac-horse', branch: '午', name: '馬', tag: '火生土・破迷', desc: '非六合實為火生土，付出有度。' },
-  { id: 'zodiac-goat', branch: '未', name: '羊', tag: '雙未旺・中和', desc: '雙未燥土疊加，首重降燥平心。' },
-  { id: 'zodiac-monkey', branch: '申', name: '猴', tag: '土生金・轉化', desc: '受未土相生，仍防丁火燥脆金。' },
-  { id: 'zodiac-rooster', branch: '酉', name: '雞', tag: '土生金・蓄能', desc: '得土生助利深耕，宜穩收勿躁。' },
-  { id: 'zodiac-dog', branch: '戌', name: '狗', tag: '燥土疊・化剛', desc: '燥土相疊易摩擦，退步反見寬。' },
-  { id: 'zodiac-pig', branch: '亥', name: '豬', tag: '土剋水・破迷', desc: '非三合實為土剋水，宜守忌衝。' },
-];
-
 export default function Home() {
   const [cart, setCart] = useState([]);
   const [isVip, setIsVip] = useState(false);
@@ -65,7 +48,6 @@ export default function Home() {
   const [currentPage, setCurrentPage] = useState(1);
   const [showAcademicGuide, setShowAcademicGuide] = useState(false);
   const [showServiceGuide, setShowServiceGuide] = useState(false);
-  const [showZodiacGuide, setShowZodiacGuide] = useState(false);
   const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
   const [cPhone, setCPhone] = useState('');
@@ -778,149 +760,6 @@ export default function Home() {
           overflow: hidden;
         }
 
-        /* 🐑 十二生肖：雙欄並排＋卡內左右平衡＋深濃底色顯目圖標與購買鈕 */
-        .zodiac-pair-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 8px;
-          margin-bottom: 16px;
-        }
-        @media (min-width: 600px) {
-          .zodiac-pair-grid { gap: 11px; }
-        }
-        .zodiac-duo-card {
-          background: linear-gradient(165deg, #201814 0%, #18120f 100%);
-          border: 1px solid rgba(206, 166, 88, 0.34);
-          box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
-          border-radius: 10px;
-          padding: 9px 7px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          gap: 7px;
-          min-width: 0;
-        }
-        @media (min-width: 600px) {
-          .zodiac-duo-card { padding: 12px 12px; gap: 9px; }
-        }
-        .zodiac-split {
-          display: grid;
-          grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-          gap: 6px;
-          align-items: center;
-        }
-        @media (min-width: 600px) {
-          .zodiac-split {
-            grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-            gap: 10px;
-          }
-        }
-        .zodiac-left {
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-        .zodiac-head {
-          display: flex;
-          align-items: center;
-          gap: 5px;
-          min-width: 0;
-        }
-        /* 加重深咖黑底＋加粗 1.5px 雙金環印章，顯目高級 */
-        .zodiac-seal {
-          width: clamp(28px, 7.4vw, 36px);
-          height: clamp(28px, 7.4vw, 36px);
-          flex-shrink: 0;
-          border-radius: 50%;
-          border: 1.5px solid #d9b25a;
-          box-shadow: inset 0 0 0 2px #0c0806, inset 0 0 0 3px rgba(217, 178, 90, 0.52), 0 2px 6px rgba(0, 0, 0, 0.55);
-          background: radial-gradient(circle at 35% 30%, #261b13 0%, #0c0806 78%);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #f4dfa4;
-          font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
-          font-size: clamp(10px, 2.6vw, 13px);
-          font-weight: 700;
-          letter-spacing: 0;
-          line-height: 1;
-        }
-        .zodiac-name {
-          color: var(--gold-bright);
-          font-size: clamp(12.5px, 3.3vw, 15px);
-          font-weight: 700;
-          letter-spacing: 0.4px;
-          line-height: 1.2;
-          white-space: nowrap;
-          margin: 0;
-        }
-        .zodiac-tag {
-          color: var(--gold-edge);
-          font-size: clamp(10px, 2.65vw, 12px);
-          font-weight: 600;
-          letter-spacing: 0;
-          line-height: 1.25;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-        .zodiac-right {
-          border-left: 1px solid rgba(206, 166, 88, 0.24);
-          padding-left: 6px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          gap: 5px;
-          min-width: 0;
-        }
-        @media (min-width: 600px) {
-          .zodiac-right { padding-left: 10px; gap: 6px; }
-        }
-        .zodiac-price {
-          color: var(--gold-bright);
-          font-weight: 700;
-          font-size: clamp(12px, 3.15vw, 14.5px);
-          line-height: 1.15;
-          white-space: nowrap;
-        }
-        /* 生肖顯目購買按鈕：濃深底＋1.5px 加粗金框 */
-        .btn-zodiac-buy {
-          width: 100%;
-          height: clamp(27px, 7.2vw, 32px);
-          padding: 0 3px;
-          border-radius: 15px;
-          background: linear-gradient(180deg, #2d1f14 0%, #120c08 100%) !important;
-          color: #f4dfa4 !important;
-          border: 1.5px solid #d6ae55 !important;
-          box-shadow: inset 0 1px 0 rgba(247, 228, 176, 0.3), 0 2px 6px rgba(0, 0, 0, 0.48);
-          font-size: clamp(10px, 2.65vw, 12px);
-          font-weight: 700;
-          letter-spacing: 0.3px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          white-space: nowrap;
-          line-height: 1;
-          cursor: pointer;
-          transition: transform 0.12s ease;
-        }
-        .btn-zodiac-buy:active {
-          background: linear-gradient(180deg, #3c2a1b 0%, #1c130d 100%) !important;
-          transform: scale(0.97);
-        }
-        .zodiac-desc {
-          border-top: 1px dashed rgba(206, 166, 88, 0.2);
-          padding-top: 6px;
-          font-size: clamp(10.5px, 2.75vw, 12px);
-          color: var(--text-muted);
-          line-height: 1.48;
-          text-align: center;
-          text-wrap: balance;
-          margin: 0;
-        }
-
         .drawer {
           position: fixed;
           top: 0;
@@ -1041,7 +880,6 @@ export default function Home() {
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
           <a href="#academic" onClick={closeMenu} className="nav-link">📜 學術專論電子書</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
-          <a href="#zodiac" onClick={closeMenu} className="nav-link">🐑 2027 十二生肖流年全解析</a>
           <a href="#contact" onClick={closeMenu} className="nav-link">📞 聯絡方式</a>
           <a href="#art" onClick={closeMenu} className="nav-link">🎨 原創科學五行美學畫</a>
           <a href="#legal" onClick={closeMenu} className="nav-link">⚖️ 法律責任與聲明</a>
@@ -1060,7 +898,7 @@ export default function Home() {
             <span className="gold-grad-text">VIP 880 會員專屬福利</span>
           </h3>
           <p style={{ fontSize: '0.82rem', color: 'var(--text)', marginBottom: '13px', textWrap: 'balance', lineHeight: 1.75 }}>
-            享有全館著作、學術專論、科學數字配置、流年全解析與原創美學畫作<strong style={{ color: 'var(--gold-bright)' }}>終身九折</strong>禮遇
+            享有全館著作、學術專論、科學數字配置與原創美學畫作<strong style={{ color: 'var(--gold-bright)' }}>終身九折</strong>禮遇
           </p>
           <button className="btn" onClick={(e) => addToCart('VIP 880 終身會員方案', 880, 'VIP880', e)}>加入 VIP 880 方案 (NT$ 880)</button>
         </div>
@@ -1337,60 +1175,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 🐑 2027 丁未年・十二生肖流年全解析（雙欄對稱並排＋卡內左右平衡） */}
-        <section id="zodiac" className="section-block">
-          <h3 className="section-title">2027 丁未年・十二生肖流年全解析</h3>
-          <p className="section-sub">正本清源｜破除坊間三合六合盲信，回歸正統五行生剋本質，直指 2027 丁未火土之年的真實氣場與進退方向。</p>
-
-          <button
-            type="button"
-            className="art-guide-toggle"
-            onClick={() => setShowZodiacGuide(prev => !prev)}
-            aria-expanded={showZodiacGuide}
-          >
-            <span>📌 流年全解析五大核心內容、交付方式與說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showZodiacGuide ? '收合 ▴' : '展開 ▾'}</span>
-          </button>
-
-          {showZodiacGuide && (
-            <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
-              <ul style={{ listStyle: 'none', paddingLeft: '0', fontSize: '0.8rem', lineHeight: '1.8' }}>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 五行生剋正本清源：</strong>拒絕世俗盲目套用「三合、六合即大吉」的淺說，直從各生肖本氣五行與 2027 丁未火土的真實相生相剋關係推演，點出隱藏的消耗與轉機。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>2. 五大深度維度：</strong>每份專屬 PDF 手冊均包含【五行生剋總格局】【四季事業與財運節奏】【人際與情感避坑】【日常作息與情緒降燥調氣】及【五方正色平衡參考方向】。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>3. 數位交付：</strong>單一生肖獨立編纂為正式電子書（PDF），付款確認後由專人寄送至您的電子信箱。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>4. 學術界線與例外聲明：</strong>生肖流年為年度大氣場總綱；個人精準喜忌、手機、門牌數理及綜合磁場評估仍以一對一推演為準。數位電子書不適用 7 天鑑賞期法規，檔案寄出後恕不退費。</li>
-              </ul>
-            </div>
-          )}
-
-          <div className="zodiac-pair-grid">
-            {ZODIAC_2027.map((z) => (
-              <div className="zodiac-duo-card" key={z.id}>
-                <div className="zodiac-split">
-                  <div className="zodiac-left">
-                    <div className="zodiac-head">
-                      <div className="zodiac-seal">{z.branch}{z.name}</div>
-                      <h4 className="zodiac-name">肖{z.name}</h4>
-                    </div>
-                    <span className="zodiac-tag">{z.tag}</span>
-                  </div>
-                  <div className="zodiac-right">
-                    <div className="zodiac-price">NT$ {ZODIAC_PRICE}</div>
-                    <button
-                      type="button"
-                      className="btn-zodiac-buy"
-                      onClick={(e) => addToCart(`2027 丁未年肖${z.name}流年全解析 (PDF電子書)`, ZODIAC_PRICE, z.id, e)}
-                    >
-                      加入購物車
-                    </button>
-                  </div>
-                </div>
-                <p className="zodiac-desc">{z.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
         {/* 📞 聯絡方式區塊 */}
         <section id="contact" className="section-block">
           <h3 className="section-title">生命值得更好地待遇</h3>
@@ -1633,10 +1417,10 @@ export default function Home() {
             <span className="gold-grad-text">法律責任、授權與鑑賞期例外聲明</span>
           </h4>
           <ul>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書、十二生肖流年電子書與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、學術專論電子書、流年解析電子書、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配、流年解析與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、學術專論電子書、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
           </ul>
         </section>
 
@@ -1744,7 +1528,7 @@ export default function Home() {
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{ fontSize: '0.74rem', lineHeight: '1.65', color: 'var(--text)' }}>
-              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔、學術專論及生肖流年電子書（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔與學術專論電子書（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
