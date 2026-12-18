@@ -999,7 +999,7 @@ export default function Home() {
         {/* 📜 學術專論電子書區 */}
         <section id="academic" className="section-block">
           <h3 className="section-title">學術專論電子書</h3>
-          <p className="section-sub">以圖論數・籌備中｜從河圖十數與洛書九宮結構出發，結合陰陽生日和數與五行平衡邏輯，直觀好懂、貼近日常應用。</p>
+          <p className="section-sub">以圖論數，以數論術，以科學和數合五行來平衡相生與制衡之間的破局點。</p>
 
           <div className="theme-gold-banner" style={{ marginBottom: '13px' }}>
             <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 新版專論籌備中</p>
