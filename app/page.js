@@ -42,7 +42,6 @@ const ACADEMIC_BOOKS = [
 
 export default function Home() {
   const [cart, setCart] = useState([]);
-  const [isVip, setIsVip] = useState(false);
   const [artworks, setArtworks] = useState([]);
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
@@ -220,16 +219,6 @@ export default function Home() {
     setCart(prev => prev.filter((_, idx) => idx !== index));
   };
 
-  const checkPhoneVip = (phone) => {
-    const cleanPhone = phone.trim();
-    if (!cleanPhone) return;
-    const vipPhones = JSON.parse(localStorage.getItem('z_vip_phones') || '[]');
-    if (vipPhones.includes(cleanPhone)) {
-      setIsVip(true);
-      alert('👑 系統自動辨識：此電話已綁定 VIP 880 終身會員，已直接享有全館 9 折優惠！');
-    }
-  };
-
   const handleCheckout = async () => {
     if (!cName || !cPhone || !cEmail || !cAddress) {
       alert('請完整填寫收件與聯絡資訊');
@@ -264,7 +253,7 @@ export default function Home() {
         remark: cRemark,
         items: cart,
         total: total,
-        isVip: isVip || isFullDiscount
+        isVip: isFullDiscount // 保留欄位名稱以相容既有後端 API
       };
 
       const res = await fetch('/api/ecpay', {
@@ -275,15 +264,6 @@ export default function Home() {
 
       const result = await res.json();
       if (result.success) {
-        const hasVipItem = cart.some(item => item.name.includes('VIP 880'));
-        if (hasVipItem || isVip) {
-          const vipPhones = JSON.parse(localStorage.getItem('z_vip_phones') || '[]');
-          if (!vipPhones.includes(cPhone)) {
-            vipPhones.push(cPhone);
-            localStorage.setItem('z_vip_phones', JSON.stringify(vipPhones));
-          }
-        }
-
         if (result.gatewayUrl && result.params) {
           const form = document.createElement('form');
           form.method = 'POST';
@@ -311,7 +291,6 @@ export default function Home() {
 
         alert('感謝 ' + cName + ' 貴賓！訂單已成功送出。');
         setCart([]);
-        setIsVip(false);
         setAgreedTerms(false);
         setCName(''); setCPhone(''); setCEmail(''); setCAddress(''); setCRemark('');
         closeCart();
@@ -352,10 +331,9 @@ export default function Home() {
   );
 
   const subtotal = cart.reduce((s, i) => s + i.price, 0);
-  const isFullDiscount = subtotal >= 5000;
-  const hasDiscount = isVip || isFullDiscount;
-  const total = hasDiscount ? Math.round(subtotal * 0.9) : subtotal;
-  const discountText = isVip ? ' (已享 VIP 9折)' : (isFullDiscount ? ' (已享滿5000九折)' : '');
+  const isFullDiscount = subtotal >= 6000;
+  const total = isFullDiscount ? Math.round(subtotal * 0.9) : subtotal;
+  const discountText = isFullDiscount ? ' (已享滿6000九折)' : '';
 
   return (
     <div style={{ minHeight: '100vh', background: '#120d0b', color: '#d4c9bc' }} onContextMenu={(e) => e.preventDefault()}>
@@ -434,7 +412,7 @@ export default function Home() {
           -webkit-text-fill-color: transparent;
         }
 
-        /* 主漸層金屬金按鈕（VIP／結帳） */
+        /* 主漸層金屬金按鈕（結帳） */
         .btn {
           background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
           color: #120d0b !important;
@@ -457,18 +435,6 @@ export default function Home() {
           border: 1.5px solid var(--gold) !important;
           color: var(--gold-bright) !important;
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
-        }
-
-        /* 💎 VIP 專屬深咖金框卡（純正深咖底＋立體金框，不發黃） */
-        .vip-card {
-          scroll-margin-top: 72px;
-          background: linear-gradient(155deg, #251a14 0%, #17100d 56%, #1f1611 100%);
-          border: 1.5px solid rgba(212, 172, 84, 0.65);
-          box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.24), 0 6px 20px rgba(0, 0, 0, 0.45);
-          border-radius: 12px;
-          padding: 18px 16px;
-          text-align: center;
-          margin-bottom: 20px;
         }
 
         /* 🏛️ 主題深咖金邊橫幅（創立初衷／學術專論總覽／輔導重點） */
@@ -888,7 +854,6 @@ export default function Home() {
           <button onClick={closeMenu} style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', fontSize: '1.25rem', cursor: 'pointer' }}>✕</button>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <a href="#vip" onClick={closeMenu} className="nav-link">💎 VIP 880 會員專屬福利</a>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
           <a href="#academic" onClick={closeMenu} className="nav-link">📜 學術專論電子書</a>
@@ -902,18 +867,6 @@ export default function Home() {
       <div className="wrap">
         <div style={{ width: '100%', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-strong)', marginBottom: '16px' }}>
           <img src="/1792354723564.png" style={{ width: '100%', display: 'block' }} alt="品心美學首圖" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()} />
-        </div>
-
-        {/* 💎 VIP 880 深咖金框尊榮區 */}
-        <div id="vip" className="vip-card">
-          <h3 style={{ fontWeight: '700', fontSize: '1.05rem', letterSpacing: '1.2px', marginBottom: '7px' }}>
-            <span style={{ marginRight: '5px' }}>✨</span>
-            <span className="gold-grad-text">VIP 880 會員專屬福利</span>
-          </h3>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text)', marginBottom: '13px', textWrap: 'balance', lineHeight: 1.75 }}>
-            享有全館著作、學術專論、科學數字配置與原創美學畫作<strong style={{ color: 'var(--gold-bright)' }}>終身九折</strong>禮遇
-          </p>
-          <button className="btn" onClick={(e) => addToCart('VIP 880 終身會員方案', 880, 'VIP880', e)}>加入 VIP 880 方案 (NT$ 880)</button>
         </div>
 
         {/* 第一核心：創立初衷 */}
@@ -1467,12 +1420,6 @@ export default function Home() {
           <button onClick={closeCart} style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', fontSize: '1.25rem', cursor: 'pointer' }}>✕</button>
         </div>
 
-        {isVip && (
-          <div style={{ background: '#140e0a', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px', marginBottom: '10px', textAlign: 'center' }}>
-            <span style={{ color: 'var(--gold-bright)', fontSize: '0.81rem', fontWeight: '600' }}>👑 尊榮 VIP 9折會員已認證</span>
-          </div>
-        )}
-
         <div style={{ flexGrow: 1, overflowY: 'auto', marginBottom: '10px' }}>
           {cart.length === 0 ? (
             <p style={{ color: 'var(--text-muted)', textAlign: 'center', padding: '18px', fontSize: '0.83rem' }}>購物車是空的</p>
@@ -1491,13 +1438,13 @@ export default function Home() {
 
         <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px' }}>
           <div style={{ background: '#140e0a', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px 10px', marginBottom: '8px', textAlign: 'center', fontSize: '0.79rem', color: 'var(--gold-bright)', fontWeight: '600' }}>
-            {isFullDiscount ? '🎉 已達滿 5,000，自動享 9 折優惠' : '✨ 滿 5,000 自動打九折'}
+            {isFullDiscount ? '🎉 已達滿 6,000，自動享 9 折優惠' : (subtotal > 0 ? `✨ 滿 6,000 自動享 9 折（再差 NT$ ${(6000 - subtotal).toLocaleString()}）` : '✨ 單筆滿 6,000 自動享 9 折')}
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.93rem', fontWeight: '700', color: 'var(--gold-bright)', marginBottom: '10px' }}>
             <span>總計：<span>NT$ {total} {discountText}</span></span>
           </div>
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
-          <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} onBlur={(e) => checkPhoneVip(e.target.value)} placeholder="已是會員請輸入您的手機號碼即可" />
+          <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="聯絡手機號碼" />
           <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（電子書與原圖檔寄送信箱）" />
           <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址" />
           <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={2} placeholder="備註（選填）"></textarea>
