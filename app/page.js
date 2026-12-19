@@ -5,38 +5,31 @@ const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 24;
 
-// 💰 單獨定價設定區（日後調整測試價只需改這個數字）
-const ACADEMIC_PRICE = 188;
-
-// 📜 學術專論電子書清單（日後新增第 5、6 本直接往下加即可）
-const ACADEMIC_BOOKS = [
+// 📜 五行五方學習參考圖表（品心美學現代完整正確版，僅供學習參考，禁止盜用）
+const REFERENCE_CHARTS = [
   {
     id: 'academic-hetu',
     title: '壹・河圖為體',
     img: '/1797041677387.jpg',
-    desc: '論河圖五行相生圖之火金方位平衡原理',
-    price: ACADEMIC_PRICE,
+    desc: '河圖五行相生・火金方位平衡',
   },
   {
     id: 'academic-luoshu',
     title: '貳・洛書為用',
     img: '/1797441025812.jpg',
-    desc: '論洛書五行相剋圖之水木方位平衡原理',
-    price: ACADEMIC_PRICE,
+    desc: '洛書五行相剋・水木方位平衡',
   },
   {
     id: 'academic-origins',
     title: '參・正本清源',
     img: '/1797041693079.jpg',
-    desc: '論河圖洛書天干五行方位之數字差異與不同用處',
-    price: ACADEMIC_PRICE,
+    desc: '河圖洛書天干・五行數字區分',
   },
   {
     id: 'academic-colors',
     title: '肆・五方正色',
     img: '/1797041698916.jpg',
-    desc: '論五方正色與五行屬性之色彩搭配脈絡',
-    price: ACADEMIC_PRICE,
+    desc: '五方正色體系・五行色彩脈絡',
   },
 ];
 
@@ -86,7 +79,6 @@ export default function Home() {
   const [artworks, setArtworks] = useState([]);
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
-  const [showAcademicGuide, setShowAcademicGuide] = useState(false);
   const [showServiceGuide, setShowServiceGuide] = useState(false);
   const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
@@ -141,7 +133,7 @@ export default function Home() {
 
     const params = new URLSearchParams(window.location.search);
     const targetAcademic = params.get('academic');
-    if (targetAcademic && ACADEMIC_BOOKS.some(b => b.id === targetAcademic)) {
+    if (targetAcademic && REFERENCE_CHARTS.some(b => b.id === targetAcademic)) {
       setTimeout(() => {
         document.getElementById(targetAcademic)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 250);
@@ -654,39 +646,57 @@ export default function Home() {
           cursor: pointer;
         }
 
-        /* 學術專論 2×2 卡片（圖片完整等比縮放不裁切） */
-        .academic-thumb-box {
+        /* 五行五方 2×2 純淨圖鑑牆（圖片完整等比縮放不裁切） */
+        .ref-chart-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin: 14px 0 0 0;
+        }
+        .ref-chart-card {
+          background: var(--card-soft);
+          border: 1px solid var(--border);
+          border-radius: 9px;
+          padding: 9px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          min-width: 0;
+        }
+        .ref-thumb-box {
           width: 100%;
           aspect-ratio: 16 / 10;
           background: #0e0a08;
-          border: 1px solid var(--border);
-          border-radius: 7px;
+          border: 1px solid rgba(206, 166, 88, 0.28);
+          border-radius: 6px;
           overflow: hidden;
           display: flex;
           align-items: center;
           justify-content: center;
           margin-bottom: 8px;
         }
-        .academic-thumb-box img {
+        .ref-thumb-box img {
           width: 100%;
           height: 100%;
           object-fit: contain;
           display: block;
           cursor: pointer;
         }
-        .academic-meta {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-          text-align: center;
+        .ref-chart-title {
+          color: var(--gold-bright);
+          font-size: clamp(12.5px, 3.3vw, 14px);
+          font-weight: 700;
+          letter-spacing: 0.6px;
+          line-height: 1.35;
+          margin: 0 0 3px 0;
         }
-        .academic-card-desc {
-          font-size: 0.72rem;
+        .ref-chart-desc {
+          font-size: clamp(10.5px, 2.7vw, 11.5px);
           color: var(--text-muted);
-          line-height: 1.5;
+          line-height: 1.48;
           text-wrap: balance;
-          margin: 2px 0 0 0;
+          margin: 0;
         }
 
         /* 畫區頁籤與分頁 */
@@ -742,7 +752,7 @@ export default function Home() {
           .wrap { padding: 16px; }
         }
 
-        /* 📚 書籍＆學術專論：深咖卡片左右平衡 */
+        /* 📚 書籍：深咖卡片左右平衡 */
         .book-card {
           background: var(--card);
           border: 1px solid var(--border);
@@ -771,10 +781,6 @@ export default function Home() {
           display: block;
           cursor: pointer;
         }
-        .book-left img.academic-img {
-          object-fit: contain;
-          background: #0e0a08;
-        }
         .book-desc {
           font-size: clamp(11.5px, 2.8vw, 12.5px);
           color: var(--text-muted);
@@ -791,19 +797,6 @@ export default function Home() {
           border-left: 1px solid rgba(206, 166, 88, 0.24);
           padding-left: 12px;
           min-width: 0;
-        }
-        .book-status-badge {
-          align-self: center;
-          display: inline-block;
-          padding: 2px 9px;
-          border-radius: 10px;
-          background: #140e0a;
-          border: 1px solid var(--border-strong);
-          color: var(--gold-edge);
-          font-size: clamp(10px, 2.5vw, 11px);
-          font-weight: 600;
-          letter-spacing: 1px;
-          line-height: 1.4;
         }
         .book-title {
           color: var(--gold-bright);
@@ -976,7 +969,7 @@ export default function Home() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
-          <a href="#academic" onClick={closeMenu} className="nav-link">📜 學術專論電子書</a>
+          <a href="#academic" onClick={closeMenu} className="nav-link">📜 五行五方圖解</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
           <a href="#contact" onClick={closeMenu} className="nav-link">📞 聯絡方式</a>
           <a href="#art" onClick={closeMenu} className="nav-link">🎨 原創科學五行美學畫</a>
@@ -1076,80 +1069,49 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 📜 學術專論電子書區 */}
-        <section id="academic" className="section-block">
-          <div className="theme-gold-banner" style={{ marginBottom: '13px' }}>
-            <h3 className="banner-title gold-grad-text">學術專論電子書</h3>
+        {/* 📜 五行五方圖解參考區（貫穿下方「以數調氣」與「以畫養眼」） */}
+        <section id="academic" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">五行五方圖解</h3>
             <GoldDivider id="div-academic" />
             <p className="banner-sub">以圖論數 ・ 河圖洛書</p>
             <p className="banner-desc banner-desc-center">
-              以現代視角梳理圖像結構、方位秩序與五方色彩。四冊專論以四張圖卡為主軸（籌備中），點擊圖卡即可完整放大預覽。
+              此四幅圖表屬<strong style={{ color: 'var(--gold-edge)' }}>品心美學現代完整正確版</strong>，詳列河圖、洛書、五行體系區分與五方正色；<strong style={{ color: 'var(--gold-bright)' }}>僅供學習參考，不可盜用</strong>。點擊圖卡可完整放大檢視。
             </p>
           </div>
 
-          <button
-            type="button"
-            className="art-guide-toggle"
-            onClick={() => setShowAcademicGuide(prev => !prev)}
-            aria-expanded={showAcademicGuide}
-          >
-            <span>📌 學術電子書寄送方式與閱讀說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showAcademicGuide ? '收合 ▴' : '展開 ▾'}</span>
-          </button>
-
-          {showAcademicGuide && (
-            <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
-              <ul style={{ listStyle: 'none', paddingLeft: '0', fontSize: '0.8rem', lineHeight: '1.8' }}>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 籌備與寄送：</strong>本系列四冊正依新版邏輯重新校訂編撰中（籌備中），完稿確認後將以高解析排版 PDF 直接寄送至您結帳填寫的電子信箱，手機、平板與電腦皆可永久保存閱讀。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>2. 單冊獨立選購：</strong>每冊皆為完整獨立之學術主題，可依需求單獨購買；日後將持續推出更多東方數理與美學專論。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>3. 版權與鑑賞期聲明：</strong>本電子書屬非以有形媒介提供之數位內容，不適用 7 天鑑賞期法規，檔案一經 Email 寄出恕不退費；限購買者個人閱讀收藏，嚴禁轉傳或商業重製。</li>
-              </ul>
-            </div>
-          )}
-
-          {/* 學術專論 2×2 四格顯示（圖片完整縮放不裁切） */}
-          <div className="grid">
-            {ACADEMIC_BOOKS.map((book) => (
-              <div className="s-card" key={book.id} id={book.id} style={{ scrollMarginTop: '76px' }}>
-                <div>
-                  <div className="academic-thumb-box">
-                    <img
-                      src={book.img}
-                      alt={book.title}
-                      onClick={() => setActiveImage(book.img)}
-                      onContextMenu={(e) => e.preventDefault()}
-                      onDragStart={(e) => e.preventDefault()}
-                    />
-                  </div>
-                  <div className="academic-meta">
-                    <span className="book-status-badge">籌備中</span>
-                    <h4 style={{ color: 'var(--gold-bright)', fontSize: '0.92rem', fontWeight: '700', letterSpacing: '0.5px', lineHeight: 1.3, margin: '2px 0 0 0' }}>{book.title}</h4>
-                    <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.92rem', lineHeight: 1.2 }}>NT$ {book.price}</div>
-                    <p className="academic-card-desc">{book.desc}</p>
-                  </div>
+          {/* 2×2 純淨圖鑑牆（完整縮放不裁切） */}
+          <div className="ref-chart-grid">
+            {REFERENCE_CHARTS.map((chart) => (
+              <div className="ref-chart-card" key={chart.id} id={chart.id} style={{ scrollMarginTop: '76px' }}>
+                <div className="ref-thumb-box">
+                  <img
+                    src={chart.img}
+                    alt={chart.title}
+                    onClick={() => setActiveImage(chart.img)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
+                  />
                 </div>
-                <div className="art-btn-group">
-                  <button
-                    type="button"
-                    className="btn-art-buy"
-                    onClick={(e) => addToCart(`學術專論《${book.title}》(PDF電子書)`, book.price, book.id, e)}
-                  >
-                    加入購物車
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-art-link"
-                    onClick={() => {
-                      const url = window.location.origin + '/?academic=' + encodeURIComponent(book.id) + '#' + book.id;
-                      navigator.clipboard.writeText(url);
-                      alert(`已複製《${book.title}》專屬直達連結！`);
-                    }}
-                  >
-                    🔗 複製專屬連結
-                  </button>
-                </div>
+                <h4 className="ref-chart-title">{chart.title}</h4>
+                <p className="ref-chart-desc">{chart.desc}</p>
               </div>
             ))}
+          </div>
+
+          <div style={{ borderTop: '1px dashed var(--border)', marginTop: '14px', paddingTop: '13px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.81rem', lineHeight: '1.8', color: 'var(--text)' }}>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+              <span style={{ fontSize: '0.96rem', lineHeight: '1.6', flexShrink: 0 }}>💠</span>
+              <p style={{ margin: 0 }}>
+                <strong style={{ color: 'var(--gold-edge)' }}>貫穿「以數調氣」：</strong>圖壹至圖參釐清河圖、洛書與天干五行之數理差異與方位邏輯，作為下方科學數字配置的基礎參考。
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+              <span style={{ fontSize: '0.96rem', lineHeight: '1.6', flexShrink: 0 }}>🎨</span>
+              <p style={{ margin: 0 }}>
+                <strong style={{ color: 'var(--gold-edge)' }}>貫穿「以畫養眼」：</strong>圖肆統整五方正色與五行色彩屬性，作為下方原創科學五行美學畫之空間設色參考。
+              </p>
+            </div>
           </div>
         </section>
 
@@ -1502,9 +1464,9 @@ export default function Home() {
             <p className="banner-sub">授權條款 ・ 例外聲明</p>
           </div>
           <ul>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、學術專論電子書、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、原創五行五方圖表、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
           </ul>
         </section>
@@ -1563,7 +1525,7 @@ export default function Home() {
           </div>
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
           <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="聯絡手機號碼" />
-          <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（電子書與原圖檔寄送信箱）" />
+          <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（原圖檔與通知寄送信箱）" />
           <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址" />
           <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={2} placeholder="備註（選填）"></textarea>
 
@@ -1607,7 +1569,7 @@ export default function Home() {
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{ fontSize: '0.74rem', lineHeight: '1.65', color: 'var(--text)' }}>
-              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔與學術專論電子書（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
