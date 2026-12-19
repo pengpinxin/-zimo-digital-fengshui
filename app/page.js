@@ -12,7 +12,6 @@ const ACADEMIC_PRICE = 188;
 const ACADEMIC_BOOKS = [
   {
     id: 'academic-hetu',
-    tabLabel: '壹・河圖',
     title: '壹・河圖為體',
     img: '/1797041677387.jpg',
     desc: '論河圖五行相生圖之火金方位平衡原理',
@@ -20,7 +19,6 @@ const ACADEMIC_BOOKS = [
   },
   {
     id: 'academic-luoshu',
-    tabLabel: '貳・洛書',
     title: '貳・洛書為用',
     img: '/1797441025812.jpg',
     desc: '論洛書五行相剋圖之水木方位平衡原理',
@@ -28,7 +26,6 @@ const ACADEMIC_BOOKS = [
   },
   {
     id: 'academic-origins',
-    tabLabel: '參・正本',
     title: '參・正本清源',
     img: '/1797041693079.jpg',
     desc: '論河圖洛書天干五行方位之數字差異與不同用處',
@@ -36,7 +33,6 @@ const ACADEMIC_BOOKS = [
   },
   {
     id: 'academic-colors',
-    tabLabel: '肆・五方',
     title: '肆・五方正色',
     img: '/1797041698916.jpg',
     desc: '論五方正色與五行屬性之色彩搭配脈絡',
@@ -88,7 +84,6 @@ function GoldDivider({ id }) {
 export default function Home() {
   const [cart, setCart] = useState([]);
   const [artworks, setArtworks] = useState([]);
-  const [activeAcademicId, setActiveAcademicId] = useState(ACADEMIC_BOOKS[0].id);
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
   const [showAcademicGuide, setShowAcademicGuide] = useState(false);
@@ -147,9 +142,8 @@ export default function Home() {
     const params = new URLSearchParams(window.location.search);
     const targetAcademic = params.get('academic');
     if (targetAcademic && ACADEMIC_BOOKS.some(b => b.id === targetAcademic)) {
-      setActiveAcademicId(targetAcademic);
       setTimeout(() => {
-        document.getElementById('academic')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        document.getElementById(targetAcademic)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 250);
     }
 
@@ -374,8 +368,6 @@ export default function Home() {
     setCurrentPage(page);
     document.getElementById('art-gallery-top')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  const activeAcademicBook = ACADEMIC_BOOKS.find(b => b.id === activeAcademicId) || ACADEMIC_BOOKS[0];
 
   const filteredArtworks = activeCategory === '全部畫作'
     ? artworks
@@ -662,12 +654,39 @@ export default function Home() {
           cursor: pointer;
         }
 
-        /* 學術專論 4 格頁籤 */
-        .academic-tabs {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 6px;
-          margin: 0 0 12px 0;
+        /* 學術專論 2×2 卡片（圖片完整等比縮放不裁切） */
+        .academic-thumb-box {
+          width: 100%;
+          aspect-ratio: 16 / 10;
+          background: #0e0a08;
+          border: 1px solid var(--border);
+          border-radius: 7px;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 8px;
+        }
+        .academic-thumb-box img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+          cursor: pointer;
+        }
+        .academic-meta {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 4px;
+          text-align: center;
+        }
+        .academic-card-desc {
+          font-size: 0.72rem;
+          color: var(--text-muted);
+          line-height: 1.5;
+          text-wrap: balance;
+          margin: 2px 0 0 0;
         }
 
         /* 畫區頁籤與分頁 */
@@ -1064,7 +1083,7 @@ export default function Home() {
             <GoldDivider id="div-academic" />
             <p className="banner-sub">以圖論數 ・ 河圖洛書</p>
             <p className="banner-desc banner-desc-center">
-              以現代視角梳理圖像結構、方位秩序與五方色彩。四冊專論以四張圖卡為主軸（籌備中），可點選下方頁籤切換各冊內容，點擊圖卡放大預覽。
+              以現代視角梳理圖像結構、方位秩序與五方色彩。四冊專論以四張圖卡為主軸（籌備中），點擊圖卡即可完整放大預覽。
             </p>
           </div>
 
@@ -1088,55 +1107,49 @@ export default function Home() {
             </div>
           )}
 
-          {/* 學術專論 4 冊頁籤切換 */}
-          <div className="academic-tabs">
+          {/* 學術專論 2×2 四格顯示（圖片完整縮放不裁切） */}
+          <div className="grid">
             {ACADEMIC_BOOKS.map((book) => (
-              <button
-                key={book.id}
-                type="button"
-                className={`art-tab${activeAcademicBook.id === book.id ? ' active' : ''}`}
-                onClick={() => setActiveAcademicId(book.id)}
-              >
-                {book.tabLabel || book.title}
-              </button>
+              <div className="s-card" key={book.id} id={book.id} style={{ scrollMarginTop: '76px' }}>
+                <div>
+                  <div className="academic-thumb-box">
+                    <img
+                      src={book.img}
+                      alt={book.title}
+                      onClick={() => setActiveImage(book.img)}
+                      onContextMenu={(e) => e.preventDefault()}
+                      onDragStart={(e) => e.preventDefault()}
+                    />
+                  </div>
+                  <div className="academic-meta">
+                    <span className="book-status-badge">籌備中</span>
+                    <h4 style={{ color: 'var(--gold-bright)', fontSize: '0.92rem', fontWeight: '700', letterSpacing: '0.5px', lineHeight: 1.3, margin: '2px 0 0 0' }}>{book.title}</h4>
+                    <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.92rem', lineHeight: 1.2 }}>NT$ {book.price}</div>
+                    <p className="academic-card-desc">{book.desc}</p>
+                  </div>
+                </div>
+                <div className="art-btn-group">
+                  <button
+                    type="button"
+                    className="btn-art-buy"
+                    onClick={(e) => addToCart(`學術專論《${book.title}》(PDF電子書)`, book.price, book.id, e)}
+                  >
+                    加入購物車
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-art-link"
+                    onClick={() => {
+                      const url = window.location.origin + '/?academic=' + encodeURIComponent(book.id) + '#' + book.id;
+                      navigator.clipboard.writeText(url);
+                      alert(`已複製《${book.title}》專屬直達連結！`);
+                    }}
+                  >
+                    🔗 複製專屬連結
+                  </button>
+                </div>
+              </div>
             ))}
-          </div>
-
-          <div className="book-card" key={activeAcademicBook.id}>
-            <div className="book-left">
-              <img
-                src={activeAcademicBook.img}
-                alt={activeAcademicBook.title}
-                className="academic-img"
-                onClick={() => setActiveImage(activeAcademicBook.img)}
-                onContextMenu={(e) => e.preventDefault()}
-                onDragStart={(e) => e.preventDefault()}
-              />
-              <p className="book-desc">{activeAcademicBook.desc}</p>
-            </div>
-            <div className="book-right">
-              <span className="book-status-badge">籌備中</span>
-              <h4 className="book-title">{activeAcademicBook.title}</h4>
-              <div className="book-price">NT$ {activeAcademicBook.price}</div>
-              <button
-                type="button"
-                className="btn-art-buy"
-                onClick={(e) => addToCart(`學術專論《${activeAcademicBook.title}》(PDF電子書)`, activeAcademicBook.price, activeAcademicBook.id, e)}
-              >
-                加入購物車
-              </button>
-              <button
-                type="button"
-                className="btn-art-link"
-                onClick={() => {
-                  const url = window.location.origin + '/?academic=' + encodeURIComponent(activeAcademicBook.id) + '#academic';
-                  navigator.clipboard.writeText(url);
-                  alert(`已複製《${activeAcademicBook.title}》專屬直達連結！`);
-                }}
-              >
-                🔗 複製專屬連結
-              </button>
-            </div>
           </div>
         </section>
 
