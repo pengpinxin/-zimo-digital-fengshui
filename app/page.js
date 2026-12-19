@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 
 const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
-const ITEMS_PER_PAGE = 48;
+const ITEMS_PER_PAGE = 24;
 
 // 💰 單獨定價設定區（日後調整測試價只需改這個數字）
 const ACADEMIC_PRICE = 188;
@@ -478,7 +478,7 @@ export default function Home() {
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
         }
 
-        /* 🏛️ 全站五大主題統一深咖金邊橫幅（創立初衷／書籍／專論／數字／畫作） */
+        /* 🏛️ 全站七大主題統一深咖金邊橫幅 */
         .theme-gold-banner {
           background: linear-gradient(155deg, #241914 0%, #17110e 58%, #1d1511 100%);
           border: 1px solid rgba(212, 172, 84, 0.56);
@@ -790,7 +790,7 @@ export default function Home() {
           margin-bottom: 16px;
         }
 
-        /* 🎨 48 畫作：手機 2 欄、電腦 3 欄 */
+        /* 🎨 24 畫作：手機 2 欄、電腦 3 欄 */
         .art-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -982,7 +982,7 @@ export default function Home() {
             <GoldDivider id="div-books" />
             <p className="banner-sub">以文養心 ・ 思維進階</p>
             <p className="banner-desc banner-desc-center">
-              彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。
+              收錄彭品心老師長年思辨與實務觀察之文字整理，期盼以平實嚴謹的論理脈絡，陪伴讀者在日常處境中釐清思緒、拓展思考視角。
             </p>
           </div>
 
@@ -995,7 +995,7 @@ export default function Home() {
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
               />
-              <p className="book-desc">心靈轉折與思維突圍經典力作。</p>
+              <p className="book-desc">梳理心境轉折與面對困境的思辨筆記。</p>
             </div>
             <div className="book-right">
               <h4 className="book-title">生命的出口</h4>
@@ -1018,7 +1018,7 @@ export default function Home() {
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
               />
-              <p className="book-desc">開啟高維度邏輯思維與人生格局。</p>
+              <p className="book-desc">探討理性思維脈絡與處世視角之文字整理。</p>
             </div>
             <div className="book-right">
               <h4 className="book-title">進階思維的後裔</h4>
@@ -1217,34 +1217,34 @@ export default function Home() {
         </section>
 
         {/* 📞 聯絡方式區塊 */}
-        <section id="contact" className="section-block">
-          <h3 className="section-title">生命值得更好地待遇</h3>
-          <p className="section-sub">專屬預約與官方聯繫管道</p>
-          <div className="notice-box" style={{ marginTop: '0', marginBottom: '12px' }}>
-            <h4 style={{ color: 'var(--gold-edge)', marginBottom: '9px' }}>📞 聯絡方式與預約專線</h4>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務老師：</strong>彭品心（紫墨老師）</p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務電話：</strong><a href="tel:0228323010" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>02-28323010</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>預約電話：</strong><a href="tel:0987955906" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>0987-955-906</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}>
-              <strong style={{ color: 'var(--gold-l)' }}>官方 LINE ID：</strong>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText('0987955906');
-                  alert('已複製官方 LINE ID：0987955906');
-                }}
-                style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.82rem', padding: 0 }}
-              >
-                0987955906（點擊複製）
-              </button>
-            </p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>aaa0987955906aaa@gmail.com</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', wordBreak: 'break-all' }}>https://www.facebook.com/pengpinxin/</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '10px 0 0 0', borderTop: '1px dashed var(--border)', paddingTop: '9px', color: 'var(--text-muted)' }}><strong style={{ color: 'var(--gold-l)' }}>工作時間：</strong>早上 10 點至晚上 10 點</p>
+        <section id="contact" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
+            <h3 className="banner-title gold-grad-text">生命值得更好的待遇</h3>
+            <GoldDivider id="div-contact" />
+            <p className="banner-sub">專屬預約 ・ 官方聯繫</p>
           </div>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務老師：</strong>彭品心（紫墨老師）</p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務電話：</strong><a href="tel:0228323010" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>02-28323010</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>預約電話：</strong><a href="tel:0987955906" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>0987-955-906</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}>
+            <strong style={{ color: 'var(--gold-l)' }}>官方 LINE ID：</strong>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText('0987955906');
+                alert('已複製官方 LINE ID：0987955906');
+              }}
+              style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.82rem', padding: 0 }}
+            >
+              0987955906（點擊複製）
+            </button>
+          </p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>aaa0987955906aaa@gmail.com</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', wordBreak: 'break-all' }}>https://www.facebook.com/pengpinxin/</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '10px 0 0 0', borderTop: '1px dashed var(--border)', paddingTop: '9px', color: 'var(--text-muted)' }}><strong style={{ color: 'var(--gold-l)' }}>工作時間：</strong>早上 10 點至晚上 10 點</p>
         </section>
 
-        {/* 第三核心：以畫養眼（原創科學五行美學畫｜每頁顯示 48 張） */}
+        {/* 第三核心：以畫養眼（原創科學五行美學畫｜每頁顯示 24 張） */}
         <section id="art" className="section-block">
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title gold-grad-text">原創科學五行美學畫</h3>
@@ -1446,11 +1446,12 @@ export default function Home() {
           )}
         </section>
 
-        <section id="legal" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '26px' }}>
-          <h4 style={{ fontWeight: '700', fontSize: '0.95rem', letterSpacing: '1px', marginBottom: '10px' }}>
-            <span style={{ marginRight: '5px' }}>⚖️</span>
-            <span className="gold-grad-text">法律責任、授權與鑑賞期例外聲明</span>
-          </h4>
+        <section id="legal" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
+            <h3 className="banner-title gold-grad-text">法律責任與聲明</h3>
+            <GoldDivider id="div-legal" />
+            <p className="banner-sub">授權條款 ・ 例外聲明</p>
+          </div>
           <ul>
             <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
