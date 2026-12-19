@@ -872,7 +872,43 @@ export default function Home() {
         {/* 第一核心：創立初衷 */}
         <section id="intro" className="notice-box" style={{ scrollMarginTop: '72px', padding: '20px 18px' }}>
           <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
-            <h2 className="gold-grad-text" style={{ fontSize: '1.24rem', marginBottom: '5px', fontWeight: '700', letterSpacing: '3px' }}>創立初衷</h2>
+            <h2 className="gold-grad-text" style={{ fontSize: '1.24rem', marginBottom: '0', fontWeight: '700', letterSpacing: '3px' }}>創立初衷</h2>
+            <svg
+              viewBox="0 0 280 22"
+              width="240"
+              height="19"
+              fill="none"
+              aria-hidden="true"
+              style={{ display: 'block', margin: '7px auto 8px auto', maxWidth: '84%', height: 'auto' }}
+            >
+              <defs>
+                <linearGradient id="intro-gold-divider" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#a87e31" stopOpacity="0.25" />
+                  <stop offset="16%" stopColor="#d4ab58" stopOpacity="0.95" />
+                  <stop offset="50%" stopColor="#f6e4b6" stopOpacity="1" />
+                  <stop offset="84%" stopColor="#d4ab58" stopOpacity="0.95" />
+                  <stop offset="100%" stopColor="#a87e31" stopOpacity="0.25" />
+                </linearGradient>
+              </defs>
+              {/* 左側漸細金線與菱形端點 */}
+              <polygon points="4,11 10,9.2 15,11 10,12.8" fill="url(#intro-gold-divider)" />
+              <line x1="15" y1="11" x2="106" y2="11" stroke="url(#intro-gold-divider)" strokeWidth="1" />
+              <polygon points="103,11 106.5,9.5 110,11 106.5,12.5" fill="#e8cfa0" />
+              <path d="M110,11 C115,11 117.5,6.2 124,7.6 M110,11 C115,11 117.5,15.8 124,14.4" stroke="url(#intro-gold-divider)" strokeWidth="1" strokeLinecap="round" />
+
+              {/* 中央對稱菱形雕花結 */}
+              <polygon points="140,2.5 156,11 140,19.5 124,11" stroke="url(#intro-gold-divider)" strokeWidth="1.15" strokeLinejoin="round" />
+              <line x1="132" y1="6.75" x2="148" y2="15.25" stroke="url(#intro-gold-divider)" strokeWidth="0.85" />
+              <line x1="148" y1="6.75" x2="132" y2="15.25" stroke="url(#intro-gold-divider)" strokeWidth="0.85" />
+              <polygon points="140,6.2 149,11 140,15.8 131,11" stroke="#f3e0b0" strokeWidth="0.9" strokeLinejoin="round" />
+              <polygon points="140,8.8 143.8,11 140,13.2 136.2,11" fill="#f3e0b0" />
+
+              {/* 右側漸細金線與菱形端點 */}
+              <path d="M170,11 C165,11 162.5,6.2 156,7.6 M170,11 C165,11 162.5,15.8 156,14.4" stroke="url(#intro-gold-divider)" strokeWidth="1" strokeLinecap="round" />
+              <polygon points="170,11 173.5,9.5 177,11 173.5,12.5" fill="#e8cfa0" />
+              <line x1="174" y1="11" x2="265" y2="11" stroke="url(#intro-gold-divider)" strokeWidth="1" />
+              <polygon points="265,11 270,9.2 276,11 270,12.8" fill="url(#intro-gold-divider)" />
+            </svg>
             <p style={{ color: 'var(--gold-edge)', fontSize: '0.92rem', fontWeight: '600', margin: 0, letterSpacing: '3px' }}>延續學術 ・ 傳遞美好</p>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--gold-l)', marginBottom: '12px', lineHeight: '1.85', textAlign: 'center' }}>
