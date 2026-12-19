@@ -3,49 +3,82 @@ import { useState, useEffect } from 'react';
 
 const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
-const ITEMS_PER_PAGE = 48;
+const ITEMS_PER_PAGE = 24;
 
-// 💰 單獨定價設定區（日後調整測試價只需改這個數字）
-const ACADEMIC_PRICE = 188;
-
-// 📜 學術專論電子書清單（日後新增第 5、6 本直接往下加即可）
-const ACADEMIC_BOOKS = [
+// 📜 五行五方學習參考圖表（品心美學現代完整正確版，僅供學習參考，禁止盜用）
+const REFERENCE_CHARTS = [
   {
     id: 'academic-hetu',
     title: '壹・河圖為體',
     img: '/1797041677387.jpg',
-    desc: '論河圖五行相生圖之火金方位平衡原理',
-    price: ACADEMIC_PRICE,
+    desc: '河圖五行相生・火金方位平衡',
   },
   {
     id: 'academic-luoshu',
     title: '貳・洛書為用',
     img: '/1797441025812.jpg',
-    desc: '論洛書五行相剋圖之水木方位平衡原理',
-    price: ACADEMIC_PRICE,
+    desc: '洛書五行相剋・水木方位平衡',
   },
   {
     id: 'academic-origins',
     title: '參・正本清源',
     img: '/1797041693079.jpg',
-    desc: '論河圖洛書天干五行方位之數字差異與不同用處',
-    price: ACADEMIC_PRICE,
+    desc: '河圖洛書天干・五行數字區分',
   },
   {
     id: 'academic-colors',
     title: '肆・五方正色',
     img: '/1797041698916.jpg',
-    desc: '論五方正色與五行屬性之色彩搭配脈絡',
-    price: ACADEMIC_PRICE,
+    desc: '五方正色體系・五行色彩脈絡',
   },
 ];
+
+// ✨ 共用對稱雕花金線元件（使用 userSpaceOnUse 與實體多邊形橫條，確保各款手機與瀏覽器皆清晰呈現）
+function GoldDivider({ id }) {
+  return (
+    <svg
+      viewBox="0 0 320 24"
+      width="260"
+      height="20"
+      fill="none"
+      aria-hidden="true"
+      className="gold-divider-svg"
+    >
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="320" y2="12">
+          <stop offset="0%" stopColor="#a87e31" stopOpacity="0.35" />
+          <stop offset="14%" stopColor="#d8b260" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#f6e4b6" stopOpacity="1" />
+          <stop offset="86%" stopColor="#d8b260" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#a87e31" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      {/* 左側端點菱形與連續實體金線 */}
+      <polygon points="4,12 11,9.6 18,12 11,14.4" fill={`url(#${id})`} />
+      <polygon points="17,11.4 114,11.15 114,12.85 17,12.6" fill={`url(#${id})`} />
+      <polygon points="114,12 118.5,10 123,12 118.5,14" fill="#f3e0b0" />
+      <path d="M123,12 C128.5,12 132,6.8 140,8.2 M123,12 C128.5,12 132,17.2 140,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
+
+      {/* 中央對稱菱形雕花結 */}
+      <polygon points="160,2.5 180,12 160,21.5 140,12" stroke={`url(#${id})`} strokeWidth="1.25" strokeLinejoin="round" />
+      <path d="M150,7.25 L170,16.75 M170,7.25 L150,16.75" stroke={`url(#${id})`} strokeWidth="0.95" />
+      <polygon points="160,6.2 172,12 160,17.8 148,12" stroke="#f6e4b6" strokeWidth="1" strokeLinejoin="round" />
+      <polygon points="160,9.4 164.8,12 160,14.6 155.2,12" fill="#f6e4b6" />
+
+      {/* 右側連續實體金線與端點菱形 */}
+      <path d="M197,12 C191.5,12 188,6.8 180,8.2 M197,12 C191.5,12 188,17.2 180,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
+      <polygon points="197,12 201.5,10 206,12 201.5,14" fill="#f3e0b0" />
+      <polygon points="206,11.15 303,11.4 303,12.6 206,12.85" fill={`url(#${id})`} />
+      <polygon points="302,12 309,9.6 316,12 309,14.4" fill={`url(#${id})`} />
+    </svg>
+  );
+}
 
 export default function Home() {
   const [cart, setCart] = useState([]);
   const [artworks, setArtworks] = useState([]);
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
-  const [showAcademicGuide, setShowAcademicGuide] = useState(false);
   const [showServiceGuide, setShowServiceGuide] = useState(false);
   const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
@@ -97,6 +130,14 @@ export default function Home() {
   useEffect(() => {
     const c = localStorage.getItem('z_cart');
     if (c) { try { setCart(JSON.parse(c)); } catch (e) { setCart([]); } }
+
+    const params = new URLSearchParams(window.location.search);
+    const targetAcademic = params.get('academic');
+    if (targetAcademic && REFERENCE_CHARTS.some(b => b.id === targetAcademic)) {
+      setTimeout(() => {
+        document.getElementById(targetAcademic)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 250);
+    }
 
     fetch('/api/artworks')
       .then(res => res.json())
@@ -437,14 +478,50 @@ export default function Home() {
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
         }
 
-        /* 🏛️ 主題深咖金邊橫幅（創立初衷／學術專論總覽／輔導重點） */
+        /* 🏛️ 全站七大主題統一深咖金邊橫幅 */
         .theme-gold-banner {
           background: linear-gradient(155deg, #241914 0%, #17110e 58%, #1d1511 100%);
           border: 1px solid rgba(212, 172, 84, 0.56);
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
           border-radius: 10px;
-          padding: 15px 14px;
+          padding: 18px 16px;
           text-align: center;
+        }
+        .banner-title {
+          font-size: 1.24rem;
+          font-weight: 700;
+          letter-spacing: 3px;
+          line-height: 1.35;
+          margin: 0;
+        }
+        .gold-divider-svg {
+          display: block;
+          width: 260px;
+          max-width: 88%;
+          height: auto;
+          margin: 8px auto 9px auto;
+        }
+        .banner-sub {
+          color: var(--gold-edge);
+          font-size: 0.92rem;
+          font-weight: 600;
+          letter-spacing: 3px;
+          line-height: 1.45;
+          margin: 0;
+        }
+        .banner-desc {
+          margin: 12px 0 0 0;
+          padding-top: 11px;
+          border-top: 1px dashed rgba(206, 166, 88, 0.24);
+          font-size: 0.81rem;
+          color: var(--text);
+          line-height: 1.85;
+          text-align: left;
+        }
+        .banner-desc-center {
+          text-align: center;
+          text-wrap: balance;
+          color: var(--text-muted);
         }
 
         .section-block {
@@ -569,6 +646,59 @@ export default function Home() {
           cursor: pointer;
         }
 
+        /* 五行五方 2×2 純淨圖鑑牆（圖片完整等比縮放不裁切） */
+        .ref-chart-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin: 14px 0 0 0;
+        }
+        .ref-chart-card {
+          background: var(--card-soft);
+          border: 1px solid var(--border);
+          border-radius: 9px;
+          padding: 9px;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          text-align: center;
+          min-width: 0;
+        }
+        .ref-thumb-box {
+          width: 100%;
+          aspect-ratio: 16 / 10;
+          background: #0e0a08;
+          border: 1px solid rgba(206, 166, 88, 0.28);
+          border-radius: 6px;
+          overflow: hidden;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-bottom: 8px;
+        }
+        .ref-thumb-box img {
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+          display: block;
+          cursor: pointer;
+        }
+        .ref-chart-title {
+          color: var(--gold-bright);
+          font-size: clamp(12.5px, 3.3vw, 14px);
+          font-weight: 700;
+          letter-spacing: 0.6px;
+          line-height: 1.35;
+          margin: 0 0 3px 0;
+        }
+        .ref-chart-desc {
+          font-size: clamp(10.5px, 2.7vw, 11.5px);
+          color: var(--text-muted);
+          line-height: 1.48;
+          text-wrap: balance;
+          margin: 0;
+        }
+
         /* 畫區頁籤與分頁 */
         .art-tabs {
           display: grid;
@@ -622,18 +752,20 @@ export default function Home() {
           .wrap { padding: 16px; }
         }
 
-        /* 📚 書籍＆學術專論：深咖卡片左右平衡 */
+        /* 📚 書籍：深咖卡片左右平衡 */
         .book-card {
-          background: var(--card);
+          background: var(--card-soft);
           border: 1px solid var(--border);
-          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
-          border-radius: 10px;
+          border-radius: 9px;
           padding: 13px;
           margin-bottom: 12px;
           display: grid;
           grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
           gap: 12px;
           align-items: stretch;
+        }
+        .book-card:last-of-type {
+          margin-bottom: 0;
         }
         .book-left {
           display: flex;
@@ -651,10 +783,6 @@ export default function Home() {
           display: block;
           cursor: pointer;
         }
-        .book-left img.academic-img {
-          object-fit: contain;
-          background: #0e0a08;
-        }
         .book-desc {
           font-size: clamp(11.5px, 2.8vw, 12.5px);
           color: var(--text-muted);
@@ -671,19 +799,6 @@ export default function Home() {
           border-left: 1px solid rgba(206, 166, 88, 0.24);
           padding-left: 12px;
           min-width: 0;
-        }
-        .book-status-badge {
-          align-self: center;
-          display: inline-block;
-          padding: 2px 9px;
-          border-radius: 10px;
-          background: #140e0a;
-          border: 1px solid var(--border-strong);
-          color: var(--gold-edge);
-          font-size: clamp(10px, 2.5vw, 11px);
-          font-weight: 600;
-          letter-spacing: 1px;
-          line-height: 1.4;
         }
         .book-title {
           color: var(--gold-bright);
@@ -713,7 +828,7 @@ export default function Home() {
           margin-bottom: 16px;
         }
 
-        /* 🎨 48 畫作：手機 2 欄、電腦 3 欄 */
+        /* 🎨 24 畫作：手機 2 欄、電腦 3 欄 */
         .art-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -856,7 +971,7 @@ export default function Home() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
-          <a href="#academic" onClick={closeMenu} className="nav-link">📜 學術專論電子書</a>
+          <a href="#academic" onClick={closeMenu} className="nav-link">📜 五行五方圖解</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
           <a href="#contact" onClick={closeMenu} className="nav-link">📞 聯絡方式</a>
           <a href="#art" onClick={closeMenu} className="nav-link">🎨 原創科學五行美學畫</a>
@@ -872,8 +987,9 @@ export default function Home() {
         {/* 第一核心：創立初衷 */}
         <section id="intro" className="notice-box" style={{ scrollMarginTop: '72px', padding: '20px 18px' }}>
           <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
-            <h2 className="gold-grad-text" style={{ fontSize: '1.24rem', marginBottom: '5px', fontWeight: '700', letterSpacing: '3px' }}>創立初衷</h2>
-            <p style={{ color: 'var(--gold-edge)', fontSize: '0.92rem', fontWeight: '600', margin: 0, letterSpacing: '3px' }}>延續學術 ・ 傳遞美好</p>
+            <h2 className="banner-title gold-grad-text">創立初衷</h2>
+            <GoldDivider id="div-intro" />
+            <p className="banner-sub">延續學術 ・ 傳遞美好</p>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--gold-l)', marginBottom: '12px', lineHeight: '1.85', textAlign: 'center' }}>
             喧囂的世間，每個人都在找尋安放靈魂的角落，這裡是集科學數理、舒心療癒、藝術美學與磁場和諧於一體的養心家園，品心 ｜ 紫墨老師歡迎您的到來。
@@ -898,9 +1014,15 @@ export default function Home() {
         </section>
 
         {/* 以文養心：學術文學著作 */}
-        <section id="books" className="section-block">
-          <h3 className="section-title">學術文學著作</h3>
-          <p className="section-sub">以文養心｜彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。</p>
+        <section id="books" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">學術文學著作</h3>
+            <GoldDivider id="div-books" />
+            <p className="banner-sub">以文養心 ・ 思維進階</p>
+            <p className="banner-desc banner-desc-center">
+              收錄彭品心老師長年思辨與實務觀察之文字整理，期盼以平實嚴謹的論理脈絡，陪伴讀者在日常處境中釐清思緒、拓展思考視角。
+            </p>
+          </div>
 
           <div className="book-card">
             <div className="book-left">
@@ -911,7 +1033,7 @@ export default function Home() {
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
               />
-              <p className="book-desc">心靈轉折與思維突圍經典力作。</p>
+              <p className="book-desc">梳理心境轉折與面對困境的思辨筆記。</p>
             </div>
             <div className="book-right">
               <h4 className="book-title">生命的出口</h4>
@@ -934,7 +1056,7 @@ export default function Home() {
                 onContextMenu={(e) => e.preventDefault()}
                 onDragStart={(e) => e.preventDefault()}
               />
-              <p className="book-desc">開啟高維度邏輯思維與人生格局。</p>
+              <p className="book-desc">探討理性思維脈絡與處世視角之文字整理。</p>
             </div>
             <div className="book-right">
               <h4 className="book-title">進階思維的後裔</h4>
@@ -949,95 +1071,47 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 📜 學術專論電子書區 */}
-        <section id="academic" className="section-block">
-          <h3 className="section-title">學術專論電子書</h3>
-          <p className="section-sub">河圖洛書現代論｜以現代視角梳理圖像結構、方位秩序與五方色彩，呈現清晰易懂的古典數理脈絡。</p>
-
-          <div className="theme-gold-banner" style={{ marginBottom: '13px' }}>
-            <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 河圖洛書現代論系列</p>
-            <h4 className="gold-grad-text" style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1.4px', marginBottom: '6px' }}>河圖洛書與五方色彩的現代論述</h4>
-            <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: '1.75', margin: 0, textWrap: 'balance' }}>
-              四冊專論以四張圖卡為主軸（籌備中），依序解讀相生結構、九宮守衡、體系差異與五方色彩，以現代邏輯呈現古典脈絡；點擊圖卡可放大預覽。
+        {/* 📜 五行五方圖解參考區 */}
+        <section id="academic" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">五行五方圖解</h3>
+            <GoldDivider id="div-academic" />
+            <p className="banner-sub">以圖論數 ・ 河圖洛書</p>
+            <p className="banner-desc banner-desc-center">
+              此四幅圖表屬<strong style={{ color: 'var(--gold-edge)' }}>品心美學現代完整正確版</strong>，詳列河圖、洛書、五行體系區分與五方正色；<strong style={{ color: 'var(--gold-bright)' }}>僅供學習參考，不可盜用</strong>。點擊圖卡可完整放大檢視。
             </p>
           </div>
 
-          <button
-            type="button"
-            className="art-guide-toggle"
-            onClick={() => setShowAcademicGuide(prev => !prev)}
-            aria-expanded={showAcademicGuide}
-          >
-            <span>📌 學術電子書寄送方式與閱讀說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showAcademicGuide ? '收合 ▴' : '展開 ▾'}</span>
-          </button>
-
-          {showAcademicGuide && (
-            <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
-              <ul style={{ listStyle: 'none', paddingLeft: '0', fontSize: '0.8rem', lineHeight: '1.8' }}>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 籌備與寄送：</strong>本系列四冊正依新版邏輯重新校訂編撰中（籌備中），完稿確認後將以高解析排版 PDF 直接寄送至您結帳填寫的電子信箱，手機、平板與電腦皆可永久保存閱讀。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>2. 單冊獨立選購：</strong>每冊皆為完整獨立之學術主題，可依需求單獨購買；日後將持續推出更多東方數理與美學專論。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>3. 版權與鑑賞期聲明：</strong>本電子書屬非以有形媒介提供之數位內容，不適用 7 天鑑賞期法規，檔案一經 Email 寄出恕不退費；限購買者個人閱讀收藏，嚴禁轉傳或商業重製。</li>
-              </ul>
-            </div>
-          )}
-
-          {ACADEMIC_BOOKS.map((book) => (
-            <div className="book-card" key={book.id}>
-              <div className="book-left">
-                <img
-                  src={book.img}
-                  alt={book.title}
-                  className="academic-img"
-                  onClick={() => setActiveImage(book.img)}
-                  onContextMenu={(e) => e.preventDefault()}
-                  onDragStart={(e) => e.preventDefault()}
-                />
-                <p className="book-desc">{book.desc}</p>
+          {/* 2×2 純淨圖鑑牆（完整縮放不裁切） */}
+          <div className="ref-chart-grid">
+            {REFERENCE_CHARTS.map((chart) => (
+              <div className="ref-chart-card" key={chart.id} id={chart.id} style={{ scrollMarginTop: '76px' }}>
+                <div className="ref-thumb-box">
+                  <img
+                    src={chart.img}
+                    alt={chart.title}
+                    onClick={() => setActiveImage(chart.img)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
+                  />
+                </div>
+                <h4 className="ref-chart-title">{chart.title}</h4>
+                <p className="ref-chart-desc">{chart.desc}</p>
               </div>
-              <div className="book-right">
-                <span className="book-status-badge">籌備中</span>
-                <h4 className="book-title">{book.title}</h4>
-                <div className="book-price">NT$ {book.price}</div>
-                <button
-                  type="button"
-                  className="btn-art-buy"
-                  onClick={(e) => addToCart(`學術專論《${book.title}》(PDF電子書)`, book.price, book.id, e)}
-                >
-                  加入購物車
-                </button>
-                <button
-                  type="button"
-                  className="btn-art-link"
-                  onClick={() => {
-                    const url = window.location.origin + '/#academic';
-                    navigator.clipboard.writeText(url);
-                    alert(`已複製《${book.title}》學術專論區連結！`);
-                  }}
-                >
-                  🔗 複製專屬連結
-                </button>
-              </div>
-            </div>
-          ))}
+            ))}
+          </div>
+
+          <div style={{ borderTop: '1px dashed var(--border)', marginTop: '16px' }} />
         </section>
 
         {/* 第二核心：以數調氣（紫墨科學數字美學） */}
         <section id="services" className="section-block">
-          <h3 className="section-title">紫墨科學數字美學</h3>
-          <p className="section-sub">以數調氣｜結合嚴謹的科學和數邏輯與五行生旺平衡，量身配置手機、車牌與門牌數字，涵養日常穩健磁場。</p>
-
-          <div className="theme-gold-banner" style={{ marginBottom: '14px', textAlign: 'left', padding: '15px 16px' }}>
-            <div style={{ textAlign: 'center', margin: '0 0 8px 0' }}>
-              <p style={{ fontSize: '0.79rem', color: 'var(--gold)', fontWeight: '600', letterSpacing: '1.2px', margin: '0 0 3px 0' }}>
-                🎯 輔導重點 ｜ 以數調氣
-              </p>
-              <p className="gold-grad-text" style={{ fontSize: '0.96rem', fontWeight: '700', letterSpacing: '1.2px', margin: 0 }}>
-                改變自己，先從改變磁場開始
-              </p>
-            </div>
-            <p style={{ fontSize: '0.81rem', color: 'var(--text)', lineHeight: '1.85', margin: 0 }}>
-              以<strong style={{ color: 'var(--gold-edge)' }}>「科學和數合五行」</strong>為核心邏輯，絕不同於民間單看手機尾數或表面拆字筆畫的做法；由老師親自逐一解析整串數字結構，並對照您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行進行生旺與平衡調整</strong>，以養心養眼的正統科學方法，陪您在日常中穩固正向磁場，循序提升生活品質與發展格局。
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">紫墨科學數字美學</h3>
+            <GoldDivider id="div-services" />
+            <p className="banner-sub">以數調氣 ・ 磁場平衡</p>
+            <p className="banner-desc">
+              <strong style={{ color: 'var(--gold-bright)' }}>改變自己，先從改變磁場開始。</strong>以<strong style={{ color: 'var(--gold-edge)' }}>「科學和數合五行」</strong>為核心邏輯，絕不同於民間單看手機尾數或表面拆字筆畫的做法；由老師親自逐一解析整串數字結構，並對照您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行進行生旺與平衡調整</strong>，量身配置手機、車牌與門牌數字，陪您在日常中穩固正向磁場，循序提升生活品質與發展格局。
             </p>
           </div>
 
@@ -1143,47 +1217,41 @@ export default function Home() {
         </section>
 
         {/* 📞 聯絡方式區塊 */}
-        <section id="contact" className="section-block">
-          <h3 className="section-title">生命值得更好地待遇</h3>
-          <p className="section-sub">專屬預約與官方聯繫管道</p>
-          <div className="notice-box" style={{ marginTop: '0', marginBottom: '12px' }}>
-            <h4 style={{ color: 'var(--gold-edge)', marginBottom: '9px' }}>📞 聯絡方式與預約專線</h4>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務老師：</strong>彭品心（紫墨老師）</p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務電話：</strong><a href="tel:0228323010" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>02-28323010</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>預約電話：</strong><a href="tel:0987955906" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>0987-955-906</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}>
-              <strong style={{ color: 'var(--gold-l)' }}>官方 LINE ID：</strong>
-              <button
-                type="button"
-                onClick={() => {
-                  navigator.clipboard.writeText('0987955906');
-                  alert('已複製官方 LINE ID：0987955906');
-                }}
-                style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.82rem', padding: 0 }}
-              >
-                0987955906（點擊複製）
-              </button>
-            </p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>aaa0987955906aaa@gmail.com</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', wordBreak: 'break-all' }}>https://www.facebook.com/pengpinxin/</a></p>
-            <p style={{ fontSize: '0.82rem', margin: '10px 0 0 0', borderTop: '1px dashed var(--border)', paddingTop: '9px', color: 'var(--text-muted)' }}><strong style={{ color: 'var(--gold-l)' }}>工作時間：</strong>早上 10 點至晚上 10 點</p>
+        <section id="contact" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
+            <h3 className="banner-title gold-grad-text">生命值得更好的待遇</h3>
+            <GoldDivider id="div-contact" />
+            <p className="banner-sub">專屬預約 ・ 官方聯繫</p>
           </div>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務老師：</strong>彭品心（紫墨老師）</p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>服務電話：</strong><a href="tel:0228323010" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>02-28323010</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>預約電話：</strong><a href="tel:0987955906" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>0987-955-906</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}>
+            <strong style={{ color: 'var(--gold-l)' }}>官方 LINE ID：</strong>
+            <button
+              type="button"
+              onClick={() => {
+                navigator.clipboard.writeText('0987955906');
+                alert('已複製官方 LINE ID：0987955906');
+              }}
+              style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.82rem', padding: 0 }}
+            >
+              0987955906（點擊複製）
+            </button>
+          </p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>電子信箱：</strong><a href="mailto:aaa0987955906aaa@gmail.com" style={{ color: 'var(--gold-bright)', textDecoration: 'none' }}>aaa0987955906aaa@gmail.com</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '6px 0', color: 'var(--text)' }}><strong style={{ color: 'var(--gold-l)' }}>官方臉書粉專：</strong><a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', wordBreak: 'break-all' }}>https://www.facebook.com/pengpinxin/</a></p>
+          <p style={{ fontSize: '0.82rem', margin: '10px 0 0 0', borderTop: '1px dashed var(--border)', paddingTop: '9px', color: 'var(--text-muted)' }}><strong style={{ color: 'var(--gold-l)' }}>工作時間：</strong>早上 10 點至晚上 10 點</p>
         </section>
 
-        {/* 第三核心：以畫養眼（原創科學五行美學畫｜每頁顯示 48 張） */}
+        {/* 第三核心：以畫養眼（原創科學五行美學畫｜每頁顯示 24 張） */}
         <section id="art" className="section-block">
-          <h3 className="section-title">原創科學五行美學畫</h3>
-          <p className="section-sub">以畫養眼｜依循科學五行色彩與構圖美學原創設計，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。</p>
-
-          <div className="theme-gold-banner" style={{ marginBottom: '14px', textAlign: 'left', padding: '15px 16px' }}>
-            <div style={{ textAlign: 'center', margin: '0 0 8px 0' }}>
-              <p style={{ fontSize: '0.94rem', fontWeight: '700', letterSpacing: '1.2px', margin: 0 }}>
-                <span style={{ marginRight: '4px' }}>🌟</span>
-                <span className="gold-grad-text">輔導重點 ｜ 以畫養眼</span>
-              </p>
-            </div>
-            <p style={{ fontSize: '0.81rem', color: 'var(--text)', lineHeight: '1.85', margin: 0 }}>
-              藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，在養眼賞心之餘讓舒心氣場自然融入居家與辦公環境，輔助提升生活品質與正向能量。
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">原創科學五行美學畫</h3>
+            <GoldDivider id="div-art" />
+            <p className="banner-sub">以畫養眼 ・ 空間調頻</p>
+            <p className="banner-desc">
+              藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。
             </p>
           </div>
 
@@ -1378,15 +1446,16 @@ export default function Home() {
           )}
         </section>
 
-        <section id="legal" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '26px' }}>
-          <h4 style={{ fontWeight: '700', fontSize: '0.95rem', letterSpacing: '1px', marginBottom: '10px' }}>
-            <span style={{ marginRight: '5px' }}>⚖️</span>
-            <span className="gold-grad-text">法律責任、授權與鑑賞期例外聲明</span>
-          </h4>
+        <section id="legal" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
+            <h3 className="banner-title gold-grad-text">法律責任與聲明</h3>
+            <GoldDivider id="div-legal" />
+            <p className="banner-sub">授權條款 ・ 例外聲明</p>
+          </div>
           <ul>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、學術專論電子書與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、學術專論電子書、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、原創五行五方圖表、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
           </ul>
         </section>
@@ -1445,7 +1514,7 @@ export default function Home() {
           </div>
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
           <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="聯絡手機號碼" />
-          <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（電子書與原圖檔寄送信箱）" />
+          <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（原圖檔與通知寄送信箱）" />
           <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址" />
           <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={2} placeholder="備註（選填）"></textarea>
 
@@ -1489,7 +1558,7 @@ export default function Home() {
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{ fontSize: '0.74rem', lineHeight: '1.65', color: 'var(--text)' }}>
-              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔與學術專論電子書（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
