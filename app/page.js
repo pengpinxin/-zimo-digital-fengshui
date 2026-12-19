@@ -754,16 +754,18 @@ export default function Home() {
 
         /* 📚 書籍：深咖卡片左右平衡 */
         .book-card {
-          background: var(--card);
+          background: var(--card-soft);
           border: 1px solid var(--border);
-          box-shadow: 0 3px 12px rgba(0, 0, 0, 0.32);
-          border-radius: 10px;
+          border-radius: 9px;
           padding: 13px;
           margin-bottom: 12px;
           display: grid;
           grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
           gap: 12px;
           align-items: stretch;
+        }
+        .book-card:last-of-type {
+          margin-bottom: 0;
         }
         .book-left {
           display: flex;
@@ -1012,7 +1014,7 @@ export default function Home() {
         </section>
 
         {/* 以文養心：學術文學著作 */}
-        <section id="books" className="section-block">
+        <section id="books" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title gold-grad-text">學術文學著作</h3>
             <GoldDivider id="div-books" />
@@ -1069,7 +1071,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 📜 五行五方圖解參考區（貫穿下方「以數調氣」與「以畫養眼」） */}
+        {/* 📜 五行五方圖解參考區 */}
         <section id="academic" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title gold-grad-text">五行五方圖解</h3>
@@ -1099,20 +1101,7 @@ export default function Home() {
             ))}
           </div>
 
-          <div style={{ borderTop: '1px dashed var(--border)', marginTop: '14px', paddingTop: '13px', display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '0.81rem', lineHeight: '1.8', color: 'var(--text)' }}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-              <span style={{ fontSize: '0.96rem', lineHeight: '1.6', flexShrink: 0 }}>💠</span>
-              <p style={{ margin: 0 }}>
-                <strong style={{ color: 'var(--gold-edge)' }}>貫穿「以數調氣」：</strong>圖壹至圖參釐清河圖、洛書與天干五行之數理差異與方位邏輯，作為下方科學數字配置的基礎參考。
-              </p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
-              <span style={{ fontSize: '0.96rem', lineHeight: '1.6', flexShrink: 0 }}>🎨</span>
-              <p style={{ margin: 0 }}>
-                <strong style={{ color: 'var(--gold-edge)' }}>貫穿「以畫養眼」：</strong>圖肆統整五方正色與五行色彩屬性，作為下方原創科學五行美學畫之空間設色參考。
-              </p>
-            </div>
-          </div>
+          <div style={{ borderTop: '1px dashed var(--border)', marginTop: '16px' }} />
         </section>
 
         {/* 第二核心：以數調氣（紫墨科學數字美學） */}
