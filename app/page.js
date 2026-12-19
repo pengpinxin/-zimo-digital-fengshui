@@ -40,6 +40,47 @@ const ACADEMIC_BOOKS = [
   },
 ];
 
+// ✨ 共用對稱雕花金線元件（使用 userSpaceOnUse 與實體多邊形橫條，確保各款手機與瀏覽器皆清晰呈現）
+function GoldDivider({ id }) {
+  return (
+    <svg
+      viewBox="0 0 320 24"
+      width="260"
+      height="20"
+      fill="none"
+      aria-hidden="true"
+      className="gold-divider-svg"
+    >
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="320" y2="12">
+          <stop offset="0%" stopColor="#a87e31" stopOpacity="0.35" />
+          <stop offset="14%" stopColor="#d8b260" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#f6e4b6" stopOpacity="1" />
+          <stop offset="86%" stopColor="#d8b260" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#a87e31" stopOpacity="0.35" />
+        </linearGradient>
+      </defs>
+      {/* 左側端點菱形與連續實體金線 */}
+      <polygon points="4,12 11,9.6 18,12 11,14.4" fill={`url(#${id})`} />
+      <polygon points="17,11.4 114,11.15 114,12.85 17,12.6" fill={`url(#${id})`} />
+      <polygon points="114,12 118.5,10 123,12 118.5,14" fill="#f3e0b0" />
+      <path d="M123,12 C128.5,12 132,6.8 140,8.2 M123,12 C128.5,12 132,17.2 140,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
+
+      {/* 中央對稱菱形雕花結 */}
+      <polygon points="160,2.5 180,12 160,21.5 140,12" stroke={`url(#${id})`} strokeWidth="1.25" strokeLinejoin="round" />
+      <path d="M150,7.25 L170,16.75 M170,7.25 L150,16.75" stroke={`url(#${id})`} strokeWidth="0.95" />
+      <polygon points="160,6.2 172,12 160,17.8 148,12" stroke="#f6e4b6" strokeWidth="1" strokeLinejoin="round" />
+      <polygon points="160,9.4 164.8,12 160,14.6 155.2,12" fill="#f6e4b6" />
+
+      {/* 右側連續實體金線與端點菱形 */}
+      <path d="M197,12 C191.5,12 188,6.8 180,8.2 M197,12 C191.5,12 188,17.2 180,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
+      <polygon points="197,12 201.5,10 206,12 201.5,14" fill="#f3e0b0" />
+      <polygon points="206,11.15 303,11.4 303,12.6 206,12.85" fill={`url(#${id})`} />
+      <polygon points="302,12 309,9.6 316,12 309,14.4" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
 export default function Home() {
   const [cart, setCart] = useState([]);
   const [artworks, setArtworks] = useState([]);
@@ -437,14 +478,50 @@ export default function Home() {
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
         }
 
-        /* 🏛️ 主題深咖金邊橫幅（創立初衷／學術專論總覽／輔導重點） */
+        /* 🏛️ 全站五大主題統一深咖金邊橫幅（創立初衷／書籍／專論／數字／畫作） */
         .theme-gold-banner {
           background: linear-gradient(155deg, #241914 0%, #17110e 58%, #1d1511 100%);
           border: 1px solid rgba(212, 172, 84, 0.56);
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
           border-radius: 10px;
-          padding: 15px 14px;
+          padding: 18px 16px;
           text-align: center;
+        }
+        .banner-title {
+          font-size: 1.24rem;
+          font-weight: 700;
+          letter-spacing: 3px;
+          line-height: 1.35;
+          margin: 0;
+        }
+        .gold-divider-svg {
+          display: block;
+          width: 260px;
+          max-width: 88%;
+          height: auto;
+          margin: 8px auto 9px auto;
+        }
+        .banner-sub {
+          color: var(--gold-edge);
+          font-size: 0.92rem;
+          font-weight: 600;
+          letter-spacing: 3px;
+          line-height: 1.45;
+          margin: 0;
+        }
+        .banner-desc {
+          margin: 12px 0 0 0;
+          padding-top: 11px;
+          border-top: 1px dashed rgba(206, 166, 88, 0.24);
+          font-size: 0.81rem;
+          color: var(--text);
+          line-height: 1.85;
+          text-align: left;
+        }
+        .banner-desc-center {
+          text-align: center;
+          text-wrap: balance;
+          color: var(--text-muted);
         }
 
         .section-block {
@@ -872,44 +949,9 @@ export default function Home() {
         {/* 第一核心：創立初衷 */}
         <section id="intro" className="notice-box" style={{ scrollMarginTop: '72px', padding: '20px 18px' }}>
           <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
-            <h2 className="gold-grad-text" style={{ fontSize: '1.24rem', marginBottom: '0', fontWeight: '700', letterSpacing: '3px' }}>創立初衷</h2>
-            <svg
-              viewBox="0 0 280 22"
-              width="240"
-              height="19"
-              fill="none"
-              aria-hidden="true"
-              style={{ display: 'block', margin: '7px auto 8px auto', maxWidth: '84%', height: 'auto' }}
-            >
-              <defs>
-                <linearGradient id="intro-gold-divider" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stopColor="#a87e31" stopOpacity="0.25" />
-                  <stop offset="16%" stopColor="#d4ab58" stopOpacity="0.95" />
-                  <stop offset="50%" stopColor="#f6e4b6" stopOpacity="1" />
-                  <stop offset="84%" stopColor="#d4ab58" stopOpacity="0.95" />
-                  <stop offset="100%" stopColor="#a87e31" stopOpacity="0.25" />
-                </linearGradient>
-              </defs>
-              {/* 左側漸細金線與菱形端點 */}
-              <polygon points="4,11 10,9.2 15,11 10,12.8" fill="url(#intro-gold-divider)" />
-              <line x1="15" y1="11" x2="106" y2="11" stroke="url(#intro-gold-divider)" strokeWidth="1" />
-              <polygon points="103,11 106.5,9.5 110,11 106.5,12.5" fill="#e8cfa0" />
-              <path d="M110,11 C115,11 117.5,6.2 124,7.6 M110,11 C115,11 117.5,15.8 124,14.4" stroke="url(#intro-gold-divider)" strokeWidth="1" strokeLinecap="round" />
-
-              {/* 中央對稱菱形雕花結 */}
-              <polygon points="140,2.5 156,11 140,19.5 124,11" stroke="url(#intro-gold-divider)" strokeWidth="1.15" strokeLinejoin="round" />
-              <line x1="132" y1="6.75" x2="148" y2="15.25" stroke="url(#intro-gold-divider)" strokeWidth="0.85" />
-              <line x1="148" y1="6.75" x2="132" y2="15.25" stroke="url(#intro-gold-divider)" strokeWidth="0.85" />
-              <polygon points="140,6.2 149,11 140,15.8 131,11" stroke="#f3e0b0" strokeWidth="0.9" strokeLinejoin="round" />
-              <polygon points="140,8.8 143.8,11 140,13.2 136.2,11" fill="#f3e0b0" />
-
-              {/* 右側漸細金線與菱形端點 */}
-              <path d="M170,11 C165,11 162.5,6.2 156,7.6 M170,11 C165,11 162.5,15.8 156,14.4" stroke="url(#intro-gold-divider)" strokeWidth="1" strokeLinecap="round" />
-              <polygon points="170,11 173.5,9.5 177,11 173.5,12.5" fill="#e8cfa0" />
-              <line x1="174" y1="11" x2="265" y2="11" stroke="url(#intro-gold-divider)" strokeWidth="1" />
-              <polygon points="265,11 270,9.2 276,11 270,12.8" fill="url(#intro-gold-divider)" />
-            </svg>
-            <p style={{ color: 'var(--gold-edge)', fontSize: '0.92rem', fontWeight: '600', margin: 0, letterSpacing: '3px' }}>延續學術 ・ 傳遞美好</p>
+            <h2 className="banner-title gold-grad-text">創立初衷</h2>
+            <GoldDivider id="div-intro" />
+            <p className="banner-sub">延續學術 ・ 傳遞美好</p>
           </div>
           <p style={{ fontSize: '0.85rem', color: 'var(--gold-l)', marginBottom: '12px', lineHeight: '1.85', textAlign: 'center' }}>
             喧囂的世間，每個人都在找尋安放靈魂的角落，這裡是集科學數理、舒心療癒、藝術美學與磁場和諧於一體的養心家園，品心 ｜ 紫墨老師歡迎您的到來。
@@ -935,8 +977,14 @@ export default function Home() {
 
         {/* 以文養心：學術文學著作 */}
         <section id="books" className="section-block">
-          <h3 className="section-title">學術文學著作</h3>
-          <p className="section-sub">以文養心｜彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。</p>
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">學術文學著作</h3>
+            <GoldDivider id="div-books" />
+            <p className="banner-sub">以文養心 ・ 思維進階</p>
+            <p className="banner-desc banner-desc-center">
+              彭品心老師深具思維深度與人文底蘊的經典力作，引領讀者建立高維度邏輯視角與生命轉折。
+            </p>
+          </div>
 
           <div className="book-card">
             <div className="book-left">
@@ -987,14 +1035,12 @@ export default function Home() {
 
         {/* 📜 學術專論電子書區 */}
         <section id="academic" className="section-block">
-          <h3 className="section-title">學術專論電子書</h3>
-          <p className="section-sub">河圖洛書現代論｜以現代視角梳理圖像結構、方位秩序與五方色彩，呈現清晰易懂的古典數理脈絡。</p>
-
           <div className="theme-gold-banner" style={{ marginBottom: '13px' }}>
-            <p style={{ fontSize: '0.74rem', color: 'var(--gold)', letterSpacing: '2px', marginBottom: '4px' }}>品心美學 ・ 河圖洛書現代論系列</p>
-            <h4 className="gold-grad-text" style={{ fontSize: '1.05rem', fontWeight: '700', letterSpacing: '1.4px', marginBottom: '6px' }}>河圖洛書與五方色彩的現代論述</h4>
-            <p style={{ fontSize: '0.79rem', color: 'var(--text-muted)', lineHeight: '1.75', margin: 0, textWrap: 'balance' }}>
-              四冊專論以四張圖卡為主軸（籌備中），依序解讀相生結構、九宮守衡、體系差異與五方色彩，以現代邏輯呈現古典脈絡；點擊圖卡可放大預覽。
+            <h3 className="banner-title gold-grad-text">學術專論電子書</h3>
+            <GoldDivider id="div-academic" />
+            <p className="banner-sub">河圖洛書 ・ 現代論述</p>
+            <p className="banner-desc banner-desc-center">
+              以現代視角梳理圖像結構、方位秩序與五方色彩。四冊專論以四張圖卡為主軸（籌備中），依序解讀相生結構、九宮守衡、體系差異與五方色彩；點擊圖卡可放大預覽。
             </p>
           </div>
 
@@ -1060,20 +1106,12 @@ export default function Home() {
 
         {/* 第二核心：以數調氣（紫墨科學數字美學） */}
         <section id="services" className="section-block">
-          <h3 className="section-title">紫墨科學數字美學</h3>
-          <p className="section-sub">以數調氣｜結合嚴謹的科學和數邏輯與五行生旺平衡，量身配置手機、車牌與門牌數字，涵養日常穩健磁場。</p>
-
-          <div className="theme-gold-banner" style={{ marginBottom: '14px', textAlign: 'left', padding: '15px 16px' }}>
-            <div style={{ textAlign: 'center', margin: '0 0 8px 0' }}>
-              <p style={{ fontSize: '0.79rem', color: 'var(--gold)', fontWeight: '600', letterSpacing: '1.2px', margin: '0 0 3px 0' }}>
-                🎯 輔導重點 ｜ 以數調氣
-              </p>
-              <p className="gold-grad-text" style={{ fontSize: '0.96rem', fontWeight: '700', letterSpacing: '1.2px', margin: 0 }}>
-                改變自己，先從改變磁場開始
-              </p>
-            </div>
-            <p style={{ fontSize: '0.81rem', color: 'var(--text)', lineHeight: '1.85', margin: 0 }}>
-              以<strong style={{ color: 'var(--gold-edge)' }}>「科學和數合五行」</strong>為核心邏輯，絕不同於民間單看手機尾數或表面拆字筆畫的做法；由老師親自逐一解析整串數字結構，並對照您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行進行生旺與平衡調整</strong>，以養心養眼的正統科學方法，陪您在日常中穩固正向磁場，循序提升生活品質與發展格局。
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">紫墨科學數字美學</h3>
+            <GoldDivider id="div-services" />
+            <p className="banner-sub">以數調氣 ・ 磁場平衡</p>
+            <p className="banner-desc">
+              <strong style={{ color: 'var(--gold-bright)' }}>改變自己，先從改變磁場開始。</strong>以<strong style={{ color: 'var(--gold-edge)' }}>「科學和數合五行」</strong>為核心邏輯，絕不同於民間單看手機尾數或表面拆字筆畫的做法；由老師親自逐一解析整串數字結構，並對照您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行進行生旺與平衡調整</strong>，量身配置手機、車牌與門牌數字，陪您在日常中穩固正向磁場，循序提升生活品質與發展格局。
             </p>
           </div>
 
@@ -1208,18 +1246,12 @@ export default function Home() {
 
         {/* 第三核心：以畫養眼（原創科學五行美學畫｜每頁顯示 48 張） */}
         <section id="art" className="section-block">
-          <h3 className="section-title">原創科學五行美學畫</h3>
-          <p className="section-sub">以畫養眼｜依循科學五行色彩與構圖美學原創設計，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。</p>
-
-          <div className="theme-gold-banner" style={{ marginBottom: '14px', textAlign: 'left', padding: '15px 16px' }}>
-            <div style={{ textAlign: 'center', margin: '0 0 8px 0' }}>
-              <p style={{ fontSize: '0.94rem', fontWeight: '700', letterSpacing: '1.2px', margin: 0 }}>
-                <span style={{ marginRight: '4px' }}>🌟</span>
-                <span className="gold-grad-text">輔導重點 ｜ 以畫養眼</span>
-              </p>
-            </div>
-            <p style={{ fontSize: '0.81rem', color: 'var(--text)', lineHeight: '1.85', margin: 0 }}>
-              藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，在養眼賞心之餘讓舒心氣場自然融入居家與辦公環境，輔助提升生活品質與正向能量。
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title gold-grad-text">原創科學五行美學畫</h3>
+            <GoldDivider id="div-art" />
+            <p className="banner-sub">以畫養眼 ・ 空間調頻</p>
+            <p className="banner-desc">
+              藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。
             </p>
           </div>
 
