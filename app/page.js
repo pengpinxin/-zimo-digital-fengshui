@@ -1252,6 +1252,9 @@ export default function Home() {
             <p className="banner-sub">以畫養眼 ・ 空間調頻</p>
             <p className="banner-desc">
               藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。
+              <span style={{ display: 'block', marginTop: '8px' }}>
+                同步提供 <strong style={{ color: 'var(--gold-bright)' }}>12 生肖量身訂製「五行八大守護神」</strong>，專屬配色<strong style={{ color: 'var(--gold-edge)' }}>終身適用、具備永久保存價值</strong>；下單時備註生辰即可，無時辰亦可。
+              </span>
             </p>
           </div>
 
