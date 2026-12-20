@@ -432,14 +432,14 @@ export default function Home() {
           background: rgba(18, 13, 11, 0.97) !important;
           backdrop-filter: blur(8px);
           border-bottom: 1px solid var(--border);
-          padding: 12px 14px;
+          padding: 11px 12px;
           position: sticky;
           top: 0;
           z-index: 500;
           display: flex;
           justify-content: space-between;
           align-items: center;
-          gap: 8px;
+          gap: 14px;
           -webkit-transform: translateZ(0);
           transform: translateZ(0);
         }
@@ -476,6 +476,14 @@ export default function Home() {
           border: 1.5px solid var(--gold) !important;
           color: var(--gold-bright) !important;
           box-shadow: inset 0 1px 0 rgba(242, 220, 162, 0.2);
+        }
+        /* 頁首專屬精巧按鈕，確保手機與 FB 瀏覽器開頁時左右留白舒展不擁擠 */
+        header .btn {
+          padding: 5px 10px;
+          border-radius: 15px;
+          font-size: 0.72rem;
+          letter-spacing: 0.3px;
+          border-width: 1.25px !important;
         }
 
         /* 🏛️ 全站七大主題統一深咖金邊橫幅 */
@@ -950,14 +958,14 @@ export default function Home() {
       `}</style>
 
       <header>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
-          <div style={{ width: '36px', height: '36px', flexShrink: 0, border: '1.5px solid #d9b25a', boxShadow: 'inset 0 0 0 2px #0c0806, inset 0 0 0 3px rgba(217, 178, 90, 0.45)', background: '#0c0806', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f4dfa4', fontWeight: '700', fontSize: '0.96rem' }}>品</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
-            <h1 className="gold-grad-text" style={{ fontSize: '1.02rem', fontWeight: '700', letterSpacing: '1.6px', whiteSpace: 'nowrap', lineHeight: 1.15, margin: 0 }}>品心美學</h1>
-            <p style={{ fontSize: '0.67rem', color: 'var(--text-muted)', letterSpacing: '0.6px', whiteSpace: 'nowrap', lineHeight: 1.15, margin: 0 }}>彭品心老師官方網站</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+          <div style={{ width: '34px', height: '34px', flexShrink: 0, border: '1.5px solid #d9b25a', boxShadow: 'inset 0 0 0 2px #0c0806, inset 0 0 0 3px rgba(217, 178, 90, 0.45)', background: '#0c0806', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#f4dfa4', fontWeight: '700', fontSize: '0.92rem' }}>品</div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
+            <h1 className="gold-grad-text" style={{ fontSize: '0.98rem', fontWeight: '700', letterSpacing: '1.4px', whiteSpace: 'nowrap', lineHeight: 1.15, margin: 0 }}>品心美學</h1>
+            <p style={{ fontSize: '0.64rem', color: 'var(--text-muted)', letterSpacing: '0.3px', whiteSpace: 'nowrap', lineHeight: 1.15, margin: 0 }}>彭品心老師官方網站</p>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
+        <div style={{ display: 'flex', gap: '5px', flexShrink: 0, marginLeft: 'auto' }}>
           <button id="header-cart-btn" className="btn btn-o" onClick={openCart}>🛒 購物車({cart.length})</button>
           <button className="btn btn-o" onClick={openMenu}>☰ 選單</button>
         </div>
