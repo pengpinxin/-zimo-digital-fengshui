@@ -5,6 +5,38 @@ const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 24;
 
+// 🎨 數位圖檔四檔規格與 300 DPI 建議實印尺寸（純電子檔）
+const ART_SPECS = [
+  {
+    key: '4K',
+    price: 380,
+    land: '32 × 18 cm',
+    port: '18 × 32 cm',
+    farNote: '',
+  },
+  {
+    key: '8K',
+    price: 880,
+    land: '64 × 36 cm',
+    port: '36 × 64 cm',
+    farNote: '',
+  },
+  {
+    key: '12K',
+    price: 1380,
+    land: '96 × 54 cm',
+    port: '54 × 96 cm',
+    farNote: '',
+  },
+  {
+    key: '16K',
+    price: 1880,
+    land: '128 × 72 cm',
+    port: '72 × 128 cm',
+    farNote: '遠看約 200 × 112／112 × 200 cm',
+  },
+];
+
 // 📜 五行五方學習參考圖表（品心美學現代完整正確版，僅供學習參考，禁止盜用）
 const REFERENCE_CHARTS = [
   {
@@ -79,6 +111,7 @@ export default function Home() {
   const [artworks, setArtworks] = useState([]);
   const [activeCategory, setActiveCategory] = useState('全部畫作');
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedSpecs, setSelectedSpecs] = useState({});
   const [showServiceGuide, setShowServiceGuide] = useState(false);
   const [showArtGuide, setShowArtGuide] = useState(false);
   const [cName, setCName] = useState('');
@@ -176,6 +209,10 @@ export default function Home() {
     localStorage.setItem('z_cart', JSON.stringify(cart));
   }, [cart]);
 
+  const handleSelectSpec = (artKey, specKey) => {
+    setSelectedSpecs(prev => ({ ...prev, [artKey]: specKey }));
+  };
+
   const triggerFlyToCart = (e) => {
     try {
       if (typeof window === 'undefined') return;
@@ -270,7 +307,7 @@ export default function Home() {
       return;
     }
     if (!agreedTerms) {
-      alert('請先勾選同意「授權條款與例外商品不適用 7 天鑑賞期聲明」再送出訂單');
+      alert('請先勾選同意「使用規範與例外商品不適用 7 天鑑賞期聲明」再送出訂單');
       return;
     }
 
@@ -632,6 +669,81 @@ export default function Home() {
           white-space: nowrap;
           line-height: 1;
           cursor: pointer;
+        }
+
+        /* 🎨 畫作卡片四檔規格切換鈕與尺寸提示 */
+        .art-spec-pills {
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 4px;
+          margin-top: 8px;
+        }
+        .art-spec-pill {
+          padding: 5px 0;
+          border-radius: 6px;
+          background: var(--card-deep) !important;
+          border: 1px solid var(--border) !important;
+          color: var(--text-muted) !important;
+          font-size: 0.69rem;
+          font-weight: 700;
+          text-align: center;
+          line-height: 1.15;
+          cursor: pointer;
+          transition: 0.15s;
+        }
+        .art-spec-pill.active {
+          background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
+          color: #120d0b !important;
+          border-color: #f2dca2 !important;
+        }
+        .art-spec-hint {
+          margin-top: 6px;
+          padding: 5px 6px;
+          border-radius: 6px;
+          background: #140e0a;
+          border: 1px solid rgba(206, 166, 88, 0.22);
+          font-size: 0.66rem;
+          line-height: 1.48;
+          color: var(--text-muted);
+          text-align: center;
+        }
+        .art-spec-far {
+          color: var(--gold-edge);
+          margin-top: 2px;
+        }
+
+        /* 規格說明表格 */
+        .spec-table-wrap {
+          width: 100%;
+          overflow-x: auto;
+          margin: 8px 0 6px 0;
+        }
+        .spec-table {
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 0.74rem;
+          text-align: center;
+          background: #140e0a;
+          border: 1px solid var(--border);
+        }
+        .spec-table th,
+        .spec-table td {
+          border: 1px solid rgba(206, 166, 88, 0.22);
+          padding: 7px 5px;
+          line-height: 1.45;
+          white-space: nowrap;
+        }
+        .spec-table th {
+          background: #211712;
+          color: var(--gold-bright);
+          font-weight: 700;
+        }
+        .spec-table td {
+          color: var(--text);
+        }
+        .spec-table .spec-price {
+          color: var(--gold-edge);
+          font-weight: 700;
         }
 
         /* 展開收合鈕 */
@@ -1269,75 +1381,73 @@ export default function Home() {
             onClick={() => setShowArtGuide(prev => !prev)}
             aria-expanded={showArtGuide}
           >
-            <span>🎨 空間配置、4K／8K 輸出規格、裝裱與版權說明</span>
+            <span>🎨 數位圖檔規格（4K～16K）、建議尺寸、裝裱與使用說明</span>
             <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showArtGuide && (
             <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
-              <p style={{ fontSize: '0.81rem', lineHeight: '1.85', color: 'var(--text)', marginBottom: '10px' }}>
-                品心美學科學五行數位藝術畫作，不僅適用於<strong style={{ color: 'var(--gold-edge)' }}>客廳、玄關、房間、餐廳、書房</strong>等居家空間，更是<strong style={{ color: 'var(--gold-edge)' }}>送人首選、豪宅首選</strong>，亦是傳遞心意與情感交流的雅緻之禮。高解析原圖檔購買後可永久保存，享有自由選框搭配的空間優勢，並可透過線上網路輕鬆印製畫作，依空間自由挑選做框規格與大小比例。
-              </p>
-              <p style={{ fontSize: '0.81rem', lineHeight: '1.85', color: 'var(--text)', marginBottom: '12px' }}>
-                全系列提供 <strong style={{ color: 'var(--gold-edge)' }}>4K（5,000 像素以上）</strong> 與 <strong style={{ color: 'var(--gold-edge)' }}>8K（10,000 像素以上）</strong> 稀缺高解析原檔（直式／橫式），遠超一般網路縮圖；除了居家珍藏與禮贈，亦具有廣泛商用價值，適用於<strong style={{ color: 'var(--gold-edge)' }}>總裁與領導辦公室、茶舍、餐廳，以及各行各業開業典禮增彩</strong>，為空間注入溫潤氣場與生生不息的格局。
-              </p>
+              <div style={{ marginBottom: '10px' }}>
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>1. 購買前請先確認</p>
+                <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
+                  <li>本商品為<strong style={{ color: 'var(--gold-l)' }}>純電子圖檔</strong>，不含實體印刷與裱框，購買後可自行交由輸出店或裱框店印製。</li>
+                  <li>依作品原始比例出貨（橫幅 16:9 或直幅 9:16），不額外裁切變形。</li>
+                  <li>付款確認後，將寄送至您留下的電子信箱，請務必填寫正確的 Email 地址。</li>
+                </ul>
+              </div>
 
               <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '4px' }}>📩 數位藝術典藏與寄送</p>
-                <p style={{ fontSize: '0.8rem', lineHeight: '1.75', color: 'var(--text)' }}>
-                  付款確認後，專人將透過電子郵件直接寄送未壓縮超高畫質原圖大檔，請確保填寫正確的 Email 地址以利接收。
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '4px' }}>2. 規格、售價與建議實印尺寸（300 DPI 近看清晰）</p>
+                <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '6px', lineHeight: '1.65' }}>
+                  以下尺寸皆以專業印刷標準 300 DPI 換算，在此範圍內近距離細看清晰：
                 </p>
+                <div className="spec-table-wrap">
+                  <table className="spec-table">
+                    <thead>
+                      <tr>
+                        <th>規格</th>
+                        <th>售價</th>
+                        <th>橫幅 16:9（寬 × 高）</th>
+                        <th>直幅 9:16（寬 × 高）</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ART_SPECS.map((spec) => (
+                        <tr key={spec.key}>
+                          <td><strong>{spec.key}</strong></td>
+                          <td className="spec-price">NT$ {spec.price.toLocaleString()}</td>
+                          <td>約 {spec.land} 以內</td>
+                          <td>約 {spec.port} 以內</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '6px' }}>🖥️ 稀缺超高像素・科學無損輸出規格指南</p>
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>3. 關於 200 公分大型輸出（16K）與出貨時間</p>
                 <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
-                  <li>
-                    <strong style={{ color: 'var(--gold-edge)' }}>4K 高清珍藏版（5,000 像素以上）｜NT$ 1,280：</strong>
-                    依藝術微噴科學標準實算，300 DPI 微距細節達 <strong style={{ color: 'var(--gold-l)' }}>42 cm</strong>、畫廊級 150 DPI 無損直出約 <strong style={{ color: 'var(--gold-l)' }}>85 cm</strong>，客廳沙發牆觀賞標準（100–120 DPI）最高可無損印製 <strong style={{ color: 'var(--gold-l)' }}>105～127 cm</strong>（適用：居家客廳沙發牆、書房、主臥、玄關）。
-                  </li>
-                  <li>
-                    <strong style={{ color: 'var(--gold-edge)' }}>8K 巨幅大師版（10,000 像素以上）｜NT$ 2,480：</strong>
-                    市場罕見萬級像素原檔！300 DPI 微距細節達 <strong style={{ color: 'var(--gold-l)' }}>85 cm</strong>、畫廊級 150 DPI 無損直出高達 <strong style={{ color: 'var(--gold-l)' }}>169 cm</strong>，大廳遠距觀賞標準（100–120 DPI）可無損印製 <strong style={{ color: 'var(--gold-l)' }}>210～254 cm 巨幅主牆</strong>，放大依然筆觸清晰絕不馬賽克（適用：挑高客廳、豪宅、企業辦公室主位、商業空間）。
-                  </li>
-                  <li>建議選擇<strong style={{ color: 'var(--gold-l)' }}>藝術微噴（Giclée）</strong>輸出以呈現最佳墨韻與層次。</li>
+                  <li>若用於佛堂或大型牆面、距離 1.5～2 公尺遠看，16K 檔案可印至約 <strong style={{ color: 'var(--gold-l)' }}>200 × 112 cm</strong>（直幅 <strong style={{ color: 'var(--gold-l)' }}>112 × 200 cm</strong>），搭配宣紙、絲絹布或油畫布輸出，遠看畫面清楚；貼近細看則不會等同 300 DPI 的銳利度，下單前請先評估觀看距離。</li>
+                  <li>12K 與 16K 需於下單後另行放大處理並人工核對細節，約 <strong style={{ color: 'var(--gold-l)' }}>1～2 個工作天內</strong>寄出；4K 與 8K 則依訂單順序寄送。</li>
                 </ul>
               </div>
 
               <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '6px' }}>🖼️ 客製化裝裱與印製建議</p>
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>4. 裝裱與印製參考建議</p>
                 <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.75', color: 'var(--text)' }}>
-                  <li>1. 推薦選擇側邊包邊（Canvas Wrap）的無框畫，展現藝術品完整氣韻。</li>
-                  <li>2. 建議選用化纖油畫布（Polyester Canvas）或純棉藝術油畫布（Cotton Canvas）。</li>
-                  <li>3. 4K 建議至蝦皮購物平台搜尋「客製化無框畫」服務，並直接將檔案傳給店家詢價與訂製。</li>
-                  <li>4. 8K 以上建議 Google 搜尋本地大型印刷廠客製化印製與裝裱服務，並直接將檔案傳給店家詢價與訂製。</li>
-                  <li>5. 避免陽光直射與潮濕環境，以保護作品長久保存。</li>
-                </ul>
-              </div>
-
-              <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '6px' }}>📜 個人居家使用 vs. 商業空間授權條款</p>
-                <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
-                  <li>
-                    <strong style={{ color: 'var(--gold-edge)' }}>個人居家珍藏授權（官網 4K／8K 直接選購適用）：</strong>
-                    限購買者本人於居家空間（客廳、玄關、書房、臥室、餐廳）自用輸出裝裱，或作為非營利性質之私人禮贈。嚴禁將原圖檔轉售、重製實體畫作販售、用於商品包裝／廣告投放／品牌商標，或上傳至公開圖庫及 AI 模型訓練。
-                  </li>
-                  <li>
-                    <strong style={{ color: 'var(--gold-edge)' }}>商業空間與企業專案授權（需另行洽詢授權）：</strong>
-                    舉凡企業與總裁辦公室、飯店、茶舍、餐廳、診所、商業會館陳列、室內設計專案採購、開業批量印製，或客製化專屬商用圖案，請加入官方 LINE（0987955906）或來信洽詢專案報價與書面授權書。
-                  </li>
-                  <li>
-                    <strong style={{ color: 'var(--gold-edge)' }}>著作權歸屬：</strong>
-                    本站所有科學五行美學畫作之完整著作權均永久歸屬「品心美學／彭品心老師」所有；購買僅取得對應範圍之非專屬使用授權，而非買斷完整版權。
-                  </li>
+                  <li>建議交由專業輸出店印製，材質可依作品風格挑選宣紙、絲絹布、化纖油畫布或純棉藝術油畫布，亦可選配無框畫或傳統裱框。</li>
+                  <li>一般尺寸（4K、8K）可至線上平台搜尋客製化印製與無框畫服務；大型尺寸（12K、16K）建議洽詢實體大型印刷廠或專業裱框店。</li>
+                  <li>懸掛時請避免陽光長時間直射與潮濕環境，以利作品長久保存。</li>
                 </ul>
               </div>
 
               <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '4px' }}>⚠️ 數位商品不適用 7 天鑑賞期聲明</p>
-                <p style={{ fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
-                  <strong style={{ color: 'var(--gold-l)' }}>此商品屬「例外商品類別」，不適用 7 天鑑賞期法規。</strong>非以有形媒介提供之數位內容或一經提供即為完成之線上服務，經消費者事先同意始提供。高解析原圖大檔一經 Email 寄出即完成交付，恕不接受退換貨或退款。
-                </p>
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>5. 使用範圍與不適用 7 天鑑賞期聲明</p>
+                <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
+                  <li>購買之圖檔<strong style={{ color: 'var(--gold-l)' }}>僅限購買者本人自用印製與空間佈置</strong>，嚴禁大量印製、轉售、轉傳他人或作為商業商品開發。</li>
+                  <li>本商品屬《消費者保護法》<strong style={{ color: 'var(--gold-l)' }}>「例外商品類別」</strong>（非以有形媒介提供之數位內容），檔案一經電子信箱寄出即無法回收，交付後恕不退換或退款，購買前請先確認所需規格與比例。</li>
+                </ul>
               </div>
             </div>
           )}
@@ -1371,61 +1481,79 @@ export default function Home() {
                 <button type="button" className="btn btn-o" onClick={() => handleSelectCategory('全部畫作')}>先瀏覽全部畫作</button>
               </div>
             ) : (
-              paginatedArtworks.map((item, idx) => (
-                <div
-                  className="s-card"
-                  key={item.url || item.name + '-' + idx}
-                  id={'art-card-' + encodeURIComponent(item.name)}
-                  style={highlightedArt === item.name ? { border: '1.5px solid var(--gold)', boxShadow: '0 0 12px rgba(212, 172, 84, 0.38)' } : {}}
-                >
-                  <div>
-                    <div style={{ position: 'relative', marginBottom: '7px' }}>
-                      <img
-                        src={item.url}
-                        loading="lazy"
-                        style={{ width: '100%', height: '115px', objectFit: 'cover', borderRadius: '7px', cursor: 'pointer', display: 'block' }}
-                        alt={item.name}
-                        onClick={() => setActiveImage(item.url)}
-                        onContextMenu={(e) => e.preventDefault()}
-                        onDragStart={(e) => e.preventDefault()}
-                      />
-                      <span style={{ position: 'absolute', bottom: '4px', right: '4px', fontSize: '0.6rem', background: 'rgba(14, 10, 8, 0.82)', color: '#e2c27a', padding: '2px 5px', borderRadius: '4px' }}>品心美學</span>
-                    </div>
-                    <div style={{ color: '#8a7e71', fontSize: '0.65rem', letterSpacing: '0.4px', marginBottom: '2px', wordBreak: 'break-all' }}>
-                      {item.name.replace(/^Screenshot[\s_-]*/i, '')}
-                    </div>
-                    <h4 style={{ color: 'var(--gold-edge)', fontSize: '0.83rem', fontWeight: '600', letterSpacing: '0.8px' }}>{item.category || '科學五行美學'}</h4>
-                  </div>
+              paginatedArtworks.map((item, idx) => {
+                const artKey = item.url || item.name + '-' + idx;
+                const selectedSpecKey = selectedSpecs[artKey] || '4K';
+                const currentSpec = ART_SPECS.find(s => s.key === selectedSpecKey) || ART_SPECS[0];
 
-                  <div className="art-btn-group">
-                    <button
-                      type="button"
-                      className="btn-art-buy"
-                      onClick={(e) => addToCart(item.name + ' (4K原圖檔)', 1280, item.name + '-4K', e)}
-                    >
-                      選購 4K｜$1,280
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-art-buy"
-                      onClick={(e) => addToCart(item.name + ' (8K原圖檔)', 2480, item.name + '-8K', e)}
-                    >
-                      選購 8K｜$2,480
-                    </button>
-                    <button
-                      type="button"
-                      className="btn-art-link"
-                      onClick={() => {
-                        const url = window.location.origin + '/?art=' + encodeURIComponent(item.name);
-                        navigator.clipboard.writeText(url);
-                        alert('已複製「' + item.name + '」專屬直達連結！');
-                      }}
-                    >
-                      🔗 複製專屬連結
-                    </button>
+                return (
+                  <div
+                    className="s-card"
+                    key={artKey}
+                    id={'art-card-' + encodeURIComponent(item.name)}
+                    style={highlightedArt === item.name ? { border: '1.5px solid var(--gold)', boxShadow: '0 0 12px rgba(212, 172, 84, 0.38)' } : {}}
+                  >
+                    <div>
+                      <div style={{ position: 'relative', marginBottom: '7px' }}>
+                        <img
+                          src={item.url}
+                          loading="lazy"
+                          style={{ width: '100%', height: '115px', objectFit: 'cover', borderRadius: '7px', cursor: 'pointer', display: 'block' }}
+                          alt={item.name}
+                          onClick={() => setActiveImage(item.url)}
+                          onContextMenu={(e) => e.preventDefault()}
+                          onDragStart={(e) => e.preventDefault()}
+                        />
+                        <span style={{ position: 'absolute', bottom: '4px', right: '4px', fontSize: '0.6rem', background: 'rgba(14, 10, 8, 0.82)', color: '#e2c27a', padding: '2px 5px', borderRadius: '4px' }}>品心美學</span>
+                      </div>
+                      <div style={{ color: '#8a7e71', fontSize: '0.65rem', letterSpacing: '0.4px', marginBottom: '2px', wordBreak: 'break-all' }}>
+                        {item.name.replace(/^Screenshot[\s_-]*/i, '')}
+                      </div>
+                      <h4 style={{ color: 'var(--gold-edge)', fontSize: '0.83rem', fontWeight: '600', letterSpacing: '0.8px' }}>{item.category || '科學五行美學'}</h4>
+
+                      <div className="art-spec-pills" role="group" aria-label="選擇圖檔規格">
+                        {ART_SPECS.map((spec) => (
+                          <button
+                            key={spec.key}
+                            type="button"
+                            className={`art-spec-pill${currentSpec.key === spec.key ? ' active' : ''}`}
+                            onClick={() => handleSelectSpec(artKey, spec.key)}
+                          >
+                            {spec.key}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div className="art-spec-hint">
+                        <div>橫 16:9 約 {currentSpec.land}</div>
+                        <div>直 9:16 約 {currentSpec.port}</div>
+                        {currentSpec.farNote && <div className="art-spec-far">{currentSpec.farNote}</div>}
+                      </div>
+                    </div>
+
+                    <div className="art-btn-group">
+                      <button
+                        type="button"
+                        className="btn-art-buy"
+                        onClick={(e) => addToCart(`${item.name} (${currentSpec.key}原圖檔)`, currentSpec.price, `${item.name}-${currentSpec.key}`, e)}
+                      >
+                        選購 {currentSpec.key}｜${currentSpec.price.toLocaleString()}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-art-link"
+                        onClick={() => {
+                          const url = window.location.origin + '/?art=' + encodeURIComponent(item.name);
+                          navigator.clipboard.writeText(url);
+                          alert('已複製「' + item.name + '」專屬直達連結！');
+                        }}
+                      >
+                        🔗 複製專屬連結
+                      </button>
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
 
@@ -1458,11 +1586,11 @@ export default function Home() {
           <div className="theme-gold-banner" style={{ marginBottom: '16px' }}>
             <h3 className="banner-title gold-grad-text">法律責任與聲明</h3>
             <GoldDivider id="div-legal" />
-            <p className="banner-sub">授權條款 ・ 例外聲明</p>
+            <p className="banner-sub">使用規範 ・ 例外聲明</p>
           </div>
           <ul>
             <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>居家與商業授權界定：</strong>官網直接選購之 4K／8K 數位原檔僅限「個人居家自用與非營利禮贈」；任何商業空間陳列、企業專案、設計公司配合或營利性再製，均須另行簽訂商業授權。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>數位圖檔使用規範：</strong>官網選購之 4K／8K／12K／16K 數位圖檔僅限購買者本人自用印製與空間佈置，嚴禁大量印製、轉售、轉傳他人或作為商業商品開發。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、原創五行五方圖表、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
           </ul>
@@ -1566,7 +1694,7 @@ export default function Home() {
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{ fontSize: '0.74rem', lineHeight: '1.65', color: 'var(--text)' }}>
-              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>個人居家／商業空間授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>數位圖檔使用規範與授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
