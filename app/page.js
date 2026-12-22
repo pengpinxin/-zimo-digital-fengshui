@@ -1392,6 +1392,20 @@ export default function Home() {
                 <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
                   <li>本商品為<strong style={{ color: 'var(--gold-l)' }}>純電子圖檔</strong>，不含實體印刷與裱框，購買後可自行交由輸出店或裱框店印製。</li>
                   <li>依作品原始比例出貨（橫幅 16:9 或直幅 9:16），不額外裁切變形。</li>
+                  <li>
+                    如需 <strong style={{ color: 'var(--gold-l)' }}>1:1 或 4:3 比例規格</strong>，請先加入官方 LINE 好友（ID：
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText('0987955906');
+                        alert('已複製官方 LINE ID：0987955906');
+                      }}
+                      style={{ background: 'none', border: 'none', color: 'var(--gold-bright)', textDecoration: 'underline', cursor: 'pointer', fontSize: '0.8rem', padding: 0 }}
+                    >
+                      0987955906
+                    </button>
+                    ）洽詢更改尺寸規格。
+                  </li>
                   <li>付款確認後，將寄送至您留下的電子信箱，請務必填寫正確的 Email 地址。</li>
                 </ul>
               </div>
