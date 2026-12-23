@@ -1594,7 +1594,9 @@ export default function Home() {
         </section>
 
         <footer style={{ borderTop: '1px dashed var(--border)', paddingTop: '16px', marginTop: '30px', fontSize: '0.78rem', color: 'var(--text-muted)', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-          <p>© 品心美學 ｜ 學術創作 彭品心 ｜ 數字風水 紫墨老師</p>
+          <p style={{ color: 'var(--gold-l)', fontWeight: '600', letterSpacing: '0.8px' }}>營業人名稱：品心美學工作室</p>
+          <p style={{ color: 'var(--gold-l)', fontWeight: '600', letterSpacing: '0.8px' }}>統一編號：00704948</p>
+          <p style={{ marginTop: '4px' }}>© 品心美學 ｜ 學術創作 彭品心 ｜ 數字風水 紫墨老師</p>
           <p>官方臉書粉專：<a href="https://www.facebook.com/pengpinxin/" target="_blank" rel="noopener noreferrer" style={{ color: 'var(--gold-bright)', textDecoration: 'underline', marginLeft: '4px' }}>https://www.facebook.com/pengpinxin/</a></p>
         </footer>
       </div>
@@ -1648,8 +1650,11 @@ export default function Home() {
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
           <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="聯絡手機號碼" />
           <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（原圖檔與通知寄送信箱）" />
-          <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址" />
-          <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={2} placeholder="備註（選填）"></textarea>
+          <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址（商品與紙本發票寄送地址）" />
+          <div style={{ background: '#140e0a', border: '1px solid rgba(206, 166, 88, 0.28)', borderRadius: '7px', padding: '8px 10px', marginBottom: '9px', fontSize: '0.74rem', lineHeight: '1.6', color: 'var(--text)' }}>
+            🧾 <strong style={{ color: 'var(--gold-edge)' }}>本站消費均依法開立紙本統一發票</strong>，將寄送至上方收件地址；如需公司統編／抬頭，請填寫於備註欄。
+          </div>
+          <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={2} placeholder="備註（選填：公司抬頭／統編，或預約資訊）"></textarea>
 
           <div
             role="checkbox"
