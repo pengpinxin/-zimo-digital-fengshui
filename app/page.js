@@ -5,32 +5,32 @@ const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 24;
 
-// 🎨 數位圖檔四檔規格與 300 DPI 建議實印尺寸（純電子檔）
+// 🎨 數位圖檔四檔學術定價與 300 DPI 標準輸出公分（純電子檔）
 const ART_SPECS = [
   {
     key: '4K',
-    price: 380,
+    price: 880,
     land: '32 × 18 cm',
     port: '18 × 32 cm',
     farNote: '',
   },
   {
     key: '8K',
-    price: 880,
+    price: 1680,
     land: '64 × 36 cm',
     port: '36 × 64 cm',
     farNote: '',
   },
   {
     key: '12K',
-    price: 1380,
+    price: 2480,
     land: '96 × 54 cm',
     port: '54 × 96 cm',
     farNote: '',
   },
   {
     key: '16K',
-    price: 1880,
+    price: 3280,
     land: '128 × 72 cm',
     port: '72 × 128 cm',
     farNote: '遠看約 200 × 112／112 × 200 cm',
@@ -1369,9 +1369,9 @@ export default function Home() {
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title gold-grad-text">原創科學五行美學畫</h3>
             <GoldDivider id="div-art" />
-            <p className="banner-sub">以畫養眼 ・ 空間調頻</p>
+            <p className="banner-sub">以畫養眼 ・ 五行調頻</p>
             <p className="banner-desc">
-              藝術畫作不只是空間裝飾，更是日常視覺與磁場的溫和調頻。每幅原創畫作皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行色彩與構圖美學</strong>，結合您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行屬性、色彩喜用與空間方位</strong>進行搭配，調和居家與辦公空間氣場，於賞心悅目間涵養正向能量。同步提供 <strong style={{ color: 'var(--gold-bright)' }}>12 生肖量身訂製「五行八大守護神」</strong>，專屬配色<strong style={{ color: 'var(--gold-edge)' }}>終身適用、具備永久保存價值</strong>；下單時備註生辰即可，無時辰亦可。
+              藝術畫作不只是空間擺設，更是對應個人生辰氣場的溫和調頻。每幅原創作品皆依循<strong style={{ color: 'var(--gold-edge)' }}>科學邏輯的五行正色與構圖美學</strong>創作，專為生旺與平衡您的<strong style={{ color: 'var(--gold-edge)' }}>自身五行氣場</strong>，無論居家、辦公或遷居皆終身適用。同步提供 <strong style={{ color: 'var(--gold-bright)' }}>12 生肖「五行八大守護神」</strong>；下單前建議先加官方 LINE 好友確認您的生辰生旺吉色。
             </p>
           </div>
 
@@ -1381,19 +1381,17 @@ export default function Home() {
             onClick={() => setShowArtGuide(prev => !prev)}
             aria-expanded={showArtGuide}
           >
-            <span>🎨 數位圖檔規格（4K～16K）、建議尺寸、裝裱與使用說明</span>
+            <span>🎨 五行畫作規格（4K～16K）、輸出尺寸與使用說明</span>
             <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showArtGuide ? '收合 ▴' : '展開 ▾'}</span>
           </button>
 
           {showArtGuide && (
             <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '14px' }}>
               <div style={{ marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>1. 購買前請先確認</p>
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>1. 選購前提醒</p>
                 <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
-                  <li>本商品為<strong style={{ color: 'var(--gold-l)' }}>純電子圖檔</strong>，不含實體印刷與裱框，購買後可自行交由輸出店或裱框店印製。</li>
-                  <li>依作品原始比例出貨（橫幅 16:9 或直幅 9:16），不額外裁切變形。</li>
                   <li>
-                    如需 <strong style={{ color: 'var(--gold-l)' }}>1:1 或 4:3 比例規格</strong>，請先加入官方 LINE 好友（ID：
+                    <strong style={{ color: 'var(--gold-bright)' }}>建議先加官方 LINE 好友</strong>（ID：
                     <button
                       type="button"
                       onClick={() => {
@@ -1404,25 +1402,26 @@ export default function Home() {
                     >
                       0987955906
                     </button>
-                    ）洽詢更改尺寸規格。
+                    ），由老師為您確認<strong style={{ color: 'var(--gold-l)' }}>生辰生旺吉色</strong>，選畫更契合自身氣場。
                   </li>
-                  <li>付款確認後，將寄送至您留下的電子信箱，請務必填寫正確的 Email 地址。</li>
+                  <li>本商品為<strong style={{ color: 'var(--gold-l)' }}>純電子圖檔</strong>（不含實體印刷與裱框），依作品原始比例（橫幅 16:9 或直幅 9:16）出貨；如需 <strong style={{ color: 'var(--gold-l)' }}>1:1 或 4:3</strong> 比例規格，亦可加好友洽詢調整。</li>
+                  <li>付款確認後寄送至您留下的電子信箱（12K／16K 需另行放大並人工核對細節，約 1～2 個工作天內寄出；4K／8K 依序寄送）。</li>
                 </ul>
               </div>
 
               <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '4px' }}>2. 規格、售價與建議實印尺寸（300 DPI 近看清晰）</p>
-                <p style={{ fontSize: '0.77rem', color: 'var(--text-muted)', marginBottom: '6px', lineHeight: '1.65' }}>
-                  以下尺寸皆以專業印刷標準 300 DPI 換算，在此範圍內近距離細看清晰：
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '4px' }}>2. 學術定價與標準輸出尺寸（依 300 DPI 計算）</p>
+                <p style={{ fontSize: '0.78rem', color: 'var(--text)', marginBottom: '6px', lineHeight: '1.7' }}>
+                  所有畫作皆按專業印刷標準 <strong style={{ color: 'var(--gold-l)' }}>300 DPI</strong> 計算標準輸出公分；日常懸掛<strong style={{ color: 'var(--gold-bright)' }}>正常目測 150 DPI 即已足夠</strong>（可依觀看距離彈性放大至約兩倍尺寸，16K 遠看可達約 200 × 112／112 × 200 cm）。
                 </p>
                 <div className="spec-table-wrap">
                   <table className="spec-table">
                     <thead>
                       <tr>
                         <th>規格</th>
-                        <th>售價</th>
-                        <th>橫幅 16:9（寬 × 高）</th>
-                        <th>直幅 9:16（寬 × 高）</th>
+                        <th>學術定價</th>
+                        <th>橫幅 16:9（300 DPI）</th>
+                        <th>直幅 9:16（300 DPI）</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -1430,8 +1429,8 @@ export default function Home() {
                         <tr key={spec.key}>
                           <td><strong>{spec.key}</strong></td>
                           <td className="spec-price">NT$ {spec.price.toLocaleString()}</td>
-                          <td>約 {spec.land} 以內</td>
-                          <td>約 {spec.port} 以內</td>
+                          <td>約 {spec.land}</td>
+                          <td>約 {spec.port}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -1439,28 +1438,12 @@ export default function Home() {
                 </div>
               </div>
 
-              <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>3. 關於 200 公分大型輸出（16K）與出貨時間</p>
-                <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
-                  <li>若用於佛堂或大型牆面、距離 1.5～2 公尺遠看，16K 檔案可印至約 <strong style={{ color: 'var(--gold-l)' }}>200 × 112 cm</strong>（直幅 <strong style={{ color: 'var(--gold-l)' }}>112 × 200 cm</strong>），搭配宣紙、絲絹布或油畫布輸出，遠看畫面清楚；貼近細看則不會等同 300 DPI 的銳利度，下單前請先評估觀看距離。</li>
-                  <li>12K 與 16K 需於下單後另行放大處理並人工核對細節，約 <strong style={{ color: 'var(--gold-l)' }}>1～2 個工作天內</strong>寄出；4K 與 8K 則依訂單順序寄送。</li>
-                </ul>
-              </div>
-
-              <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px', marginBottom: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>4. 裝裱與印製參考建議</p>
-                <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.75', color: 'var(--text)' }}>
-                  <li>建議交由專業輸出店印製，材質可依作品風格挑選宣紙、絲絹布、化纖油畫布或純棉藝術油畫布，亦可選配無框畫或傳統裱框。</li>
-                  <li>一般尺寸（4K、8K）可至線上平台搜尋客製化印製與無框畫服務；大型尺寸（12K、16K）建議洽詢實體大型印刷廠或專業裱框店。</li>
-                  <li>懸掛時請避免陽光長時間直射與潮濕環境，以利作品長久保存。</li>
-                </ul>
-              </div>
-
               <div style={{ borderTop: '1px dashed var(--border)', paddingTop: '10px' }}>
-                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>5. 使用範圍與不適用 7 天鑑賞期聲明</p>
+                <p style={{ fontSize: '0.83rem', fontWeight: '700', color: 'var(--gold-edge)', marginBottom: '5px' }}>3. 印製建議與使用規範</p>
                 <ul style={{ paddingLeft: '16px', fontSize: '0.8rem', lineHeight: '1.8', color: 'var(--text)' }}>
+                  <li>可交由專業輸出店或裱框店印製，材質依風格選用宣紙、絲絹布或油畫布，懸掛時避免陽光直射與潮濕。</li>
                   <li>購買之圖檔<strong style={{ color: 'var(--gold-l)' }}>僅限購買者本人自用印製與空間佈置</strong>，嚴禁大量印製、轉售、轉傳他人或作為商業商品開發。</li>
-                  <li>本商品屬《消費者保護法》<strong style={{ color: 'var(--gold-l)' }}>「例外商品類別」</strong>（非以有形媒介提供之數位內容），檔案一經電子信箱寄出即無法回收，交付後恕不退換或退款，購買前請先確認所需規格與比例。</li>
+                  <li>本商品屬《消費者保護法》<strong style={{ color: 'var(--gold-l)' }}>「例外商品類別」</strong>（非以有形媒介提供之數位內容），檔案寄出即完成交付，恕不退換或退款。</li>
                 </ul>
               </div>
             </div>
