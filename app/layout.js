@@ -31,15 +31,20 @@ export default function RootLayout({ children }) {
                 padding: 5px 8px !important;
               }
               .banner-title {
-                font-size: clamp(1.12rem, 5.2vw, 1.42rem) !important;
-                letter-spacing: clamp(1.5px, 0.6vw, 3.2px) !important;
+                font-size: 1.44rem !important;
+                letter-spacing: 0.22rem !important;
               }
               .banner-sub {
-                font-size: clamp(0.76rem, 3.2vw, 0.92rem) !important;
-                letter-spacing: clamp(1px, 0.45vw, 2.2px) !important;
+                font-size: 0.93rem !important;
+                letter-spacing: 0.155rem !important;
               }
               .cb-solar-big {
-                font-size: clamp(0.95rem, 4.3vw, 1.15rem) !important;
+                font-size: 1.12rem !important;
+              }
+              .book-title {
+                font-size: 0.98rem !important;
+                letter-spacing: 0.04rem !important;
+                white-space: nowrap !important;
               }
               .art-guide-toggle {
                 padding: 10px 11px !important;
@@ -52,6 +57,10 @@ export default function RootLayout({ children }) {
               }
               .s-card h4 {
                 font-size: 0.88rem !important;
+              }
+              .pm-buy-note {
+                font-size: 0.64rem !important;
+                white-space: nowrap !important;
               }
               .art-tab {
                 font-size: clamp(0.66rem, 2.75vw, 0.8rem) !important;
