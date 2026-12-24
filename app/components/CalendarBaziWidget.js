@@ -97,63 +97,71 @@ const SHICHEN_OPTIONS = [
   { label: '晚子時（23:00－23:59，依正統換次日柱）', branchIdx: 0, hour: 23, nextDay: true },
 ];
 
-// 八大付費測算與擇日服務（對齊官網 80 尾數定價）
+// 八大付費測算與擇日服務（精簡兩行內說明＋專屬獨立分頁連結）
 const PAID_SERVICES = [
   {
     id: 'service-divination',
+    slug: 'divination',
     name: '數字占卜問事',
     price: 680,
-    desc: '單一具體事項起數推演（感情、工作、抉擇方向），請備註問事內容與一組或一長串數字。',
+    desc: '單一事項起數推演，備註問題與數字。',
     isDivination: true,
     icon: 'divination',
   },
   {
     id: 'service-annual',
+    slug: 'annual',
     name: '流年大運詳批',
     price: 1280,
-    desc: '深入解析當前大運與近 1～3 年流年地支刑沖會合、關鍵進退節奏與避坑提醒。',
+    desc: '大運流年刑沖會合，掌握近三年節奏。',
     icon: 'annual',
   },
   {
     id: 'service-love',
+    slug: 'love',
     name: '一生婚戀批算',
     price: 1280,
-    desc: '夫妻宮結構解析、感情互動盲點、正緣特質與重要婚戀年份指引。',
+    desc: '夫妻宮解析、正緣特質與婚戀年份。',
     icon: 'love',
   },
   {
     id: 'service-career',
+    slug: 'career',
     name: '一生事業批算',
     price: 1280,
-    desc: '原局格局定位、合適產業與發展路線、正偏財結構與職場轉換時機。',
+    desc: '事業格局定位、財路結構與轉換時機。',
     icon: 'career',
   },
   {
     id: 'service-bazi-full',
+    slug: 'bazi-full',
     name: '命格全盤批算',
     price: 1880,
-    desc: '月令氣候與五行流通總評、個性、事業財運、婚戀格局及個人喜用五行吉色。',
+    desc: '月令氣候、五行流通與個人喜用吉色。',
     icon: 'full',
   },
   {
     id: 'service-open-date',
+    slug: 'open-date',
     name: '八字選開業吉日',
     price: 2680,
-    desc: '依負責人八字篩選 3～5 個旺財開業吉日與吉時（請備註預計開業月份）。',
+    desc: '依負責人八字篩選旺財開業吉日吉時。',
     icon: 'open',
   },
   {
     id: 'service-life-dev',
+    slug: 'life-dev',
     name: '人生發展批算',
     price: 2880,
-    desc: '全盤命格總評＋未來十年大運流年佈局＋個人五行色彩與空間調頻建議。',
+    desc: '全盤總評、十年大運與五行空間調頻。',
     icon: 'life',
   },
   {
     id: 'service-wedding-date',
+    slug: 'wedding-date',
     name: '八字選婚嫁吉日',
     price: 3280,
-    desc: '合參男女雙方八字並避開雙方父母生肖沖煞，精選 3～5 個良辰吉日（請備註雙方生辰與父母生肖）。',
+    desc: '合參雙方八字並避父母沖煞精選吉日。',
     icon: 'wedding',
   },
 ];
@@ -618,7 +626,7 @@ function ServiceIcon({ type }) {
 }
 
 // =====================================================================
-// 元件一：免費正統萬年曆、每日生肖運勢與免費四柱排盤（無多餘外層大框）
+// 元件一：免費正統萬年曆、每日生肖運勢與免費四柱排盤
 // =====================================================================
 export default function CalendarBaziWidget({ onBaziCalculated, standalone = false }) {
   const [mounted, setMounted] = useState(false);
@@ -1371,7 +1379,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 }
 
 // =====================================================================
-// 元件二：八大付費測算、數字占卜與正統擇日（簡約純粹、直接呈現八大服務）
+// 元件二：八大付費測算、數字占卜與正統擇日（精簡 2 行說明＋專屬連結）
 // =====================================================================
 export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standalone = false }) {
   const [showPaidGuide, setShowPaidGuide] = useState(false);
@@ -1389,6 +1397,13 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
     if (onAddService) {
       onAddService(svc.name, svc.price, svc.id, remarkSnippet, e);
     }
+  };
+
+  const handleCopyServiceUrl = (svc) => {
+    if (typeof window === 'undefined') return;
+    const url = `${window.location.origin}/service/${svc.slug}`;
+    navigator.clipboard.writeText(url);
+    alert(`已複製「${svc.name}」專屬分頁連結！`);
   };
 
   return (
@@ -1410,11 +1425,18 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
           gap: 10px;
           margin-top: 6px;
         }
+        .pm-title-link {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          color: #1A1816;
+          text-decoration: none;
+        }
         .pm-buy-note {
-          font-size: 0.69rem;
+          font-size: 0.67rem;
           color: #5C534B;
           text-align: center;
-          line-height: 1.4;
+          line-height: 1.35;
           margin-top: 1px;
         }
       `}</style>
@@ -1460,19 +1482,21 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
         </div>
       )}
 
-      {/* 八大付費測算與擇日服務（2×4 工整對稱） */}
+      {/* 八大付費測算與擇日服務（2×4 工整對稱，對齊四大服務版面） */}
       <div className="pm-paid-grid">
         {PAID_SERVICES.map(svc => (
           <div className="s-card" key={svc.id}>
             <div>
-              <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', fontSize: '0.93rem', fontWeight: 700, marginBottom: '5px' }}>
-                <ServiceIcon type={svc.icon} />
-                <span>{svc.name}</span>
+              <h4 style={{ fontSize: '0.93rem', fontWeight: 700, marginBottom: '5px' }}>
+                <a href={`/service/${svc.slug}`} className="pm-title-link">
+                  <ServiceIcon type={svc.icon} />
+                  <span>{svc.name}</span>
+                </a>
               </h4>
-              <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.98rem', marginBottom: '6px' }}>
+              <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.96rem', marginBottom: '5px' }}>
                 NT$ {svc.price.toLocaleString()}
               </div>
-              <p style={{ fontSize: '0.78rem', color: '#4A443F', lineHeight: 1.65 }}>{svc.desc}</p>
+              <p style={{ fontSize: '0.77rem', color: '#4A443F', lineHeight: 1.55 }}>{svc.desc}</p>
             </div>
             <div className="art-btn-group">
               <button
@@ -1481,6 +1505,13 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
                 onClick={(e) => handleBuyPaidService(svc, e)}
               >
                 選購｜${svc.price.toLocaleString()}
+              </button>
+              <button
+                type="button"
+                className="btn-art-link"
+                onClick={() => handleCopyServiceUrl(svc)}
+              >
+                🔗 複製專屬連結
               </button>
               <div className="pm-buy-note">購買後請將內容備註至購物車</div>
             </div>
