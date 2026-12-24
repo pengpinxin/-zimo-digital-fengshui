@@ -77,6 +77,7 @@ export default function CalendarStandalonePage() {
           background: rgba(252, 249, 243, 0.96) !important;
           backdrop-filter: blur(8px);
           border-bottom: 1px solid var(--border);
+          box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06);
           padding: 11px 12px;
           position: sticky;
           top: 0;
@@ -86,15 +87,20 @@ export default function CalendarStandalonePage() {
           align-items: center;
           gap: 10px;
         }
+        /* 官網統一立體宣紙米白結帳主按鈕 */
         .btn {
-          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
-          color: #FCF7EE !important;
-          border: 1.25px solid #A87C32;
-          box-shadow: 0 2px 8px rgba(58, 40, 29, 0.18);
-          padding: 7px 14px;
-          border-radius: 18px;
-          font-size: 0.8rem;
-          font-weight: 700;
+          background: linear-gradient(180deg, #FFFDF9 0%, #F2E7D5 100%) !important;
+          color: #241810 !important;
+          border: 1.8px solid #9A7234;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.98),
+            inset 0 -2px 0 rgba(140, 106, 62, 0.16),
+            0 4px 12px rgba(58, 40, 29, 0.16);
+          padding: 9px 16px;
+          border-radius: 22px;
+          font-size: 0.86rem;
+          font-weight: 800;
+          letter-spacing: 0.6px;
           cursor: pointer;
           display: inline-flex;
           align-items: center;
@@ -107,6 +113,9 @@ export default function CalendarStandalonePage() {
           border: 1.25px solid #9A7234 !important;
           color: #2B1F17 !important;
           box-shadow: none;
+          font-size: 0.78rem;
+          font-weight: 700;
+          border-radius: 18px;
         }
         .theme-gold-banner {
           position: relative;
@@ -151,14 +160,14 @@ export default function CalendarStandalonePage() {
       `}</style>
 
       <header>
-        <a href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
+        <a href="/" style={{ display: 'flex', alignItems: 'center', gap: '8px', textDecoration: 'none', minWidth: 0 }}>
           <div style={{ width: '34px', height: '34px', flexShrink: 0, border: '1.5px solid #C29543', boxShadow: 'inset 0 0 0 2px #9A3426, inset 0 0 0 3px rgba(252, 249, 243, 0.5)', background: '#9A3426', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#FCF9F3', fontWeight: '700', fontSize: '0.94rem' }}>品</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <span style={{ fontSize: '0.98rem', fontWeight: '700', letterSpacing: '1.2px', lineHeight: 1.15, color: '#241A14' }}>品心美學</span>
-            <span style={{ fontSize: '0.66rem', color: '#4A443F', lineHeight: 1.15 }}>正統萬年曆與四柱排盤</span>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+            <span style={{ fontSize: '0.98rem', fontWeight: '700', letterSpacing: '1.2px', lineHeight: 1.15, color: '#241A14', whiteSpace: 'nowrap' }}>品心美學</span>
+            <span style={{ fontSize: '0.66rem', color: '#4A443F', lineHeight: 1.15, whiteSpace: 'nowrap' }}>萬年曆與四柱排盤</span>
           </div>
         </a>
-        <div style={{ display: 'flex', gap: '6px' }}>
+        <div style={{ display: 'flex', gap: '6px', flexShrink: 0 }}>
           <a href="/?openCart=1" className="btn btn-o" style={{ padding: '5px 10px', fontSize: '0.74rem' }}>🛒 去結帳({cartCount})</a>
           <a href="/" className="btn btn-o" style={{ padding: '5px 10px', fontSize: '0.74rem' }}>回官網</a>
         </div>
@@ -168,7 +177,7 @@ export default function CalendarStandalonePage() {
         {addedToast && (
           <div style={{ background: '#FCF9F3', border: '1.5px solid #9A3426', borderRadius: '9px', padding: '11px 12px', marginBottom: '12px', textAlign: 'center', fontSize: '0.83rem', color: '#1A1816' }}>
             <div style={{ fontWeight: 700 }}>{addedToast}</div>
-            <a href="/?openCart=1" className="btn" style={{ marginTop: '8px', padding: '6px 16px' }}>立即前往官網購物車結帳 →</a>
+            <a href="/?openCart=1" className="btn" style={{ marginTop: '8px', padding: '7px 16px' }}>立即前往官網購物車結帳 →</a>
           </div>
         )}
 
