@@ -39,9 +39,11 @@ export default function RootLayout({ children }) {
                 letter-spacing: 0.155rem !important;
               }
               #intro .notice-box > p:first-of-type {
-                text-wrap: balance !important;
+                text-align: left !important;
+                text-wrap: normal !important;
               }
-              #academic .section-lead-center {
+              .section-lead,
+              .section-lead-center {
                 text-align: left !important;
                 text-wrap: normal !important;
               }
