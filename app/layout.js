@@ -41,6 +41,19 @@ export default function RootLayout({ children }) {
               #intro .notice-box > p:first-of-type {
                 text-wrap: balance !important;
               }
+              #academic .section-lead-center {
+                text-align: left !important;
+                text-wrap: normal !important;
+              }
+              .ref-chart-title {
+                font-size: 0.88rem !important;
+              }
+              .ref-chart-desc {
+                font-size: 0.69rem !important;
+                letter-spacing: 0 !important;
+                text-wrap: normal !important;
+                white-space: nowrap !important;
+              }
               .cb-solar-big {
                 font-size: 1.12rem !important;
               }
@@ -61,8 +74,10 @@ export default function RootLayout({ children }) {
               .s-card h4 {
                 font-size: 0.88rem !important;
               }
-              .s-card p {
-                text-wrap: balance !important;
+              #services .s-card p {
+                font-size: 0.73rem !important;
+                letter-spacing: 0 !important;
+                white-space: nowrap !important;
               }
               .pm-buy-note {
                 font-size: 0.64rem !important;
