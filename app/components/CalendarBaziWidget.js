@@ -167,7 +167,7 @@ function getSunLongitude(jd) {
   const C =
     (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mrad) +
     (0.019993 - 0.000101 * T) * Math.sin(2 * Mrad) +
-    0.000289 * Math.sin(3 * Mrad);
+    (0.000289 * Math.sin(3 * Mrad));
   const trueLon = L0 + C;
   const omega = 125.04 - 1934.136 * T;
   const apparentLon = trueLon - 0.00569 - 0.00478 * Math.sin((omega * Math.PI) / 180);
@@ -618,7 +618,7 @@ function ServiceIcon({ type }) {
 }
 
 // =====================================================================
-// 元件一：免費正統萬年曆、每日生肖運勢與免費四柱排盤（置於創立初衷下方）
+// 元件一：免費正統萬年曆、每日生肖運勢與免費四柱排盤（無多餘外層大框）
 // =====================================================================
 export default function CalendarBaziWidget({ onBaziCalculated, standalone = false }) {
   const [mounted, setMounted] = useState(false);
@@ -737,18 +737,18 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   const daysInBirthMonth = new Date(bYear, bMonth, 0).getDate();
 
   return (
-    <section id="calendar-bazi" className="notice-box cb-section" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '26px', padding: '20px 16px' }}>
+    <section id="calendar-bazi" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '28px' }}>
       <style jsx>{`
         .cb-tabs {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 8px;
-          margin-bottom: 14px;
+          margin-bottom: 12px;
         }
         .cb-tab-btn {
           padding: 10px 6px;
           border-radius: 9px;
-          background: #F4EDE1 !important;
+          background: #FCF9F3 !important;
           border: 1.25px solid rgba(140, 106, 62, 0.42) !important;
           color: #2B1F17 !important;
           font-size: clamp(13px, 3.6vw, 15px);
@@ -762,14 +762,15 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
           border-color: #A87C32 !important;
-          box-shadow: 0 3px 10px rgba(58, 40, 29, 0.22);
+          box-shadow: 0 3px 10px rgba(58, 40, 29, 0.2);
         }
         .cb-panel {
-          background: #F7F1E6;
+          background: #FCF9F3;
           border: 1px solid rgba(140, 106, 62, 0.3);
+          box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06);
           border-radius: 10px;
-          padding: 15px 12px;
-          margin-bottom: 14px;
+          padding: 16px 13px;
+          margin-bottom: 12px;
         }
         .cb-date-hero {
           display: flex;
@@ -809,8 +810,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin: 12px 0;
         }
         .cb-pillar-box {
-          background: #FCF9F3;
-          border: 1px solid rgba(140, 106, 62, 0.32);
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.3);
           border-radius: 8px;
           padding: 9px 4px;
           text-align: center;
@@ -840,8 +841,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin-bottom: 10px;
         }
         .cb-chip {
-          background: #FCF9F3;
-          border: 1px solid rgba(140, 106, 62, 0.32);
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.3);
           border-radius: 14px;
           padding: 3px 10px;
           font-size: 0.76rem;
@@ -853,10 +854,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           gap: 6px;
           font-size: 0.81rem;
           line-height: 1.65;
-          background: #FCF9F3;
+          background: #F7F1E6;
           border-radius: 8px;
           padding: 10px 11px;
-          border: 1px solid rgba(140, 106, 62, 0.25);
+          border: 1px solid rgba(140, 106, 62, 0.24);
           color: #1A1816;
         }
         .cb-cal-toolbar {
@@ -864,13 +865,13 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           justify-content: space-between;
           align-items: center;
           gap: 6px;
-          margin: 12px 0 6px 0;
+          margin: 12px 0 4px 0;
           flex-wrap: wrap;
         }
         .cb-cal-btn {
           padding: 6px 12px;
           border-radius: 15px;
-          background: #FCF9F3 !important;
+          background: #F7F1E6 !important;
           border: 1.25px solid #9A7234 !important;
           color: #2B1F17 !important;
           font-size: 0.76rem;
@@ -891,7 +892,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
         }
         .cb-cal-cell {
-          background: #FCF9F3 !important;
+          background: #F7F1E6 !important;
           border: 1px solid rgba(140, 106, 62, 0.22) !important;
           border-radius: 7px;
           padding: 5px 2px;
@@ -942,8 +943,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         .cb-zodiac-btn {
           padding: 8px 4px;
           border-radius: 8px;
-          background: #FCF9F3 !important;
-          border: 1px solid rgba(140, 106, 62, 0.35) !important;
+          background: #F7F1E6 !important;
+          border: 1px solid rgba(140, 106, 62, 0.34) !important;
           color: #1A1816 !important;
           font-size: 0.81rem;
           font-weight: 700;
@@ -960,8 +961,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
         .cb-fortune-card {
           margin-top: 12px;
-          background: #FCF9F3;
-          border: 1.25px solid rgba(168, 124, 50, 0.58);
+          background: #F7F1E6;
+          border: 1.25px solid rgba(168, 124, 50, 0.56);
           border-radius: 10px;
           padding: 14px 13px;
           font-size: 0.84rem;
@@ -972,7 +973,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: #F4EDE1;
+          background: #FCF9F3;
           border: 1px solid rgba(140, 106, 62, 0.42);
           border-radius: 14px;
           padding: 3px 10px;
@@ -1003,8 +1004,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin: 12px 0;
         }
         .cb-bazi-col {
-          background: #FCF9F3;
-          border: 1px solid rgba(140, 106, 62, 0.35);
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.34);
           border-radius: 8px;
           padding: 9px 4px;
           text-align: center;
@@ -1025,7 +1026,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           }
         }
         .cb-dayun-box {
-          background: #FCF9F3;
+          background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.28);
           border-radius: 7px;
           padding: 6px 2px;
@@ -1039,7 +1040,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin: 10px 0;
         }
         .cb-el-chip {
-          background: #FCF9F3;
+          background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.28);
           border-radius: 7px;
           padding: 6px 2px;
@@ -1047,9 +1048,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-size: 0.76rem;
         }
         .cb-share-bar {
-          margin-top: 14px;
-          padding-top: 12px;
-          border-top: 1px dashed rgba(140, 106, 62, 0.3);
+          margin-top: 12px;
           display: flex;
           flex-wrap: wrap;
           gap: 8px;
@@ -1057,14 +1056,17 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
       `}</style>
 
-      <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+      {/* 純粹立體主標題匾額 */}
+      <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
         <h3 className="banner-title">正統萬年曆與四柱排盤</h3>
         <AntiqueGoldDivider id={standalone ? 'div-cb-page' : 'div-cb-home'} />
         <p className="banner-sub">天文曆法 ・ 每日運勢 ・ 免費排盤</p>
-        <p className="banner-desc banner-desc-center">
-          嚴格依循<strong style={{ color: '#4A3528' }}>立春換年、十二節氣換月與儒略日精算</strong>，絕非坊間亂數拼湊；免費查詢每日宜忌、生肖通關吉色與四柱八字原局。
-        </p>
       </div>
+
+      {/* 介紹移至匾額下方，拉開主次層次 */}
+      <p className="section-lead section-lead-center">
+        嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節氣換月與儒略日精算</strong>，絕非坊間亂數拼湊；免費查詢每日宜忌、生肖通關吉色與四柱八字原局。
+      </p>
 
       {/* 簡約單行雙頁籤 */}
       <div className="cb-tabs" role="tablist">
@@ -1317,7 +1319,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 ))}
               </div>
 
-              <div style={{ fontSize: '0.8rem', color: '#1A1816', background: '#FCF9F3', borderRadius: '8px', padding: '10px 11px', border: '1px solid rgba(140, 106, 62, 0.28)', marginBottom: '10px', lineHeight: 1.72 }}>
+              <div style={{ fontSize: '0.8rem', color: '#1A1816', background: '#F7F1E6', borderRadius: '8px', padding: '10px 11px', border: '1px solid rgba(140, 106, 62, 0.28)', marginBottom: '10px', lineHeight: 1.72 }}>
                 <div><strong style={{ color: '#855E1E' }}>月令氣候初判：</strong>{baziResult.seasonClimate}</div>
                 <div style={{ marginTop: '4px', color: '#4A443F', fontSize: '0.77rem' }}>
                   註：正統喜用神須合參月令寒暖燥濕、通關調候與地支刑沖會合，絕不可僅以表面五行缺什麼就補什麼；完整喜用吉色與格局詳批，請點下方前往預約深度批算。
@@ -1369,23 +1371,15 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 }
 
 // =====================================================================
-// 元件二：八大付費測算、數字占卜與正統擇日（獨立置於四大數字配置正下方）
+// 元件二：八大付費測算、數字占卜與正統擇日（簡約純粹、直接呈現八大服務）
 // =====================================================================
 export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standalone = false }) {
-  const [divQuestion, setDivQuestion] = useState('');
-  const [divNumbers, setDivNumbers] = useState('');
   const [showPaidGuide, setShowPaidGuide] = useState(false);
 
   const handleBuyPaidService = (svc, e) => {
     let remarkSnippet = '';
     if (svc.isDivination) {
-      const q = divQuestion.trim();
-      const n = divNumbers.trim();
-      if (q || n) {
-        remarkSnippet = `【數字占卜問事】問事：${q || '（請於備註補充）'}｜數字：${n || '（請於備註補充）'}`;
-      } else {
-        remarkSnippet = '【數字占卜問事】問事內容：____ ｜ 數字（一組或長串皆可）：____';
-      }
+      remarkSnippet = '【數字占卜問事】問事內容：____ ｜ 數字（一組或長串皆可）：____';
     } else if (baziSummary) {
       remarkSnippet = `【${svc.name}】${baziSummary}`;
     } else {
@@ -1398,18 +1392,10 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
   };
 
   return (
-    <section id="metaphysics-services" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '24px' : '28px' }}>
+    <section id="metaphysics-services" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '26px' : '28px' }}>
       <style jsx>{`
-        .pm-div-box {
-          background: #FCF9F3;
-          border: 1.25px solid rgba(168, 124, 50, 0.5);
-          border-radius: 10px;
-          padding: 14px 13px;
-          margin: 12px 0 14px 0;
-          box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06);
-        }
         .pm-bazi-badge {
-          background: #F3ECE0;
+          background: #FCF9F3;
           border: 1px solid rgba(168, 124, 50, 0.5);
           border-radius: 8px;
           padding: 9px 11px;
@@ -1422,18 +1408,28 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 10px;
-          margin-top: 10px;
+          margin-top: 6px;
+        }
+        .pm-buy-note {
+          font-size: 0.69rem;
+          color: #5C534B;
+          text-align: center;
+          line-height: 1.4;
+          margin-top: 1px;
         }
       `}</style>
 
-      <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+      {/* 純粹立體主標題匾額 */}
+      <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
         <h3 className="banner-title">八字批算・占卜與擇日</h3>
         <AntiqueGoldDivider id={standalone ? 'div-pm-page' : 'div-pm-home'} />
         <p className="banner-sub">正統推演 ・ 專屬批算 ・ 擇吉避煞</p>
-        <p className="banner-desc">
-          依循正統<strong style={{ color: '#4A3528' }}>月令氣候、寒暖燥濕、五行流通與地支刑沖會合</strong>深度推演，非坊間罐頭程式簡批。所有測算完成後以<strong style={{ color: '#4A3528' }}>完整文字報告寄至信箱</strong>，或者可於結帳備註正確收件地址註明需要<strong style={{ color: '#4A3528' }}>紙本寄件</strong>，並依法開立紙本發票寄出。
-        </p>
       </div>
+
+      {/* 介紹移至匾額下方 */}
+      <p className="section-lead">
+        依循正統<strong style={{ color: '#2B1F17' }}>月令氣候、寒暖燥濕、五行流通與地支刑沖會合</strong>深度推演，非坊間罐頭程式簡批。所有測算完成後以<strong style={{ color: '#2B1F17' }}>完整文字報告寄至信箱</strong>，或可於結帳備註正確收件地址選擇<strong style={{ color: '#2B1F17' }}>紙本寄件</strong>，並依法開立紙本發票寄出。
+      </p>
 
       <button
         type="button"
@@ -1441,7 +1437,7 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
         onClick={() => setShowPaidGuide(prev => !prev)}
         aria-expanded={showPaidGuide}
       >
-        <span>📌 深度批算、數字占卜與正統擇日交付／發票說明</span>
+        <span>📌 批算、占卜與擇日交付／發票說明</span>
         <span style={{ flexShrink: 0, color: '#4A3528', fontSize: '0.78rem', fontWeight: 700 }}>{showPaidGuide ? '收合 ▴' : '展開 ▾'}</span>
       </button>
 
@@ -1449,8 +1445,8 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
         <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '12px', fontSize: '0.82rem' }}>
           <ul style={{ listStyle: 'none', paddingLeft: 0 }}>
             <li><strong style={{ color: '#855E1E' }}>1. 交付方式與紙本發票：</strong>完成後以完整文字報告寄至您的電子信箱，或者備註正確收件地址註明需要紙本寄件，均依法開立紙本統一發票寄出。</li>
-            <li><strong style={{ color: '#855E1E' }}>2. 數字占卜問事填寫：</strong>請靜心默念單一具體問題，於下方或結帳備註填寫「想問什麼事」以及憑直覺想到的「一組數字或一長串數字皆可」。</li>
-            <li><strong style={{ color: '#855E1E' }}>3. 正統擇日備註：</strong>選購「八字選開業吉日」請備註預計開業月份；選購「八字選婚嫁吉日」請備註男女雙方生辰、預計婚期與雙方父母生肖。</li>
+            <li><strong style={{ color: '#855E1E' }}>2. 數字占卜問事備註：</strong>請靜心默念單一具體問題，購買後於購物車備註欄填寫「想問什麼事」以及憑直覺想到的「一組數字或一長串數字皆可」。</li>
+            <li><strong style={{ color: '#855E1E' }}>3. 正統擇日備註：</strong>選購「八字選開業吉日」請於購物車備註預計開業月份；選購「八字選婚嫁吉日」請備註男女雙方生辰、預計婚期與雙方父母生肖。</li>
             <li><strong style={{ color: '#855E1E' }}>4. 客製化服務聲明：</strong>所有批算、占卜與擇日均屬依個人資料推演之客製化線上服務，為《消費者保護法》例外商品類別，不適用 7 天鑑賞期。</li>
           </ul>
         </div>
@@ -1463,30 +1459,6 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
           <div style={{ fontSize: '0.74rem', color: '#4A443F', marginTop: '2px' }}>點選下方任一八字批算或擇日服務時，會自動帶入結帳備註。</div>
         </div>
       )}
-
-      {/* 數字占卜問事專屬填寫區 */}
-      <div className="pm-div-box">
-        <h4 style={{ color: '#2B1F17', fontSize: '0.92rem', fontWeight: 700, marginBottom: '4px' }}>
-          數字占卜問事・專屬備註填寫（選購占卜自動帶入購物車）
-        </h4>
-        <p style={{ fontSize: '0.78rem', color: '#4A443F', marginBottom: '9px', lineHeight: 1.65 }}>
-          請靜心默念您想問的單一具體事項，填寫問題與數字（一組數字或一長串數字皆可），再點下方「數字占卜問事」選購即可：
-        </p>
-        <input
-          type="text"
-          value={divQuestion}
-          onChange={(e) => setDivQuestion(e.target.value)}
-          placeholder="請備註想問什麼事（例如：今年轉換跑道合適嗎？）"
-          style={{ marginBottom: '8px' }}
-        />
-        <input
-          type="text"
-          value={divNumbers}
-          onChange={(e) => setDivNumbers(e.target.value)}
-          placeholder="請備註一組數字，或憑直覺輸入一長串數字皆可"
-          style={{ marginBottom: '0' }}
-        />
-      </div>
 
       {/* 八大付費測算與擇日服務（2×4 工整對稱） */}
       <div className="pm-paid-grid">
@@ -1510,6 +1482,7 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
               >
                 選購｜${svc.price.toLocaleString()}
               </button>
+              <div className="pm-buy-note">購買後請將內容備註至購物車</div>
             </div>
           </div>
         ))}
