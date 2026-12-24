@@ -1,5 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
+import CalendarBaziWidget from './components/CalendarBaziWidget';
 
 const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
@@ -164,7 +165,19 @@ export default function Home() {
     const c = localStorage.getItem('z_cart');
     if (c) { try { setCart(JSON.parse(c)); } catch (e) { setCart([]); } }
 
+    const pendingRemark = localStorage.getItem('z_pending_remark');
+    if (pendingRemark) {
+      setCRemark(prev => (prev ? `${prev}\n${pendingRemark}` : pendingRemark));
+      localStorage.removeItem('z_pending_remark');
+    }
+
     const params = new URLSearchParams(window.location.search);
+    if (params.get('openCart') === '1') {
+      setTimeout(() => {
+        document.getElementById('cart')?.classList.add('open');
+      }, 260);
+    }
+
     const targetAcademic = params.get('academic');
     if (targetAcademic && REFERENCE_CHARTS.some(b => b.id === targetAcademic)) {
       setTimeout(() => {
@@ -291,6 +304,17 @@ export default function Home() {
     trackMetaEvent('AddToCart', eventPayload);
 
     triggerFlyToCart(e);
+  };
+
+  // 八大測算與數字占卜加入購物車並自動帶入生辰／問事備註
+  const handleAddBaziService = (name, price, contentId, remarkSnippet, e) => {
+    addToCart(name, price, contentId, e);
+    if (remarkSnippet) {
+      setCRemark(prev => {
+        if (prev.includes(remarkSnippet)) return prev;
+        return prev ? `${prev}\n${remarkSnippet}` : remarkSnippet;
+      });
+    }
   };
 
   const removeFromCart = (index) => {
@@ -523,7 +547,7 @@ export default function Home() {
           border-width: 1.25px !important;
         }
 
-        /* 🏛️ 全站七大主題統一深咖金邊橫幅 */
+        /* 🏛️ 全站主題統一深咖金邊橫幅 */
         .theme-gold-banner {
           background: linear-gradient(155deg, #241914 0%, #17110e 58%, #1d1511 100%);
           border: 1px solid rgba(212, 172, 84, 0.56);
@@ -1090,6 +1114,7 @@ export default function Home() {
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
+          <a href="#calendar-bazi" onClick={closeMenu} className="nav-link">📅 萬年曆・免費排盤與八大測算</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
           <a href="#academic" onClick={closeMenu} className="nav-link">📜 五行五方圖解</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
@@ -1132,6 +1157,9 @@ export default function Home() {
             </div>
           </div>
         </section>
+
+        {/* 📅 正統萬年曆、每日生肖運勢、免費四柱排盤與八大測算 */}
+        <CalendarBaziWidget onAddService={handleAddBaziService} />
 
         {/* 以文養心：學術文學著作 */}
         <section id="books" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
@@ -1586,10 +1614,10 @@ export default function Home() {
             <p className="banner-sub">使用規範 ・ 例外聲明</p>
           </div>
           <ul>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔與紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、八字批算與擇日報告、數字占卜問事及紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>數位圖檔使用規範：</strong>官網選購之 4K／8K／12K／16K 數位圖檔僅限購買者本人自用印製與空間佈置，嚴禁大量印製、轉售、轉傳他人或作為商業商品開發。</li>
             <li><strong style={{ color: 'var(--gold-edge)' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、原創五行五方圖表、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
-            <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
+            <li><strong style={{ color: 'var(--gold-edge)' }}>免責聲明：</strong>本站提供的科學數字配置、八字批算擇日、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
           </ul>
         </section>
 
@@ -1649,12 +1677,12 @@ export default function Home() {
           </div>
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
           <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="聯絡手機號碼" />
-          <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（原圖檔與通知寄送信箱）" />
-          <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址（商品與紙本發票寄送地址）" />
+          <input type="email" value={cEmail} onChange={(e) => setCEmail(e.target.value)} placeholder="Email（原圖檔與批算報告寄送信箱）" />
+          <input type="text" value={cAddress} onChange={(e) => setCAddress(e.target.value)} placeholder="收件地址（商品、紙本報告與紙本發票寄送地址）" />
           <div style={{ background: '#140e0a', border: '1px solid rgba(206, 166, 88, 0.28)', borderRadius: '7px', padding: '8px 10px', marginBottom: '9px', fontSize: '0.74rem', lineHeight: '1.6', color: 'var(--text)' }}>
-            🧾 <strong style={{ color: 'var(--gold-edge)' }}>本站消費均依法開立紙本統一發票</strong>，將寄送至上方收件地址；如需公司統編／抬頭，請填寫於備註欄。
+            🧾 <strong style={{ color: 'var(--gold-edge)' }}>本站消費均依法開立紙本統一發票</strong>，將寄送至上方收件地址；測算報告預設寄至信箱（如需紙本報告寄件、公司統編／抬頭，或補填問事與生辰資料，請填寫於備註欄）。
           </div>
-          <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={2} placeholder="備註（選填：公司抬頭／統編，或預約資訊）"></textarea>
+          <textarea value={cRemark} onChange={(e) => setCRemark(e.target.value)} rows={3} placeholder="備註（選填：問事與數字、生辰資料、紙本報告需求、公司統編／抬頭）"></textarea>
 
           <div
             role="checkbox"
@@ -1696,7 +1724,7 @@ export default function Home() {
               {agreedTerms ? '✓' : ''}
             </span>
             <span style={{ fontSize: '0.74rem', lineHeight: '1.65', color: 'var(--text)' }}>
-              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>數位圖檔使用規範與授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容），與客製化科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
+              我已詳閱並同意<strong style={{ color: 'var(--gold-edge)' }}>數位圖檔使用規範與授權條款</strong>；並事先同意本訂單所含數位畫作原檔（非以有形媒介提供之數位內容），與客製化批算、擇日、占卜及科學數字配置服務（一經提供即為完成之線上服務），均屬<strong style={{ color: 'var(--gold-edge)' }}>「例外商品類別」，不適用 7 天鑑賞期法規</strong>。
             </span>
           </div>
 
