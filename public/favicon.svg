@@ -1,21 +1,47 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <radialGradient id="sealRed" cx="40%" cy="32%" r="72%">
-      <stop offset="0%" stop-color="#B03325" />
-      <stop offset="60%" stop-color="#8F2219" />
-      <stop offset="100%" stop-color="#66130D" />
+    <radialGradient id="lacquerRed" cx="42%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#AD2D20" />
+      <stop offset="58%" stop-color="#8A1D15" />
+      <stop offset="100%" stop-color="#5B0E08" />
     </radialGradient>
-    <linearGradient id="sealGold" x1="12%" y1="8%" x2="88%" y2="92%">
-      <stop offset="0%" stop-color="#F6E2B3" />
-      <stop offset="48%" stop-color="#D4AF6A" />
-      <stop offset="100%" stop-color="#A87E38" />
+    <linearGradient id="goldBright" x1="12%" y1="6%" x2="88%" y2="94%">
+      <stop offset="0%" stop-color="#FCEEC4" />
+      <stop offset="35%" stop-color="#E4BA62" />
+      <stop offset="72%" stop-color="#C28E38" />
+      <stop offset="100%" stop-color="#E8C779" />
+    </linearGradient>
+    <linearGradient id="sandEarth" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DEC07D" />
+      <stop offset="52%" stop-color="#BE924A" />
+      <stop offset="100%" stop-color="#966D2D" />
     </linearGradient>
   </defs>
 
-  <circle cx="256" cy="256" r="248" fill="url(#sealRed)" />
-  <circle cx="256" cy="256" r="238" fill="none" stroke="url(#sealGold)" stroke-width="14" />
-  <circle cx="256" cy="256" r="214" fill="none" stroke="#E8C988" stroke-width="4.5" opacity="0.9" />
+  <path fill="url(#lacquerRed)" d="M256 8 A248 248 0 1 0 256 504 A248 248 0 1 0 256 8 Z" />
 
-  <text x="256" y="264" text-anchor="middle" dominant-baseline="central" fill="#4A0A06" opacity="0.38" font-size="246" font-weight="700" font-family="'Noto Serif TC','Songti TC','PMingLiU','STSong',serif">品</text>
-  <text x="256" y="259" text-anchor="middle" dominant-baseline="central" fill="#FFF8EA" font-size="246" font-weight="700" font-family="'Noto Serif TC','Songti TC','PMingLiU','STSong',serif">品</text>
+  <path fill="url(#goldBright)" fill-rule="evenodd" d="M256 15 A241 241 0 1 0 256 497 A241 241 0 1 0 256 15 Z M256 25 A231 231 0 1 1 256 487 A231 231 0 1 1 256 25 Z" />
+
+  <path fill="url(#sandEarth)" fill-rule="evenodd" d="M256 34.5 A221.5 221.5 0 1 0 256 477.5 A221.5 221.5 0 1 0 256 34.5 Z M256 37.5 A218.5 218.5 0 1 1 256 474.5 A218.5 218.5 0 1 1 256 37.5 Z" />
+
+  <path fill="url(#sandEarth)" fill-rule="evenodd" d="M131.5 93.5 H380.5 V131.5 H418.5 V380.5 H380.5 V418.5 H131.5 V380.5 H93.5 V131.5 H131.5 Z M136.5 98.5 H375.5 V136.5 H413.5 V375.5 H375.5 V413.5 H136.5 V375.5 H98.5 V136.5 H136.5 Z" />
+
+  <g fill="url(#sandEarth)">
+    <path d="M109 109 H119 V119 H109 Z" />
+    <path d="M393 109 H403 V119 H393 Z" />
+    <path d="M393 393 H403 V403 H393 Z" />
+    <path d="M109 393 H119 V403 H109 Z" />
+  </g>
+
+  <g fill="#450804" opacity="0.48" transform="translate(0 5)">
+    <path fill-rule="evenodd" d="M194 148 H318 V234 H194 Z M218 165 H294 L298 169 V213 L294 217 H218 L214 213 V169 Z" />
+    <path fill-rule="evenodd" d="M142 256 H244 V362 H142 Z M166 273 H220 L224 277 V341 L220 345 H166 L162 341 V277 Z" />
+    <path fill-rule="evenodd" d="M268 256 H370 V362 H268 Z M292 273 H346 L350 277 V341 L346 345 H292 L288 341 V277 Z" />
+  </g>
+
+  <g fill="url(#goldBright)">
+    <path fill-rule="evenodd" d="M194 148 H318 V234 H194 Z M218 165 H294 L298 169 V213 L294 217 H218 L214 213 V169 Z" />
+    <path fill-rule="evenodd" d="M142 256 H244 V362 H142 Z M166 273 H220 L224 277 V341 L220 345 H166 L162 341 V277 Z" />
+    <path fill-rule="evenodd" d="M268 256 H370 V362 H268 Z M292 273 H346 L350 277 V341 L346 345 H292 L288 341 V277 Z" />
+  </g>
 </svg>
