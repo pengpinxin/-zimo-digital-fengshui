@@ -66,7 +66,7 @@ const REFERENCE_CHARTS = [
   },
 ];
 
-// ✨ 共用對稱古銅金雕花線（宣紙米白底高辨識度版本）
+// ✨ 共用對稱古銅金雕花線
 function GoldDivider({ id }) {
   return (
     <svg
@@ -86,19 +86,16 @@ function GoldDivider({ id }) {
           <stop offset="100%" stopColor="#9A7234" stopOpacity="0.22" />
         </linearGradient>
       </defs>
-      {/* 左側端點菱形與連續實體古銅線 */}
       <polygon points="4,12 11,9.6 18,12 11,14.4" fill={`url(#${id})`} />
       <polygon points="17,11.4 114,11.2 114,12.8 17,12.6" fill={`url(#${id})`} />
       <polygon points="114,12 118.5,10 123,12 118.5,14" fill="#8C621E" />
       <path d="M123,12 C128.5,12 132,6.8 140,8.2 M123,12 C128.5,12 132,17.2 140,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
 
-      {/* 中央對稱菱形雕花結（微點朱砂紅心） */}
       <polygon points="160,2.5 180,12 160,21.5 140,12" stroke={`url(#${id})`} strokeWidth="1.25" strokeLinejoin="round" />
       <path d="M150,7.25 L170,16.75 M170,7.25 L150,16.75" stroke={`url(#${id})`} strokeWidth="0.95" />
       <polygon points="160,6.2 172,12 160,17.8 148,12" stroke="#8C621E" strokeWidth="1" strokeLinejoin="round" />
       <polygon points="160,9.4 164.8,12 160,14.6 155.2,12" fill="#9A3426" />
 
-      {/* 右側連續實體古銅線與端點菱形 */}
       <path d="M197,12 C191.5,12 188,6.8 180,8.2 M197,12 C191.5,12 188,17.2 180,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
       <polygon points="197,12 201.5,10 206,12 201.5,14" fill="#8C621E" />
       <polygon points="206,11.2 303,11.4 303,12.6 206,12.8" fill={`url(#${id})`} />
@@ -442,7 +439,7 @@ export default function Home() {
     <div style={{ minHeight: '100vh', background: '#F5EFE6', color: '#1A1816' }} onContextMenu={(e) => e.preventDefault()}>
       <style jsx global>{`
         :root {
-          /* 溫潤宣紙米白 × 胡桃沉木 × 松煙墨黑 × 暖金光暈 */
+          /* 溫潤宣紙米白 × 胡桃沉木 × 松煙墨黑 × 立體浮雕陰影 */
           --bg: #F5EFE6;
           --card: #FCF9F3;
           --card-soft: #F7F1E6;
@@ -540,17 +537,16 @@ export default function Home() {
           border-width: 1.2px !important;
         }
 
-        /* 🏛️ 全站主題統一宣紙雙金框＋暖金發亮光暈橫幅 */
+        /* 🏛️ 主標題牌匾：純淨宣紙底＋浮起立體陰影（零發黃光暈） */
         .theme-gold-banner {
           position: relative;
-          background:
-            radial-gradient(ellipse 78% 58% at 50% 24%, rgba(238, 195, 92, 0.36) 0%, rgba(247, 236, 212, 0.14) 55%, rgba(241, 232, 216, 0) 100%),
-            linear-gradient(180deg, #FDF9F0 0%, #F0E5D1 100%);
-          border: 1.25px solid rgba(176, 130, 48, 0.65);
+          background: linear-gradient(180deg, #FFFDF9 0%, #F5EEE2 100%);
+          border: 1px solid rgba(140, 106, 62, 0.48);
           box-shadow:
-            inset 0 0 0 3px rgba(255, 252, 245, 0.85),
-            inset 0 1px 16px rgba(226, 178, 72, 0.24),
-            0 4px 14px rgba(74, 53, 40, 0.08);
+            inset 0 1px 0 rgba(255, 255, 255, 0.96),
+            inset 0 -2px 0 rgba(140, 106, 62, 0.14),
+            0 7px 18px rgba(58, 40, 29, 0.14),
+            0 2px 4px rgba(58, 40, 29, 0.08);
           border-radius: 10px;
           padding: 20px 16px 18px 16px;
           text-align: center;
@@ -562,11 +558,11 @@ export default function Home() {
           letter-spacing: 3.5px;
           line-height: 1.38;
           margin: 0;
-          color: #2C1A0C;
+          color: #241810;
           text-shadow:
-            0 0 10px rgba(235, 186, 72, 0.9),
-            0 0 22px rgba(218, 162, 46, 0.58),
-            0 1px 0 rgba(255, 251, 240, 0.95);
+            0 1px 0 rgba(255, 253, 248, 0.95),
+            1px 2px 0 rgba(196, 168, 122, 0.52),
+            2px 4px 6px rgba(58, 40, 29, 0.24);
         }
         .gold-divider-svg {
           display: block;
@@ -586,7 +582,7 @@ export default function Home() {
         .banner-desc {
           margin: 12px 0 0 0;
           padding-top: 11px;
-          border-top: 1px dashed rgba(140, 106, 62, 0.36);
+          border-top: 1px dashed rgba(140, 106, 62, 0.34);
           font-size: 0.83rem;
           color: #1A1816;
           line-height: 1.85;
@@ -972,7 +968,7 @@ export default function Home() {
           overflow: hidden;
         }
 
-        /* 修正側邊欄：改為整體順暢滾動，商品明細絕不再被擠壓隱藏 */
+        /* 側邊欄：整體順暢滾動，商品明細清楚不消失 */
         .drawer {
           position: fixed;
           top: 0;
@@ -1321,7 +1317,7 @@ export default function Home() {
           baziSummary={latestBaziSummary}
         />
 
-        {/* 📜 五行五方圖解參考區（移至八大服務下方，做學術背書並銜接下方五行美學畫） */}
+        {/* 📜 五行五方圖解參考區（位於八大服務下方，做學術背書並銜接下方五行美學畫） */}
         <section id="academic" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title">五行五方圖解</h3>
@@ -1641,7 +1637,7 @@ export default function Home() {
           <button onClick={closeCart} style={{ background: 'none', border: 'none', color: '#241A14', fontSize: '1.25rem', fontWeight: 700, cursor: 'pointer' }}>✕</button>
         </div>
 
-        {/* 獨立固定顯示的已選購商品明細區（絕不會再被擠壓隱藏） */}
+        {/* 獨立固定顯示的已選購商品明細區 */}
         <div className="cart-items-box">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', fontWeight: '700', color: '#4A3528', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px dashed rgba(140, 106, 62, 0.35)' }}>
             <span>已選購商品明細</span>
