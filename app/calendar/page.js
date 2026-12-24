@@ -143,7 +143,10 @@ export default function CalendarStandalonePage() {
         .s-card { background: var(--card); border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: hidden; }
         .art-btn-group { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
         .btn-art-buy { width: 100%; height: 37px; padding: 0 8px; border-radius: 18px; background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important; color: #FCF7EE !important; border: 1.25px solid #B68A3E !important; font-size: 0.81rem; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; }
+        .btn-art-link { width: 100%; height: 30px; padding: 0 8px; border-radius: 15px; background: #F7F1E6 !important; color: #4A443F !important; border: 1px solid rgba(140, 106, 62, 0.35) !important; font-size: 0.74rem; font-weight: 600; display: flex; align-items: center; justify-content: center; white-space: nowrap; line-height: 1; cursor: pointer; }
         .art-guide-toggle { width: 100%; background: #FCF9F3 !important; border: 1px solid var(--border-strong) !important; color: #2B1F17 !important; border-radius: 9px; padding: 10px 13px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer; }
+        .nav-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+        .nav-grid-btn { padding: 9px 6px; border-radius: 16px; background: #F7F1E6 !important; border: 1.2px solid rgba(140, 106, 62, 0.45) !important; color: #2B1F17 !important; font-size: 0.8rem; font-weight: 700; text-decoration: none; display: flex; align-items: center; justify-content: center; white-space: nowrap; }
         .wrap { max-width: 780px; margin: 0 auto; padding: 14px 12px 72px 12px; }
       `}</style>
 
@@ -182,14 +185,20 @@ export default function CalendarStandalonePage() {
 
         <div className="notice-box" style={{ textAlign: 'center', marginTop: '24px' }}>
           <p style={{ color: '#241A14', fontWeight: '700', marginBottom: '6px', fontSize: '0.94rem' }}>以文養心 ・ 以畫養眼 ・ 以數調氣</p>
-          <p style={{ fontSize: '0.82rem', color: '#4A443F', marginBottom: '12px' }}>
+          <p style={{ fontSize: '0.82rem', color: '#4A443F', marginBottom: '4px' }}>
             歡迎前往品心美學官方網站，鑑賞原創科學五行美學畫（4K～16K）、學術著作與手機／車牌／門牌專屬數字配置。
           </p>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <a href="/#art" className="btn">🎨 鑑賞五行美學畫</a>
-            <a href="/#services" className="btn btn-o">💠 紫墨科學數字配置</a>
-            {cartCount > 0 && <a href="/?openCart=1" className="btn">🛒 前往結帳（{cartCount}）</a>}
+          <div className="nav-grid">
+            <a href="/" className="nav-grid-btn">🏠 回官網首頁</a>
+            <a href="/?go=books" className="nav-grid-btn">📚 學術文學著作</a>
+            <a href="/?go=services" className="nav-grid-btn">💠 四大數字配置</a>
+            <a href="/?go=art" className="nav-grid-btn">🎨 原創五行美學畫</a>
           </div>
+          {cartCount > 0 && (
+            <div style={{ marginTop: '10px' }}>
+              <a href="/?openCart=1" className="btn" style={{ width: '100%', padding: '10px' }}>🛒 前往官網購物車結帳（{cartCount}）</a>
+            </div>
+          )}
         </div>
 
         <footer style={{ borderTop: '1px dashed var(--border-strong)', paddingTop: '16px', marginTop: '26px', fontSize: '0.8rem', color: '#4A443F', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '6px' }}>
