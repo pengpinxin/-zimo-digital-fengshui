@@ -91,8 +91,8 @@ export default function RootLayout({ children }) {
               .art-tab {
                 font-size: clamp(0.66rem, 2.75vw, 0.8rem) !important;
               }
-              .art-spec-hint {
-                display: none !important;
+              .art-spec-hint > div {
+                white-space: nowrap !important;
               }
             `,
           }}
