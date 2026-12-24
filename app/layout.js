@@ -19,26 +19,45 @@ export default function RootLayout({ children }) {
                 text-size-adjust: 100% !important;
               }
               header {
+                padding: 10px 10px !important;
                 gap: 6px !important;
               }
               header > div:first-child,
               header > a:first-child {
                 min-width: 0 !important;
-                overflow: hidden !important;
+                gap: 6px !important;
+              }
+              header .btn {
+                padding: 5px 8px !important;
               }
               .banner-title {
-                font-size: clamp(1.12rem, 5.4vw, 1.42rem) !important;
-                letter-spacing: clamp(1.5px, 0.65vw, 3.2px) !important;
+                font-size: clamp(1.12rem, 5.2vw, 1.42rem) !important;
+                letter-spacing: clamp(1.5px, 0.6vw, 3.2px) !important;
               }
               .banner-sub {
-                font-size: clamp(0.76rem, 3.3vw, 0.92rem) !important;
+                font-size: clamp(0.76rem, 3.2vw, 0.92rem) !important;
                 letter-spacing: clamp(1px, 0.45vw, 2.2px) !important;
               }
               .cb-solar-big {
-                font-size: clamp(0.95rem, 4.4vw, 1.15rem) !important;
+                font-size: clamp(0.95rem, 4.3vw, 1.15rem) !important;
+              }
+              .art-guide-toggle {
+                padding: 10px 11px !important;
+                gap: 6px !important;
+                font-size: 0.78rem !important;
+                letter-spacing: 0 !important;
+              }
+              .art-guide-toggle > span:first-child {
+                white-space: nowrap !important;
+              }
+              .s-card h4 {
+                font-size: 0.88rem !important;
               }
               .art-tab {
-                font-size: clamp(0.66rem, 2.8vw, 0.8rem) !important;
+                font-size: clamp(0.66rem, 2.75vw, 0.8rem) !important;
+              }
+              .art-spec-hint > div {
+                white-space: nowrap !important;
               }
             `,
           }}
@@ -47,49 +66,37 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
-                function lockViewportWidth() {
-                  try {
-                    if (window.__pxViewportLocked) return;
-                    var w = window.innerWidth || document.documentElement.clientWidth || 0;
-                    if (w > 0 && w < 385) {
-                      var target = 390;
-                      var scale = (w / target).toFixed(4);
-                      var meta = document.querySelector('meta[name="viewport"]');
-                      if (meta) {
-                        meta.setAttribute(
-                          'content',
-                          'width=' + target + ', initial-scale=' + scale + ', minimum-scale=' + scale + ', maximum-scale=' + scale + ', user-scalable=no'
-                        );
-                        window.__pxViewportLocked = true;
-                      }
-                    }
-                  } catch (e) {}
+                function measureTenCJK(sizeCss) {
+                  var s = document.createElement('span');
+                  s.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;font-size:' + sizeCss + ';letter-spacing:0;line-height:1;font-weight:400;white-space:nowrap;padding:0;margin:0;border:0;';
+                  s.textContent = '品品品品品品品品品品';
+                  document.body.appendChild(s);
+                  var w = s.getBoundingClientRect().width || 160;
+                  document.body.removeChild(s);
+                  return w;
                 }
 
                 function normalizeRootFont() {
                   try {
-                    var html = document.documentElement;
-                    html.style.fontSize = '16px';
                     if (!document.body) return;
-                    var probe = document.createElement('div');
-                    probe.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;font-size:100px;line-height:1;font-family:sans-serif;padding:0;margin:0;border:0;white-space:nowrap;';
-                    probe.textContent = 'A';
-                    document.body.appendChild(probe);
-                    var comp = parseFloat(window.getComputedStyle(probe).fontSize) || 100;
-                    var boxH = probe.getBoundingClientRect().height || 100;
-                    document.body.removeChild(probe);
+                    var html = document.documentElement;
+                    var vw = window.innerWidth || html.clientWidth || 395;
+                    var widthFactor = (vw > 0 && vw < 395) ? Math.max(0.76, vw / 395) : 1;
+                    var desiredRem = 16 * widthFactor;
+                    var desiredTenW = desiredRem * 10;
 
-                    var actual = Math.max(comp, boxH);
-                    if (actual > 106) {
-                      var adjusted = Math.max(10, (16 * 100) / actual);
-                      html.style.fontSize = adjusted.toFixed(2) + 'px';
+                    var wPx = measureTenCJK('16px');
+                    var zoomFactor = wPx > 164 ? (wPx / 160) : 1;
+
+                    var target = Math.max(9.5, desiredRem / zoomFactor);
+                    html.style.fontSize = target.toFixed(2) + 'px';
+
+                    var wRem = measureTenCJK('1rem');
+                    if (wRem > desiredTenW + 3) {
+                      var target2 = Math.max(9.5, (target * desiredTenW) / wRem);
+                      html.style.fontSize = target2.toFixed(2) + 'px';
                     }
                   } catch (e) {}
-                }
-
-                function runAll() {
-                  lockViewportWidth();
-                  normalizeRootFont();
                 }
 
                 function lockWeChatFont() {
@@ -98,9 +105,9 @@ export default function RootLayout({ children }) {
                       window.WeixinJSBridge.invoke('setFontSizeCallback', { fontSize: 0 });
                       window.WeixinJSBridge.on('menu:setfont', function() {
                         window.WeixinJSBridge.invoke('setFontSizeCallback', { fontSize: 0 });
-                        setTimeout(runAll, 150);
+                        setTimeout(normalizeRootFont, 150);
                       });
-                      setTimeout(runAll, 180);
+                      setTimeout(normalizeRootFont, 180);
                     }
                   } catch (e) {}
                 }
@@ -111,12 +118,12 @@ export default function RootLayout({ children }) {
                   document.addEventListener('WeixinJSBridgeReady', lockWeChatFont, false);
                 }
 
-                runAll();
-                document.addEventListener('DOMContentLoaded', runAll);
-                window.addEventListener('load', runAll);
-                window.addEventListener('pageshow', runAll);
-                setTimeout(runAll, 350);
-                setTimeout(runAll, 900);
+                document.addEventListener('DOMContentLoaded', normalizeRootFont);
+                window.addEventListener('load', normalizeRootFont);
+                window.addEventListener('pageshow', normalizeRootFont);
+                window.addEventListener('resize', normalizeRootFont);
+                setTimeout(normalizeRootFont, 250);
+                setTimeout(normalizeRootFont, 750);
               })();
             `,
           }}
