@@ -5,9 +5,9 @@ export default function RootLayout({ children }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <meta name="theme-color" content="#F5EFE6" />
-        <link rel="icon" href="/1797849355747.png?v=6" type="image/png" />
-        <link rel="shortcut icon" href="/1797849355747.png?v=6" type="image/png" />
-        <link rel="apple-touch-icon" href="/1797849355747.png?v=6" />
+        <link rel="icon" href="/favicon.svg?v=8" type="image/svg+xml" />
+        <link rel="shortcut icon" href="/favicon.svg?v=8" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/favicon.svg?v=8" />
         <title>品心美學 ｜ 彭品心老師官方網站</title>
         <style
           dangerouslySetInnerHTML={{
