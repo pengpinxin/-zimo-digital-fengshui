@@ -2,7 +2,6 @@
 import { useState, useEffect } from 'react';
 import CalendarBaziWidget, { PaidMetaphysicsSection } from './components/CalendarBaziWidget';
 
-const META_PIXEL_ID = '2001571467480785';
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 24;
 
@@ -122,42 +121,6 @@ export default function Home() {
   const [isCheckingOut, setIsCheckingOut] = useState(false);
   const [activeImage, setActiveImage] = useState(null);
   const [highlightedArt, setHighlightedArt] = useState(null);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const allowedHosts = ['www.pengpinxin.com', 'pengpinxin.com'];
-    if (!allowedHosts.includes(window.location.hostname)) return;
-
-    if (!window.fbq) {
-      const fbq = function () {
-        if (fbq.callMethod) {
-          fbq.callMethod.apply(fbq, arguments);
-        } else {
-          fbq.queue.push(arguments);
-        }
-      };
-      if (!window._fbq) window._fbq = fbq;
-      fbq.push = fbq;
-      fbq.loaded = true;
-      fbq.version = '2.0';
-      fbq.queue = [];
-      window.fbq = fbq;
-
-      const script = document.createElement('script');
-      script.async = true;
-      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-      document.head.appendChild(script);
-
-      window.fbq('init', META_PIXEL_ID);
-      window.fbq('track', 'PageView');
-    }
-  }, []);
-
-  const trackMetaEvent = (eventName, params = {}) => {
-    if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
-      window.fbq('track', eventName, params);
-    }
-  };
 
   useEffect(() => {
     const c = localStorage.getItem('z_cart');
@@ -316,24 +279,12 @@ export default function Home() {
         cartBtn.classList.add('cart-bump');
       }, 650);
     } catch (err) {
-      // 動畫效果不影響加入購物車與事件追蹤
+      // 動畫效果不影響加入購物車
     }
   };
 
   const addToCart = (name, price, contentId = '', e = null) => {
     setCart(prev => [...prev, { name, price }]);
-
-    const eventPayload = {
-      content_name: name,
-      content_type: 'product',
-      value: price,
-      currency: 'TWD',
-    };
-    if (contentId) {
-      eventPayload.content_ids = [contentId];
-    }
-    trackMetaEvent('AddToCart', eventPayload);
-
     triggerFlyToCart(e);
   };
 
@@ -364,14 +315,6 @@ export default function Home() {
       alert('請先勾選同意「使用規範與例外商品不適用 7 天鑑賞期聲明」再送出訂單');
       return;
     }
-
-    trackMetaEvent('InitiateCheckout', {
-      content_name: cart.map(i => i.name).join(', '),
-      content_type: 'product',
-      num_items: cart.length,
-      value: total,
-      currency: 'TWD',
-    });
 
     setIsCheckingOut(true);
     try {
@@ -537,17 +480,20 @@ export default function Home() {
           transform: translateZ(0);
         }
 
-        /* 胡桃沉木主按鈕 */
+        /* 官網統一立體宣紙米白結帳主按鈕 */
         .btn {
-          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
-          color: #FCF7EE !important;
-          border: 1.25px solid #B68A3E;
-          box-shadow: 0 3px 10px rgba(58, 40, 29, 0.18);
-          padding: 8px 16px;
-          border-radius: 18px;
-          font-size: 0.82rem;
-          font-weight: 700;
-          letter-spacing: 0.6px;
+          background: linear-gradient(180deg, #FFFDF9 0%, #F2E7D5 100%) !important;
+          color: #241810 !important;
+          border: 1.8px solid #9A7234;
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.98),
+            inset 0 -2px 0 rgba(140, 106, 62, 0.16),
+            0 4px 12px rgba(58, 40, 29, 0.16);
+          padding: 10px 16px;
+          border-radius: 22px;
+          font-size: 0.9rem;
+          font-weight: 800;
+          letter-spacing: 0.8px;
           cursor: pointer;
           display: inline-flex;
           align-items: center;
@@ -555,11 +501,19 @@ export default function Home() {
           white-space: nowrap;
           line-height: 1.2;
         }
+        .btn:active {
+          transform: scale(0.98);
+          background: #EFE4D1 !important;
+        }
         .btn-o {
           background: #FCF9F3 !important;
           border: 1.25px solid #9A7234 !important;
           color: #2B1F17 !important;
           box-shadow: none;
+          font-size: 0.8rem;
+          font-weight: 700;
+          padding: 7px 14px;
+          border-radius: 18px;
         }
         header .btn {
           padding: 5px 10px;
@@ -647,7 +601,7 @@ export default function Home() {
         }
         .cart-bump { animation: cartBump 0.35s ease; }
 
-        /* 🛒 全站主要購買按鈕 */
+        /* 🛒 卡片選購按鈕 */
         .art-btn-group {
           display: flex;
           flex-direction: column;
