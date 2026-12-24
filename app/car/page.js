@@ -1,91 +1,42 @@
-import Link from 'next/link';
+import ServiceLandingPage from '../components/ServiceLandingPage';
 
-export const metadata = {
-  title: '紫墨數字風水｜車牌號碼吉凶與行車平安配置 - 彭品心官網',
-  description: '專業數字風水解析，為您的愛車挑選開運吉號，過濾凶煞打造行車平安與招財好磁場。立即聯繫紫墨老師預約諮詢。',
-  openGraph: {
-    title: '紫墨數字風水｜車牌號碼吉凶與行車平安配置 - 彭品心官網',
-    description: '專業數字風水解析，為您的愛車挑選開運吉號，過濾凶煞打造行車平安與招財好磁場。',
-    url: 'https://pengpinxin.com/car',
-    type: 'website',
-  },
+const PAGE_DATA = {
+  id: 'service-car',
+  path: '/car',
+  category: '紫墨科學數字美學',
+  name: '車牌數字配置',
+  subtitle: '五行校準 ・ 出行沉穩平順',
+  price: 1880,
+  relatedLink: { href: '/phone', label: '💠 同步校準日常磁場：了解「手機數字配置」' },
+  lead: '高速移動的載具空間，最重氣場穩定與心神專注。車牌選號並非民間流傳的諧音忌諱，而是金屬車體與駕駛者之間五行能量的動態平衡。紫墨老師依循科學和數邏輯，將車牌編碼與主要駕駛者生辰五行逐一核對，為您選出相生護持、出入平順的理想組合。',
+  suitableFor: [
+    '新車領牌或中古車換牌，準備從監理站候選車牌中篩選者',
+    '經常長途駕駛、跑業務，重視行車專注與路途平穩的車主',
+    '想為現有愛車車牌進行五行平衡鑑定與磁場體檢者',
+  ],
+  highlights: [
+    '完整核算車牌編碼與數字和數結構，拒絕流於無根據的諧音迷信',
+    '以主要駕駛者生辰五行為基準，挑選溫和相生、安定心神之配置',
+    '由紫墨老師人工把關推演，出具條理清楚的文字分析與排序建議',
+  ],
+  process: [
+    '請先至監理服務網或車行初步挑選 3～5 組可申請的候選車牌。',
+    '點擊上方選購，於購物車備註主要駕駛者「出生年月日時」與候選車牌。',
+    '完成後以完整文字報告寄至信箱（或備註地址紙本寄件），並依法開立紙本發票。',
+  ],
+  faqs: [
+    {
+      q: '一家人共用一台車，應該提供誰的生辰？',
+      a: '請以「最常駕駛該車輛」的主要駕駛者生辰為主；若兩人使用頻率相當，可於備註一併寫上以便老師綜合衡量。',
+    },
+    {
+      q: '若現有車牌已經符合五行平衡，還需要重選嗎？',
+      a: '不需要；原生車牌若已契合平衡即是最理想狀態，但同樣收取完整人工鑑定之專業分析費用。',
+    },
+  ],
+  remarkTemplate: '【車牌數字配置】主要駕駛生辰：國曆____年__月__日 __時（男/女）｜現有或候選車牌（3～5組）：____',
 };
 
-export default function CarFengShuiPage() {
-  return (
-    <div style={{ backgroundColor: '#1A110B', color: '#E6D5C3', minHeight: '100vh', padding: '24px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: 'serif' }}>
-      
-      {/* 頂部導覽列 */}
-      <div style={{ width: '100%', maxWidth: '700px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', borderBottom: '1px solid rgba(197, 155, 39, 0.3)', paddingBottom: '16px' }}>
-        <Link href="/" style={{ color: '#C59B27', fontSize: '14px', textDecoration: 'none', letterSpacing: '1px' }}>
-          ← 返回官方首頁
-        </Link>
-        <Link href="/#booking" style={{ backgroundColor: '#C59B27', color: '#1A110B', padding: '8px 16px', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', textDecoration: 'none', boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
-          立即預約諮詢
-        </Link>
-      </div>
-
-      {/* 核心質感燙金卡片 */}
-      <div style={{ width: '100%', maxWidth: '700px', backgroundColor: '#241810', border: '1px solid #C59B27', borderRadius: '12px', padding: '32px 24px', boxShadow: '0 10px 25px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
-        
-        {/* 標題區（已移除多餘英文字） */}
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <h1 style={{ fontSize: '26px', color: '#F5E6CC', letterSpacing: '1px', margin: '0 0 16px 0', lineHeight: '1.4' }}>
-            車牌號碼吉凶與行車平安開運配置
-          </h1>
-          <div style={{ width: '60px', height: '2px', backgroundColor: '#C59B27', margin: '0 auto' }}></div>
-        </div>
-
-        {/* 內文說明 */}
-        <div style={{ fontSize: '16px', lineHeight: '1.8', color: '#D4C3B3', fontWeight: '300', marginBottom: '32px' }}>
-          <p style={{ marginBottom: '20px' }}>
-            車行天下，平安為本。車牌號碼作為每日伴隨您出門在外的動態磁場，其數字組合直接牽動著行車安全、出行磁場與貴人運勢。
-          </p>
-          
-          <div style={{ backgroundColor: '#1A110B', borderLeft: '4px solid #C59B27', padding: '16px', fontSize: '15px', color: '#E6D5C3', borderRadius: '0 6px 6px 0', marginBottom: '20px' }}>
-            💡 <strong style={{ color: '#C59B27' }}>紫墨老師專業解析：</strong> 
-            拒絕坊間流水線式的泛用吉凶公式。老師承襲家祖爺爺測字與命理絕學，結合您的本命八字，為您精準過濾凶煞數字，挑選最適合您的開運車牌號碼。
-          </div>
-
-          <p>
-            為愛車配置一組能化煞生旺的吉祥數字，讓每一次出行都平平安安、事業順遂、財源廣進。
-          </p>
-        </div>
-
-        {/* ⚡「馬上聯繫老師」專屬互動區塊 */}
-        <div style={{ backgroundColor: '#1A110B', border: '1px solid rgba(197, 155, 39, 0.5)', borderRadius: '8px', padding: '24px', textAlign: 'center', marginBottom: '24px' }}>
-          <h3 style={{ fontSize: '18px', color: '#F5E6CC', margin: '0 0 8px 0' }}>想要為您的車牌或號碼進行專業合吉嗎？</h3>
-          <p style={{ fontSize: '13px', color: '#C59B27', margin: '0 0 20px 0' }}>紫墨老師親自為您一對一解讀，提供最精準的數字風水配置。</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', justifyContent: 'center' }}>
-            <a 
-              href="mailto:Aaa0987955906aaa@gmail.com"
-              style={{ backgroundColor: '#C59B27', color: '#1A110B', padding: '12px 20px', borderRadius: '6px', fontWeight: 'bold', textDecoration: 'none', fontSize: '15px', display: 'block' }}
-            >
-              ✉️ 馬上聯繫老師 (Email)
-            </a>
-            <a 
-              href="https://www.facebook.com/pengpinxin/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              style={{ backgroundColor: 'transparent', border: '1px solid #C59B27', color: '#C59B27', padding: '12px 20px', borderRadius: '6px', fontWeight: 'bold', textDecoration: 'none', fontSize: '15px', display: 'block' }}
-            >
-              💬 前往 Facebook 粉絲專頁聯繫
-            </a>
-          </div>
-        </div>
-
-        {/* 底部按鈕 */}
-        <div style={{ textAlign: 'center', paddingTop: '16px', borderTop: '1px solid rgba(197, 155, 39, 0.2)' }}>
-          <Link href="/" style={{ color: '#C59B27', fontSize: '13px', textDecoration: 'none', letterSpacing: '1px' }}>
-            ← 返回官方首頁了解更多服務
-          </Link>
-        </div>
-      </div>
-
-      {/* 頁尾版權 */}
-      <footer style={{ marginTop: '32px', fontSize: '11px', color: '#8C7A6B', letterSpacing: '2px', textAlign: 'center' }}>
-        © 2026 彭品心 · 品心美學 · 紫墨數字風水 All Rights Reserved.
-      </footer>
-    </div>
-  );
+export default function CarServicePage() {
+  return <ServiceLandingPage data={PAGE_DATA} />;
 }

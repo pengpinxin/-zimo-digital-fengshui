@@ -1,94 +1,43 @@
-import Link from 'next/link';
+import ServiceLandingPage from '../components/ServiceLandingPage';
 
-export const metadata = {
-  title: '品心書閣｜學術文學著作《進階思維的後裔》- 彭品心官網',
-  description: '學術文學創作者彭品心深思力作《進階思維的後裔》，突破傳統認知框架，引領讀者開啟深度思考與思維升級。立即聯繫老師了解購書詳情。',
-  openGraph: {
-    title: '品心書閣｜學術文學著作《進階思維的後裔》- 彭品心官網',
-    description: '學術文學創作者彭品心深思力作《進階思維的後裔》，突破傳統認知框架，引領讀者開啟深度思考與思維升級。',
-    url: 'https://pengpinxin.com/descendant',
-    type: 'website',
-  },
+const PAGE_DATA = {
+  id: 'book-descendant',
+  path: '/descendant',
+  category: '學術文學著作 ・ 作者：彭品心',
+  name: '進階思維的後裔',
+  subtitle: '理性邏輯 ・ 拓展處世格局',
+  price: 269,
+  isBook: true,
+  image: '/1792450518058.jpg',
+  relatedLink: { href: '/exit', label: '📖 延伸閱讀：《生命的出口》' },
+  lead: '世間萬象皆有其底層秩序，人之所以反覆受困，往往源於用舊慣性解讀新局勢。本書將自然界「動態平衡、物極必反」的規律轉化為清晰的思維脈絡，引導您跳脫表象干擾，讓冷靜判斷落實於日常抉擇之中。',
+  suitableFor: [
+    '想突破慣性思考框架、鍛鍊獨立判斷與宏觀視角者',
+    '面臨職涯、合作或生活選擇，需要清晰論理依據的實踐者',
+    '已讀完《生命的出口》，想進一步延伸思維深度的讀者',
+  ],
+  highlights: [
+    '系統拆解常見認知盲點，建立有據可依的理性觀察方法',
+    '結合長年實務沉澱與生活邏輯，文字簡明凝練、易讀易懂',
+    '作者官方直售正版實體書，依法開立紙本統一發票寄出',
+  ],
+  process: [
+    '點擊上方「立即選購前往結帳」，自動加入購物車並開啟結帳欄。',
+    '填寫收件資訊即可送出訂單（全館單筆滿 NT$ 6,000 自動享 9 折）。',
+  ],
+  faqs: [
+    {
+      q: '這本書內容會太艱澀難懂嗎？',
+      a: '全書雖具嚴謹的學術思辨底蘊，但皆化繁為簡、緊扣現代生活實際處境，一般讀者都能順暢閱讀並應用於日常。',
+    },
+    {
+      q: '可以兩本書一起合購，或搭配其他服務嗎？',
+      a: '可以，點擊加入購物車後可繼續瀏覽官網其他著作、畫作或服務，系統會自動累計金額。',
+    },
+  ],
+  remarkTemplate: '',
 };
 
-export default function DescendantBookPage() {
-  return (
-    <div style={{ backgroundColor: '#1A110B', color: '#E6D5C3', minHeight: '100vh', padding: '24px 16px', display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: 'serif' }}>
-      
-      {/* 頂部導覽列 */}
-      <div style={{ width: '100%', maxWidth: '700px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '32px', borderBottom: '1px solid rgba(197, 155, 39, 0.3)', paddingBottom: '16px' }}>
-        <Link href="/" style={{ color: '#C59B27', fontSize: '14px', textDecoration: 'none', letterSpacing: '1px' }}>
-          ← 返回官方首頁
-        </Link>
-        <Link href="/#booking" style={{ backgroundColor: '#C59B27', color: '#1A110B', padding: '8px 16px', borderRadius: '4px', fontSize: '14px', fontWeight: 'bold', textDecoration: 'none', boxShadow: '0 4px 6px rgba(0,0,0,0.3)' }}>
-          立即聯繫購書
-        </Link>
-      </div>
-
-      {/* 核心質感燙金卡片 */}
-      <div style={{ width: '100%', maxWidth: '700px', backgroundColor: '#241810', border: '1px solid #C59B27', borderRadius: '12px', padding: '32px 24px', boxShadow: '0 10px 25px rgba(0,0,0,0.5)', boxSizing: 'border-box' }}>
-        
-        {/* 標題區 */}
-        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
-          <span style={{ fontSize: '11px', textTransform: 'uppercase', letterSpacing: '3px', color: '#C59B27', display: 'block', marginBottom: '8px' }}>
-            品心書閣 · 學術文學創作
-          </span>
-          <h1 style={{ fontSize: '26px', color: '#F5E6CC', letterSpacing: '1px', margin: '0 0 16px 0', lineHeight: '1.4' }}>
-            《進階思維的後裔》
-          </h1>
-          <div style={{ width: '60px', height: '2px', backgroundColor: '#C59B27', margin: '0 auto' }}></div>
-        </div>
-
-        {/* 內文說明（《進階思維的後裔》專屬） */}
-        <div style={{ fontSize: '16px', lineHeight: '1.8', color: '#D4C3B3', fontWeight: '300', marginBottom: '32px' }}>
-          <p style={{ marginBottom: '20px' }}>
-            在瞬息萬變的時代浪潮中，我們如何突破既有的認知框架？學術文學創作者彭品心深思力作《進階思維的後裔》，融會哲學思辨與前瞻視野，引領讀者躍升心智層次。
-          </p>
-          
-          <div style={{ backgroundColor: '#1A110B', borderLeft: '4px solid #C59B27', padding: '16px', fontSize: '15px', color: '#E6D5C3', borderRadius: '0 6px 6px 0', marginBottom: '20px' }}>
-            💡 <strong style={{ color: '#C59B27' }}>核心思維導讀：</strong> 
-            「思維的高度，決定了生命的廣度。本書帶領您打破常規思維的禁錮，掌握進階邏輯與心智演化，在複雜多變的局勢中看清本質、洞察先機。」
-          </div>
-
-          <p>
-            翻閱此書，與彭品心老師一同展開一場激盪思想、重塑認知與開創未來的思維革新之旅。
-          </p>
-        </div>
-
-        {/* ⚡「馬上聯繫老師」專屬互動區塊 */}
-        <div style={{ backgroundColor: '#1A110B', border: '1px solid rgba(197, 155, 39, 0.5)', borderRadius: '8px', padding: '24px', textAlign: 'center', marginBottom: '24px' }}>
-          <h3 style={{ fontSize: '18px', color: '#F5E6CC', margin: '0 0 8px 0' }}>想要收藏《進階思維的後裔》實體著作嗎？</h3>
-          <p style={{ fontSize: '13px', color: '#C59B27', margin: '0 0 20px 0' }}>歡迎直接與彭品心老師聯繫洽詢購書與親筆簽名詳情。</p>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', justifyContent: 'center' }}>
-            <a 
-              href="mailto:Aaa0987955906aaa@gmail.com"
-              style={{ backgroundColor: '#C59B27', color: '#1A110B', padding: '12px 20px', borderRadius: '6px', fontWeight: 'bold', textDecoration: 'none', fontSize: '15px', display: 'block' }}
-            >
-              ✉️ 馬上聯繫老師購書 (Email)
-            </a>
-            <a 
-              href="https://www.facebook.com/pengpinxin/" 
-              target="_blank" 
-              rel="noopener noreferrer"
-              style={{ backgroundColor: 'transparent', border: '1px solid #C59B27', color: '#C59B27', padding: '12px 20px', borderRadius: '6px', fontWeight: 'bold', textDecoration: 'none', fontSize: '15px', display: 'block' }}
-            >
-              💬 前往 Facebook 粉絲專頁聯繫
-            </a>
-          </div>
-        </div>
-
-        {/* 底部按鈕 */}
-        <div style={{ textAlign: 'center', paddingTop: '16px', borderTop: '1px solid rgba(197, 155, 39, 0.2)' }}>
-          <Link href="/" style={{ color: '#C59B27', fontSize: '13px', textDecoration: 'none', letterSpacing: '1px' }}>
-            ← 返回官方首頁探索更多著作
-          </Link>
-        </div>
-      </div>
-
-      {/* 頁尾版權 */}
-      <footer style={{ marginTop: '32px', fontSize: '11px', color: '#8C7A6B', letterSpacing: '2px', textAlign: 'center' }}>
-        © 2026 彭品心 · 品心書閣 · 紫墨數字風水 All Rights Reserved.
-      </footer>
-    </div>
-  );
+export default function BookDescendantPage() {
+  return <ServiceLandingPage data={PAGE_DATA} />;
 }
