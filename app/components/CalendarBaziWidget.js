@@ -97,7 +97,7 @@ const SHICHEN_OPTIONS = [
   { label: '晚子時（23:00－23:59，依正統換次日柱）', branchIdx: 0, hour: 23, nextDay: true },
 ];
 
-// 八大付費測算與擇日服務（精簡兩行內說明＋專屬獨立分頁連結）
+// 八大付費測算與擇日服務（已切換為獨立短網址）
 const PAID_SERVICES = [
   {
     id: 'service-divination',
@@ -825,12 +825,13 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           text-align: center;
         }
         .cb-pillar-label {
-          font-size: 0.7rem;
+          font-size: 0.72rem;
           color: #4A443F;
-          margin-bottom: 2px;
+          margin-bottom: 3px;
+          white-space: nowrap;
         }
         .cb-pillar-val {
-          font-size: 1.12rem;
+          font-size: 1.14rem;
           font-weight: 700;
           color: #1A1816;
           letter-spacing: 1.5px;
@@ -840,6 +841,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           color: #855E1E;
           font-weight: 600;
           margin-top: 2px;
+          white-space: nowrap;
         }
         .cb-meta-bar {
           display: flex;
@@ -1110,17 +1112,17 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
             <div className="cb-pillar-row">
               <div className="cb-pillar-box">
-                <div className="cb-pillar-label">年柱（立春換年）</div>
+                <div className="cb-pillar-label">年柱・立春</div>
                 <div className="cb-pillar-val">{dayInfo.yearPillar}</div>
                 <div className="cb-pillar-sub">{ZODIACS[dayInfo.yearBranchIdx]}年・{STEM_ELEMENTS[dayInfo.yearStemIdx]}{BRANCH_ELEMENTS[dayInfo.yearBranchIdx]}</div>
               </div>
               <div className="cb-pillar-box">
-                <div className="cb-pillar-label">月柱（節氣換月）</div>
+                <div className="cb-pillar-label">月柱・節氣</div>
                 <div className="cb-pillar-val">{dayInfo.monthPillar}</div>
                 <div className="cb-pillar-sub">{STEM_ELEMENTS[dayInfo.monthStemIdx]}{BRANCH_ELEMENTS[dayInfo.monthBranchIdx]}月令</div>
               </div>
               <div className="cb-pillar-box">
-                <div className="cb-pillar-label">日柱（當日氣機）</div>
+                <div className="cb-pillar-label">日柱・當日</div>
                 <div className="cb-pillar-val">{dayInfo.dayPillar}</div>
                 <div className="cb-pillar-sub">{STEM_ELEMENTS[dayInfo.dayStemIdx]}{BRANCH_ELEMENTS[dayInfo.dayBranchIdx]}日</div>
               </div>
@@ -1379,7 +1381,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 }
 
 // =====================================================================
-// 元件二：八大付費測算、數字占卜與正統擇日（精簡 2 行說明＋專屬連結）
+// 元件二：八大付費測算、數字占卜與正統擇日（切換獨立短網址）
 // =====================================================================
 export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standalone = false }) {
   const [showPaidGuide, setShowPaidGuide] = useState(false);
@@ -1401,7 +1403,7 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
 
   const handleCopyServiceUrl = (svc) => {
     if (typeof window === 'undefined') return;
-    const url = `${window.location.origin}/service/${svc.slug}`;
+    const url = `${window.location.origin}/${svc.slug}`;
     navigator.clipboard.writeText(url);
     alert(`已複製「${svc.name}」專屬分頁連結！`);
   };
@@ -1482,13 +1484,13 @@ export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standal
         </div>
       )}
 
-      {/* 八大付費測算與擇日服務（2×4 工整對稱，對齊四大服務版面） */}
+      {/* 八大付費測算與擇日服務（2×4 工整對稱） */}
       <div className="pm-paid-grid">
         {PAID_SERVICES.map(svc => (
           <div className="s-card" key={svc.id}>
             <div>
               <h4 style={{ fontSize: '0.93rem', fontWeight: 700, marginBottom: '5px' }}>
-                <a href={`/service/${svc.slug}`} className="pm-title-link">
+                <a href={`/${svc.slug}`} className="pm-title-link">
                   <ServiceIcon type={svc.icon} />
                   <span>{svc.name}</span>
                 </a>
