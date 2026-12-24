@@ -38,6 +38,9 @@ export default function RootLayout({ children }) {
                 font-size: 0.93rem !important;
                 letter-spacing: 0.155rem !important;
               }
+              #intro .notice-box > p:first-of-type {
+                text-wrap: balance !important;
+              }
               .cb-solar-big {
                 font-size: 1.12rem !important;
               }
@@ -57,6 +60,9 @@ export default function RootLayout({ children }) {
               }
               .s-card h4 {
                 font-size: 0.88rem !important;
+              }
+              .s-card p {
+                text-wrap: balance !important;
               }
               .pm-buy-note {
                 font-size: 0.64rem !important;
@@ -89,8 +95,11 @@ export default function RootLayout({ children }) {
                   try {
                     if (!document.body) return;
                     var html = document.documentElement;
-                    var vw = window.innerWidth || html.clientWidth || 395;
-                    var widthFactor = (vw > 0 && vw < 395) ? Math.max(0.76, vw / 395) : 1;
+                    var vw = window.innerWidth || html.clientWidth || 412;
+                    var isWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
+                    var baseInner = isWeChat ? 354 : 344;
+                    var curInner = Math.max(240, vw - 58);
+                    var widthFactor = (vw > 0 && curInner < baseInner) ? Math.max(0.74, curInner / baseInner) : 1;
                     var desiredRem = 16 * widthFactor;
                     var desiredTenW = desiredRem * 10;
 
