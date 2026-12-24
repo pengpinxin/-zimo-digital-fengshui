@@ -109,25 +109,41 @@ export default function CalendarStandalonePage() {
           box-shadow: none;
         }
         .theme-gold-banner {
-          background: linear-gradient(180deg, #FBF6ED 0%, #F1E8D8 100%);
-          border: 1px solid rgba(168, 124, 50, 0.5);
-          box-shadow: inset 0 0 0 3px rgba(252, 249, 243, 0.75);
+          position: relative;
+          background: linear-gradient(180deg, #FFFDF9 0%, #F5EEE2 100%);
+          border: 1px solid rgba(140, 106, 62, 0.48);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.96),
+            inset 0 -2px 0 rgba(140, 106, 62, 0.14),
+            0 7px 18px rgba(58, 40, 29, 0.14),
+            0 2px 4px rgba(58, 40, 29, 0.08);
           border-radius: 10px;
-          padding: 18px 16px;
+          padding: 19px 16px 17px 16px;
           text-align: center;
         }
-        .banner-title { font-size: 1.26rem; font-weight: 700; letter-spacing: 3px; line-height: 1.35; margin: 0; color: #241A14; }
+        .banner-title {
+          display: inline-block;
+          font-size: 1.44rem;
+          font-weight: 800;
+          letter-spacing: 3.5px;
+          line-height: 1.38;
+          margin: 0;
+          color: #241810;
+          text-shadow:
+            0 1px 0 rgba(255, 253, 248, 0.95),
+            1px 2px 0 rgba(196, 168, 122, 0.52),
+            2px 4px 6px rgba(58, 40, 29, 0.24);
+        }
         .gold-divider-svg { display: block; width: 250px; max-width: 88%; height: auto; margin: 8px auto 9px auto; }
-        .banner-sub { color: #855E1E; font-size: 0.92rem; font-weight: 700; letter-spacing: 2.5px; margin: 0; }
-        .banner-desc { margin: 12px 0 0 0; padding-top: 11px; border-top: 1px dashed rgba(140, 106, 62, 0.34); font-size: 0.83rem; color: #1A1816; line-height: 1.85; text-align: left; }
-        .banner-desc-center { text-align: center; text-wrap: balance; color: #4A443F; }
-        .notice-box { background: var(--card); border: 1px solid var(--border); box-shadow: 0 3px 14px rgba(74, 53, 40, 0.06); border-radius: 10px; padding: 16px; margin: 14px 0; font-size: 0.84rem; color: var(--text); line-height: 1.85; }
+        .banner-sub { color: #855E1E; font-size: 0.93rem; font-weight: 700; letter-spacing: 2.5px; margin: 0; }
+        .section-lead { font-size: 0.84rem; color: #4A443F; line-height: 1.85; margin: 0 2px 13px 2px; padding: 0 4px; text-align: left; }
+        .section-lead-center { text-align: center; text-wrap: balance; }
+        .section-block { scroll-margin-top: 72px; }
+        .notice-box { background: var(--card); border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06); border-radius: 10px; padding: 16px; margin: 0; font-size: 0.84rem; color: var(--text); line-height: 1.85; }
         .s-card { background: var(--card); border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; justify-content: space-between; min-width: 0; overflow: hidden; }
         .art-btn-group { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
         .btn-art-buy { width: 100%; height: 37px; padding: 0 8px; border-radius: 18px; background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important; color: #FCF7EE !important; border: 1.25px solid #B68A3E !important; font-size: 0.81rem; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; cursor: pointer; }
-        .art-guide-toggle { width: 100%; background: #F7F1E6 !important; border: 1px solid var(--border-strong) !important; color: #2B1F17 !important; border-radius: 9px; padding: 10px 14px; margin-bottom: 13px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.83rem; font-weight: 700; text-align: left; cursor: pointer; }
-        input { width: 100%; padding: 10px 12px; background: #FFFDF9 !important; border: 1px solid rgba(140, 106, 62, 0.45); color: #1A1816 !important; border-radius: 7px; font-size: 0.88rem; }
-        input::placeholder { color: #786E65; }
+        .art-guide-toggle { width: 100%; background: #FCF9F3 !important; border: 1px solid var(--border-strong) !important; color: #2B1F17 !important; border-radius: 9px; padding: 10px 13px; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.82rem; font-weight: 700; text-align: left; cursor: pointer; }
         .wrap { max-width: 780px; margin: 0 auto; padding: 14px 12px 72px 12px; }
       `}</style>
 
