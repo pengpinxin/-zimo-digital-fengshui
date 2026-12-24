@@ -442,7 +442,7 @@ export default function Home() {
     <div style={{ minHeight: '100vh', background: '#F5EFE6', color: '#1A1816' }} onContextMenu={(e) => e.preventDefault()}>
       <style jsx global>{`
         :root {
-          /* 溫潤宣紙米白 × 胡桃沉木 × 松煙墨黑 × 古銅鎏金（東方書房與藝廊質感） */
+          /* 溫潤宣紙米白 × 胡桃沉木 × 松煙墨黑 × 暖金光暈 */
           --bg: #F5EFE6;
           --card: #FCF9F3;
           --card-soft: #F7F1E6;
@@ -508,7 +508,7 @@ export default function Home() {
           transform: translateZ(0);
         }
 
-        /* 胡桃沉木主按鈕（結帳與強調操作） */
+        /* 胡桃沉木主按鈕 */
         .btn {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
@@ -532,7 +532,6 @@ export default function Home() {
           color: #2B1F17 !important;
           box-shadow: none;
         }
-        /* 頁首專屬精巧按鈕，確保手機與 FB 瀏覽器開頁時舒展不擁擠 */
         header .btn {
           padding: 5px 10px;
           border-radius: 15px;
@@ -541,22 +540,33 @@ export default function Home() {
           border-width: 1.2px !important;
         }
 
-        /* 🏛️ 全站主題統一宣紙古銅金框橫幅 */
+        /* 🏛️ 全站主題統一宣紙雙金框＋暖金發亮光暈橫幅 */
         .theme-gold-banner {
-          background: linear-gradient(180deg, #FBF6ED 0%, #F1E8D8 100%);
-          border: 1px solid rgba(168, 124, 50, 0.5);
-          box-shadow: inset 0 0 0 3px rgba(252, 249, 243, 0.75);
+          position: relative;
+          background:
+            radial-gradient(ellipse 78% 58% at 50% 24%, rgba(238, 195, 92, 0.36) 0%, rgba(247, 236, 212, 0.14) 55%, rgba(241, 232, 216, 0) 100%),
+            linear-gradient(180deg, #FDF9F0 0%, #F0E5D1 100%);
+          border: 1.25px solid rgba(176, 130, 48, 0.65);
+          box-shadow:
+            inset 0 0 0 3px rgba(255, 252, 245, 0.85),
+            inset 0 1px 16px rgba(226, 178, 72, 0.24),
+            0 4px 14px rgba(74, 53, 40, 0.08);
           border-radius: 10px;
-          padding: 18px 16px;
+          padding: 20px 16px 18px 16px;
           text-align: center;
         }
         .banner-title {
-          font-size: 1.26rem;
-          font-weight: 700;
-          letter-spacing: 3px;
-          line-height: 1.35;
+          display: inline-block;
+          font-size: 1.44rem;
+          font-weight: 800;
+          letter-spacing: 3.5px;
+          line-height: 1.38;
           margin: 0;
-          color: #241A14;
+          color: #2C1A0C;
+          text-shadow:
+            0 0 10px rgba(235, 186, 72, 0.9),
+            0 0 22px rgba(218, 162, 46, 0.58),
+            0 1px 0 rgba(255, 251, 240, 0.95);
         }
         .gold-divider-svg {
           display: block;
@@ -567,7 +577,7 @@ export default function Home() {
         }
         .banner-sub {
           color: #855E1E;
-          font-size: 0.92rem;
+          font-size: 0.93rem;
           font-weight: 700;
           letter-spacing: 2.5px;
           line-height: 1.45;
@@ -576,7 +586,7 @@ export default function Home() {
         .banner-desc {
           margin: 12px 0 0 0;
           padding-top: 11px;
-          border-top: 1px dashed rgba(140, 106, 62, 0.34);
+          border-top: 1px dashed rgba(140, 106, 62, 0.36);
           font-size: 0.83rem;
           color: #1A1816;
           line-height: 1.85;
@@ -593,12 +603,13 @@ export default function Home() {
           margin-top: 28px;
         }
         .nav-link {
+          display: block;
           color: #1A1816;
           font-weight: 700;
           font-size: 0.95rem;
           letter-spacing: 0.6px;
           text-decoration: none;
-          padding: 8px 2px;
+          padding: 9px 2px;
           border-bottom: 1px solid rgba(140, 106, 62, 0.22);
         }
         @keyframes cartBump {
@@ -608,7 +619,7 @@ export default function Home() {
         }
         .cart-bump { animation: cartBump 0.35s ease; }
 
-        /* 🛒 全站主要購買按鈕（沉穩胡桃木底＋細古銅金邊＋清亮米白字） */
+        /* 🛒 全站主要購買按鈕 */
         .art-btn-group {
           display: flex;
           flex-direction: column;
@@ -753,7 +764,7 @@ export default function Home() {
           cursor: pointer;
         }
 
-        /* 五行五方 2×2 純淨圖鑑牆（圖片完整等比縮放不裁切） */
+        /* 五行五方 2×2 純淨圖鑑牆 */
         .ref-chart-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -859,7 +870,7 @@ export default function Home() {
           .wrap { padding: 16px; }
         }
 
-        /* 📚 書籍：宣紙卡片左右平衡 */
+        /* 📚 書籍卡片 */
         .book-card {
           background: #F7F1E6;
           border: 1px solid var(--border);
@@ -961,24 +972,32 @@ export default function Home() {
           overflow: hidden;
         }
 
+        /* 修正側邊欄：改為整體順暢滾動，商品明細絕不再被擠壓隱藏 */
         .drawer {
           position: fixed;
           top: 0;
           right: -100%;
           width: 100%;
-          max-width: 340px;
+          max-width: 345px;
           height: 100%;
           background: #FCF9F3;
           border-left: 1px solid var(--border-strong);
           box-shadow: -6px 0 24px rgba(58, 40, 29, 0.16);
           z-index: 1000;
-          padding: 16px;
+          padding: 16px 16px 72px 16px;
           transition: 0.3s;
-          display: flex;
-          flex-direction: column;
+          display: block;
           overflow-y: auto;
+          -webkit-overflow-scrolling: touch;
         }
         .drawer.open { right: 0; }
+        .cart-items-box {
+          background: #F7F1E6;
+          border: 1.25px solid rgba(168, 124, 50, 0.52);
+          border-radius: 9px;
+          padding: 10px 12px;
+          margin-bottom: 12px;
+        }
         input, textarea {
           width: 100%;
           padding: 10px 12px;
@@ -1076,13 +1095,13 @@ export default function Home() {
           <h3 style={{ fontWeight: '700', fontSize: '1.06rem', letterSpacing: '1.5px', color: '#241A14' }}>網站導覽</h3>
           <button onClick={closeMenu} style={{ background: 'none', border: 'none', color: '#241A14', fontSize: '1.25rem', cursor: 'pointer', fontWeight: 700 }}>✕</button>
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+        <div>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
           <a href="#calendar-bazi" onClick={closeMenu} className="nav-link">📅 萬年曆與免費排盤</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
-          <a href="#academic" onClick={closeMenu} className="nav-link">📜 五行五方圖解</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
           <a href="#metaphysics-services" onClick={closeMenu} className="nav-link">🧭 八字批算・占卜與擇日</a>
+          <a href="#academic" onClick={closeMenu} className="nav-link">📜 五行五方圖解</a>
           <a href="#contact" onClick={closeMenu} className="nav-link">📞 聯絡方式</a>
           <a href="#art" onClick={closeMenu} className="nav-link">🎨 原創科學五行美學畫</a>
           <a href="#legal" onClick={closeMenu} className="nav-link">⚖️ 法律責任與聲明</a>
@@ -1182,39 +1201,6 @@ export default function Home() {
               }}>🔗 複製專屬連結</button>
             </div>
           </div>
-        </section>
-
-        {/* 📜 五行五方圖解參考區 */}
-        <section id="academic" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
-          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
-            <h3 className="banner-title">五行五方圖解</h3>
-            <GoldDivider id="div-academic" />
-            <p className="banner-sub">以圖論數 ・ 河圖洛書</p>
-            <p className="banner-desc banner-desc-center">
-              此四幅圖表屬<strong style={{ color: '#4A3528' }}>品心美學現代完整正確版</strong>，詳列河圖、洛書、五行體系區分與五方正色；<strong style={{ color: '#9A3426' }}>僅供學習參考，不可盜用</strong>。點擊圖卡可完整放大檢視。
-            </p>
-          </div>
-
-          {/* 2×2 純淨圖鑑牆（完整縮放不裁切） */}
-          <div className="ref-chart-grid">
-            {REFERENCE_CHARTS.map((chart) => (
-              <div className="ref-chart-card" key={chart.id} id={chart.id} style={{ scrollMarginTop: '76px' }}>
-                <div className="ref-thumb-box">
-                  <img
-                    src={chart.img}
-                    alt={chart.title}
-                    onClick={() => setActiveImage(chart.img)}
-                    onContextMenu={(e) => e.preventDefault()}
-                    onDragStart={(e) => e.preventDefault()}
-                  />
-                </div>
-                <h4 className="ref-chart-title">{chart.title}</h4>
-                <p className="ref-chart-desc">{chart.desc}</p>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ borderTop: '1px dashed var(--border)', marginTop: '16px' }} />
         </section>
 
         {/* 第二核心：以數調氣（紫墨科學數字美學｜四大配置） */}
@@ -1329,11 +1315,43 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 🧭 八大付費服務：八字批算、數字占卜與正統擇日（緊接四大服務下方） */}
+        {/* 🧭 八大付費服務：八字批算、數字占卜與正統擇日 */}
         <PaidMetaphysicsSection
           onAddService={handleAddBaziService}
           baziSummary={latestBaziSummary}
         />
+
+        {/* 📜 五行五方圖解參考區（移至八大服務下方，做學術背書並銜接下方五行美學畫） */}
+        <section id="academic" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
+          <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+            <h3 className="banner-title">五行五方圖解</h3>
+            <GoldDivider id="div-academic" />
+            <p className="banner-sub">以圖論數 ・ 河圖洛書</p>
+            <p className="banner-desc banner-desc-center">
+              此四幅圖表屬<strong style={{ color: '#4A3528' }}>品心美學現代完整正確版</strong>，詳列河圖、洛書、五行體系區分與五方正色；<strong style={{ color: '#9A3426' }}>僅供學習參考，不可盜用</strong>。點擊圖卡可完整放大檢視。
+            </p>
+          </div>
+
+          <div className="ref-chart-grid">
+            {REFERENCE_CHARTS.map((chart) => (
+              <div className="ref-chart-card" key={chart.id} id={chart.id} style={{ scrollMarginTop: '76px' }}>
+                <div className="ref-thumb-box">
+                  <img
+                    src={chart.img}
+                    alt={chart.title}
+                    onClick={() => setActiveImage(chart.img)}
+                    onContextMenu={(e) => e.preventDefault()}
+                    onDragStart={(e) => e.preventDefault()}
+                  />
+                </div>
+                <h4 className="ref-chart-title">{chart.title}</h4>
+                <p className="ref-chart-desc">{chart.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ borderTop: '1px dashed var(--border)', marginTop: '16px' }} />
+        </section>
 
         {/* 📞 聯絡方式區塊 */}
         <section id="contact" className="notice-box" style={{ scrollMarginTop: '72px', marginTop: '28px', padding: '20px 18px' }}>
@@ -1615,36 +1633,50 @@ export default function Home() {
       )}
 
       <div className="drawer" id="cart">
-        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
-          <h3 style={{ fontWeight: '700', fontSize: '1.02rem', letterSpacing: '0.8px', color: '#241A14' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', borderBottom: '1px solid var(--border)', paddingBottom: '10px' }}>
+          <h3 style={{ fontWeight: '700', fontSize: '1.04rem', letterSpacing: '0.8px', color: '#241A14' }}>
             <span style={{ marginRight: '5px' }}>🛒</span>
             <span>購物車與結帳</span>
           </h3>
           <button onClick={closeCart} style={{ background: 'none', border: 'none', color: '#241A14', fontSize: '1.25rem', fontWeight: 700, cursor: 'pointer' }}>✕</button>
         </div>
 
-        <div style={{ flexGrow: 1, overflowY: 'auto', marginBottom: '10px' }}>
+        {/* 獨立固定顯示的已選購商品明細區（絕不會再被擠壓隱藏） */}
+        <div className="cart-items-box">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', fontWeight: '700', color: '#4A3528', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px dashed rgba(140, 106, 62, 0.35)' }}>
+            <span>已選購商品明細</span>
+            <span style={{ color: '#9A3426' }}>共 {cart.length} 項</span>
+          </div>
+
           {cart.length === 0 ? (
-            <p style={{ color: '#4A443F', textAlign: 'center', padding: '18px', fontSize: '0.85rem' }}>購物車是空的</p>
+            <p style={{ color: '#4A443F', textAlign: 'center', padding: '12px 0', fontSize: '0.84rem' }}>目前購物車是空的</p>
           ) : (
-            cart.map((i, idx) => (
-              <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: '1px solid rgba(140, 106, 62, 0.22)', fontSize: '0.82rem' }}>
-                <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1A1816', fontWeight: 600 }}>{i.name}</span>
-                <span style={{ flexShrink: 0, whiteSpace: 'nowrap', color: '#855E1E', fontWeight: '700' }}>
-                  NT$ {i.price}
-                  <button onClick={() => removeFromCart(idx)} style={{ background: 'none', border: 'none', color: '#9A3426', cursor: 'pointer', marginLeft: '6px', fontSize: '0.76rem', textDecoration: 'underline', fontWeight: 600 }}>刪除</button>
-                </span>
-              </div>
-            ))
+            <div>
+              {cart.map((i, idx) => (
+                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', padding: '8px 0', borderBottom: idx === cart.length - 1 ? 'none' : '1px solid rgba(140, 106, 62, 0.2)', fontSize: '0.84rem' }}>
+                  <span style={{ flex: 1, minWidth: 0, color: '#1A1816', fontWeight: 700, lineHeight: 1.45, wordBreak: 'break-word' }}>{i.name}</span>
+                  <span style={{ flexShrink: 0, whiteSpace: 'nowrap', color: '#855E1E', fontWeight: '700' }}>
+                    NT$ {i.price.toLocaleString()}
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(idx)}
+                      style={{ background: '#FFFDF9', border: '1px solid rgba(154, 52, 38, 0.45)', borderRadius: '10px', color: '#9A3426', cursor: 'pointer', marginLeft: '7px', padding: '2px 7px', fontSize: '0.73rem', fontWeight: 700 }}
+                    >
+                      刪除
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
           )}
         </div>
 
-        <div style={{ borderTop: '1px solid var(--border)', paddingTop: '10px' }}>
-          <div style={{ background: '#F7F1E6', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px 10px', marginBottom: '8px', textAlign: 'center', fontSize: '0.81rem', color: '#4A3528', fontWeight: '700' }}>
+        <div style={{ paddingTop: '4px' }}>
+          <div style={{ background: '#F7F1E6', border: '1px solid var(--border-strong)', borderRadius: '7px', padding: '8px 10px', marginBottom: '9px', textAlign: 'center', fontSize: '0.81rem', color: '#4A3528', fontWeight: '700' }}>
             {isFullDiscount ? '🎉 已達滿 6,000，自動享 9 折優惠' : (subtotal > 0 ? `✨ 滿 6,000 自動享 9 折（再差 NT$ ${(6000 - subtotal).toLocaleString()}）` : '✨ 單筆滿 6,000 自動享 9 折')}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.96rem', fontWeight: '700', color: '#241A14', marginBottom: '10px' }}>
-            <span>總計：<span style={{ color: '#9A3426' }}>NT$ {total} {discountText}</span></span>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.98rem', fontWeight: '700', color: '#241A14', marginBottom: '10px' }}>
+            <span>總計：<span style={{ color: '#9A3426' }}>NT$ {total.toLocaleString()} {discountText}</span></span>
           </div>
           <input type="text" value={cName} onChange={(e) => setCName(e.target.value)} placeholder="姓名" />
           <input type="text" value={cPhone} onChange={(e) => setCPhone(e.target.value)} placeholder="聯絡手機號碼" />
@@ -1669,7 +1701,7 @@ export default function Home() {
               border: agreedTerms ? '1.5px solid #4A3528' : '1px solid rgba(140, 106, 62, 0.42)',
               borderRadius: '7px',
               padding: '9px 10px',
-              marginBottom: '10px',
+              marginBottom: '12px',
               cursor: 'pointer',
               userSelect: 'none'
             }}
@@ -1699,7 +1731,7 @@ export default function Home() {
             </span>
           </div>
 
-          <button className="btn" style={{ width: '100%', marginTop: '2px', padding: '11px' }} onClick={handleCheckout} disabled={isCheckingOut}>
+          <button className="btn" style={{ width: '100%', marginTop: '2px', padding: '12px' }} onClick={handleCheckout} disabled={isCheckingOut}>
             {isCheckingOut ? '正在處理訂單與綠界跳轉...' : '確認送出訂單'}
           </button>
         </div>
