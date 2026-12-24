@@ -1075,7 +1075,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
       {/* 介紹移至匾額下方，拉開主次層次 */}
       <p className="section-lead section-lead-center">
-        嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節氣換月與儒略日精算</strong>，絕非坊間亂數拼湊；免費查詢每日宜忌、生肖通關吉色與四柱八字原局。
+        嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節令換月與儒略日精算</strong>（二十四節氣由十二節令與十二中氣交替組成，正統曆法唯以十二節令為月柱交接分界），絕非坊間亂數拼湊；免費查詢每日宜忌、生肖通關吉色與四柱八字原局。
       </p>
 
       {/* 簡約單行雙頁籤 */}
@@ -1117,7 +1117,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 <div className="cb-pillar-sub">{ZODIACS[dayInfo.yearBranchIdx]}年・{STEM_ELEMENTS[dayInfo.yearStemIdx]}{BRANCH_ELEMENTS[dayInfo.yearBranchIdx]}</div>
               </div>
               <div className="cb-pillar-box">
-                <div className="cb-pillar-label">月柱・節氣</div>
+                <div className="cb-pillar-label">月柱・節令</div>
                 <div className="cb-pillar-val">{dayInfo.monthPillar}</div>
                 <div className="cb-pillar-sub">{STEM_ELEMENTS[dayInfo.monthStemIdx]}{BRANCH_ELEMENTS[dayInfo.monthBranchIdx]}月令</div>
               </div>
