@@ -27,11 +27,11 @@ const BRANCH_HIDDEN = [
 
 // 五方正色體系（對齊品心美學五行畫作）
 const FIVE_COLOR_INFO = {
-  木: { name: '青綠色系（木）', hex: '#4f8a5b', desc: '舒展生機、條達思緒' },
-  火: { name: '正紅暖橘（火）', hex: '#c84b3c', desc: '溫潤提氣、點亮格局' },
-  土: { name: '正黃大地（土）', hex: '#c99c42', desc: '穩固根基、包容調和' },
-  金: { name: '純白鎏金（金）', hex: '#e6d3a3', desc: '清明決斷、收斂定神' },
-  水: { name: '玄黑深藍（水）', hex: '#3d6b99', desc: '沉靜蓄勢、潤澤智慧' },
+  木: { name: '青綠色系（木）', hex: '#3D7A4A', desc: '舒展生機、條達思緒' },
+  火: { name: '正紅暖橘（火）', hex: '#B83D2E', desc: '溫潤提氣、點亮格局' },
+  土: { name: '正黃大地（土）', hex: '#B8892E', desc: '穩固根基、包容調和' },
+  金: { name: '純白鎏金（金）', hex: '#D8C28C', desc: '清明決斷、收斂定神' },
+  水: { name: '玄黑深藍（水）', hex: '#2B5178', desc: '沉靜蓄勢、潤澤智慧' },
 };
 
 const ELEMENT_ORDER = ['木', '火', '土', '金', '水'];
@@ -214,7 +214,6 @@ function getYearSolarTermsMap(year) {
   return map;
 }
 
-// 精準計算國曆日期的農曆文字（使用標準 ICU 天文定朔農曆）
 const LUNAR_DAYS_CN = [
   '初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
   '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
@@ -252,7 +251,6 @@ function getLunarText(year, month, day) {
   }
 }
 
-// 精準計算任意日期（含時辰）的四柱干支（嚴格立春換年、十二節換月、儒略日日柱）
 function getGanzhiInfo(year, month, day, hour = 12, minute = 0, advanceDayForLateZi = false) {
   const jd = taipeiToJD(year, month, day, hour, minute);
   const liChunJD = findSolarTermJD(year, 315);
@@ -263,7 +261,7 @@ function getGanzhiInfo(year, month, day, hour = 12, minute = 0, advanceDayForLat
 
   const sunLon = getSunLongitude(jd);
   const shiftedLon = ((sunLon - 315) + 360) % 360;
-  const monthOrder = Math.floor(shiftedLon / 30); // 0=寅月 ... 11=丑月
+  const monthOrder = Math.floor(shiftedLon / 30);
   const monthBranchIdx = (monthOrder + 2) % 12;
   const firstMonthStem = ((yearStemIdx % 5) * 2 + 2) % 10;
   const monthStemIdx = (firstMonthStem + monthOrder) % 10;
@@ -279,7 +277,6 @@ function getGanzhiInfo(year, month, day, hour = 12, minute = 0, advanceDayForLat
   const dayStemIdx = dayCycle % 10;
   const dayBranchIdx = dayCycle % 12;
 
-  // 十二建除、日沖、煞方
   const jianChuIdx = (dayBranchIdx - monthBranchIdx + 12) % 12;
   const clashBranchIdx = (dayBranchIdx + 6) % 12;
   const shaDirections = ['煞南', '煞東', '煞北', '煞西'];
@@ -304,7 +301,6 @@ function getGanzhiInfo(year, month, day, hour = 12, minute = 0, advanceDayForLat
   };
 }
 
-// 計算十神
 function getTenGod(dayMasterIdx, targetStemIdx) {
   const dmEl = Math.floor(dayMasterIdx / 2);
   const tEl = Math.floor(targetStemIdx / 2);
@@ -317,7 +313,6 @@ function getTenGod(dayMasterIdx, targetStemIdx) {
   return samePolarity ? '偏印' : '正印';
 }
 
-// 依地支互動邏輯計算 12 生肖當日運勢與五方正色通關吉色
 function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
   const zEl = BRANCH_ELEMENTS[zodiacIdx];
   const dEl = BRANCH_ELEMENTS[dayBranchIdx];
@@ -337,10 +332,9 @@ function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
     ([2, 5, 8].includes(zodiacIdx) && [2, 5, 8].includes(dayBranchIdx) && zodiacIdx !== dayBranchIdx) ||
     ([1, 10, 7].includes(zodiacIdx) && [1, 10, 7].includes(dayBranchIdx) && zodiacIdx !== dayBranchIdx);
 
-  // 通關與生旺五行判定
-  const nourishEl = ELEMENT_ORDER[(zElIdx + 4) % 5]; // 生我者（印星通氣）
-  const outputEl = ELEMENT_ORDER[(zElIdx + 1) % 5];  // 我生者（食傷洩秀）
-  const bridgeEl = ELEMENT_ORDER[(dElIdx + 1) % 5];  // 化解日支剋衝之通關五行
+  const nourishEl = ELEMENT_ORDER[(zElIdx + 4) % 5];
+  const outputEl = ELEMENT_ORDER[(zElIdx + 1) % 5];
+  const bridgeEl = ELEMENT_ORDER[(dElIdx + 1) % 5];
 
   if (isSixHarmony) {
     return {
@@ -358,7 +352,7 @@ function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
       relation: '今日三合・合力成事',
       stars: '★★★★★',
       level: '上吉',
-      summary: `與日支形成三合局，團隊默契與外援運同步走強，原本卡關的事務容易出現轉機或得到有力建議。`,
+      summary: '與日支形成三合局，團隊默契與外援運同步走強，原本卡關的事務容易出現轉機或得到有力建議。',
       tip: '多聽取專業夥伴意見，適合簽約、企劃定案與人脈交流。',
       luckyEl: dEl,
       colorReason: `順應三合局之${dEl}氣場，放大今日順勢格局`,
@@ -369,7 +363,7 @@ function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
       relation: '今日正沖・以靜制動',
       stars: '★★☆☆☆',
       level: '宜慎',
-      summary: `與當日日支相沖，外在節奏變動較快、情緒易受旁人干擾，臨時狀況或計畫微調的機率偏高。`,
+      summary: '與當日日支相沖，外在節奏變動較快、情緒易受旁人干擾，臨時狀況或計畫微調的機率偏高。',
       tip: '重大簽約、遠行與大筆支出建議改日；凡事放慢半拍、留足緩衝時間即可平安過關。',
       luckyEl: bridgeEl,
       colorReason: `逢沖宜「通關化解」，以${bridgeEl}正色緩衝相沖氣機`,
@@ -411,7 +405,6 @@ function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
     };
   }
 
-  // 非刑沖合害，依五行生剋論氣機
   const diff = (dElIdx - zElIdx + 5) % 5;
   if (diff === 4) {
     return {
@@ -440,7 +433,7 @@ function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
       relation: '秀氣外發・展現才華',
       stars: '★★★★☆',
       level: '平吉',
-      summary: `氣場向外舒展流暢，表達力與靈感活躍，適合公開分享、撰寫內容、美化作品或社交聯誼。`,
+      summary: '氣場向外舒展流暢，表達力與靈感活躍，適合公開分享、撰寫內容、美化作品或社交聯誼。',
       tip: '留意體力分配與作息，避免過度操勞。',
       luckyEl: nourishEl,
       colorReason: `適量補益${nourishEl}正色，展現才華同時守住元氣`,
@@ -468,7 +461,6 @@ function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
   };
 }
 
-// 完整免費四柱八字與大運排盤
 function calculateFullBazi(year, month, day, shichenIdx, gender) {
   const sc = SHICHEN_OPTIONS[shichenIdx] || SHICHEN_OPTIONS[6];
   const gz = getGanzhiInfo(year, month, day, sc.hour, 30, sc.nextDay);
@@ -491,14 +483,12 @@ function calculateFullBazi(year, month, day, shichenIdx, gender) {
     hidden: BRANCH_HIDDEN[p.branchIdx],
   }));
 
-  // 統計原局八字明面五行分佈
   const counts = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
   pillars.forEach(p => {
     counts[p.stemEl] += 1;
     counts[p.branchEl] += 1;
   });
 
-  // 月令季節氣候初判
   const monthBranch = BRANCHES[gz.monthBranchIdx];
   let seasonClimate = '';
   if (['寅', '卯', '辰'].includes(monthBranch)) {
@@ -511,7 +501,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender) {
     seasonClimate = '生於冬季水冷金寒之令，氣機偏寒濕，重暖局調候與氣脈流通。';
   }
 
-  // 計算大運順逆與精準起運歲數（三天折合一年，一天折合四個月）
   const isYangYear = gz.yearStemIdx % 2 === 0;
   const isForward = (gender === 'male' && isYangYear) || (gender === 'female' && !isYangYear);
   const jieTerms = SOLAR_TERMS.filter(t => t.isJie);
@@ -562,15 +551,44 @@ function calculateFullBazi(year, month, day, shichenIdx, gender) {
   };
 }
 
-// 精簡金色線條圖示
+// 宣紙古銅金雕花線
+function AntiqueGoldDivider({ id }) {
+  return (
+    <svg viewBox="0 0 320 24" width="250" height="19" fill="none" aria-hidden="true" className="gold-divider-svg">
+      <defs>
+        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="320" y2="12">
+          <stop offset="0%" stopColor="#9A7234" stopOpacity="0.22" />
+          <stop offset="16%" stopColor="#9A7234" stopOpacity="0.88" />
+          <stop offset="50%" stopColor="#7A541C" stopOpacity="1" />
+          <stop offset="84%" stopColor="#9A7234" stopOpacity="0.88" />
+          <stop offset="100%" stopColor="#9A7234" stopOpacity="0.22" />
+        </linearGradient>
+      </defs>
+      <polygon points="4,12 11,9.6 18,12 11,14.4" fill={`url(#${id})`} />
+      <polygon points="17,11.4 114,11.2 114,12.8 17,12.6" fill={`url(#${id})`} />
+      <polygon points="114,12 118.5,10 123,12 118.5,14" fill="#8C621E" />
+      <path d="M123,12 C128.5,12 132,6.8 140,8.2 M123,12 C128.5,12 132,17.2 140,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
+      <polygon points="160,2.5 180,12 160,21.5 140,12" stroke={`url(#${id})`} strokeWidth="1.25" strokeLinejoin="round" />
+      <path d="M150,7.25 L170,16.75 M170,7.25 L150,16.75" stroke={`url(#${id})`} strokeWidth="0.95" />
+      <polygon points="160,6.2 172,12 160,17.8 148,12" stroke="#8C621E" strokeWidth="1" strokeLinejoin="round" />
+      <polygon points="160,9.4 164.8,12 160,14.6 155.2,12" fill="#9A3426" />
+      <path d="M197,12 C191.5,12 188,6.8 180,8.2 M197,12 C191.5,12 188,17.2 180,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
+      <polygon points="197,12 201.5,10 206,12 201.5,14" fill="#8C621E" />
+      <polygon points="206,11.2 303,11.4 303,12.6 206,12.8" fill={`url(#${id})`} />
+      <polygon points="302,12 309,9.6 316,12 309,14.4" fill={`url(#${id})`} />
+    </svg>
+  );
+}
+
+// 精簡古銅線條圖示
 function ServiceIcon({ type }) {
   const props = {
     width: 16,
     height: 16,
     viewBox: '0 0 24 24',
     fill: 'none',
-    stroke: 'var(--gold)',
-    strokeWidth: '1.8',
+    stroke: '#8C621E',
+    strokeWidth: '1.9',
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     style: { flexShrink: 0 },
@@ -599,57 +617,25 @@ function ServiceIcon({ type }) {
   return <svg {...props}><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" /><line x1="12" y1="2" x2="12" y2="22" /></svg>;
 }
 
-function WidgetGoldDivider({ id }) {
-  return (
-    <svg viewBox="0 0 320 24" width="260" height="20" fill="none" aria-hidden="true" className="gold-divider-svg">
-      <defs>
-        <linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="12" x2="320" y2="12">
-          <stop offset="0%" stopColor="#a87e31" stopOpacity="0.35" />
-          <stop offset="14%" stopColor="#d8b260" stopOpacity="0.95" />
-          <stop offset="50%" stopColor="#f6e4b6" stopOpacity="1" />
-          <stop offset="86%" stopColor="#d8b260" stopOpacity="0.95" />
-          <stop offset="100%" stopColor="#a87e31" stopOpacity="0.35" />
-        </linearGradient>
-      </defs>
-      <polygon points="4,12 11,9.6 18,12 11,14.4" fill={`url(#${id})`} />
-      <polygon points="17,11.4 114,11.15 114,12.85 17,12.6" fill={`url(#${id})`} />
-      <polygon points="114,12 118.5,10 123,12 118.5,14" fill="#f3e0b0" />
-      <path d="M123,12 C128.5,12 132,6.8 140,8.2 M123,12 C128.5,12 132,17.2 140,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
-      <polygon points="160,2.5 180,12 160,21.5 140,12" stroke={`url(#${id})`} strokeWidth="1.25" strokeLinejoin="round" />
-      <path d="M150,7.25 L170,16.75 M170,7.25 L150,16.75" stroke={`url(#${id})`} strokeWidth="0.95" />
-      <polygon points="160,6.2 172,12 160,17.8 148,12" stroke="#f6e4b6" strokeWidth="1" strokeLinejoin="round" />
-      <polygon points="160,9.4 164.8,12 160,14.6 155.2,12" fill="#f6e4b6" />
-      <path d="M197,12 C191.5,12 188,6.8 180,8.2 M197,12 C191.5,12 188,17.2 180,15.8" stroke={`url(#${id})`} strokeWidth="1.15" strokeLinecap="round" />
-      <polygon points="197,12 201.5,10 206,12 201.5,14" fill="#f3e0b0" />
-      <polygon points="206,11.15 303,11.4 303,12.6 206,12.85" fill={`url(#${id})`} />
-      <polygon points="302,12 309,9.6 316,12 309,14.4" fill={`url(#${id})`} />
-    </svg>
-  );
-}
-
-export default function CalendarBaziWidget({ onAddService, standalone = false }) {
+// =====================================================================
+// 元件一：免費正統萬年曆、每日生肖運勢與免費四柱排盤（置於創立初衷下方）
+// =====================================================================
+export default function CalendarBaziWidget({ onBaziCalculated, standalone = false }) {
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'bazi'
+  const [activeTab, setActiveTab] = useState('calendar');
 
-  // 萬年曆狀態
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth, setViewMonth] = useState(12);
   const [selectedDay, setSelectedDay] = useState(24);
   const [showFullMonth, setShowFullMonth] = useState(standalone);
   const [selectedZodiac, setSelectedZodiac] = useState(null);
 
-  // 免費四柱八字排盤狀態
   const [bYear, setBYear] = useState(1990);
   const [bMonth, setBMonth] = useState(6);
   const [bDay, setBDay] = useState(15);
   const [bShichen, setBShichen] = useState(6);
   const [bGender, setBGender] = useState('female');
   const [baziResult, setBaziResult] = useState(null);
-
-  // 數字占卜問事輸入狀態
-  const [divQuestion, setDivQuestion] = useState('');
-  const [divNumbers, setDivNumbers] = useState('');
-  const [showPaidGuide, setShowPaidGuide] = useState(false);
 
   useEffect(() => {
     const now = new Date();
@@ -732,40 +718,26 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
     setBDay(safeDay);
     const res = calculateFullBazi(Number(bYear), Number(bMonth), safeDay, Number(bShichen), bGender);
     setBaziResult(res);
+    if (onBaziCalculated) {
+      onBaziCalculated(res);
+    }
   };
 
-  const handleBuyPaidService = (svc, e) => {
-    let remarkSnippet = '';
-    if (svc.isDivination) {
-      const q = divQuestion.trim();
-      const n = divNumbers.trim();
-      if (q || n) {
-        remarkSnippet = `【數字占卜問事】問事：${q || '（請於備註補充）'}｜數字：${n || '（請於備註補充）'}`;
-      } else {
-        remarkSnippet = '【數字占卜問事】問事內容：____ ｜ 數字（一組或長串皆可）：____';
-      }
-    } else if (baziResult) {
-      remarkSnippet = `【${svc.name}】${baziResult.summaryLine}`;
-    } else {
-      remarkSnippet = `【${svc.name}】生辰：國曆____年__月__日 __時（男/女）`;
-    }
-
-    if (onAddService) {
-      onAddService(svc.name, svc.price, svc.id, remarkSnippet, e);
-    }
+  const scrollToPaidServices = () => {
+    document.getElementById('metaphysics-services')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
   const copyShareUrl = () => {
     if (typeof window === 'undefined') return;
     const url = window.location.origin + '/calendar';
     navigator.clipboard.writeText(url);
-    alert('已複製「品心美學・萬年曆與免費八字排盤」專屬分享連結！');
+    alert('已複製「品心美學・萬年曆與免費四柱排盤」專屬分享連結！');
   };
 
   const daysInBirthMonth = new Date(bYear, bMonth, 0).getDate();
 
   return (
-    <section id="calendar-bazi" className="notice-box cb-section" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '28px', padding: '20px 16px' }}>
+    <section id="calendar-bazi" className="notice-box cb-section" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '26px', padding: '20px 16px' }}>
       <style jsx>{`
         .cb-tabs {
           display: grid;
@@ -776,25 +748,27 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
         .cb-tab-btn {
           padding: 10px 6px;
           border-radius: 9px;
-          background: #140e0a !important;
-          border: 1.25px solid rgba(206, 166, 88, 0.38) !important;
-          color: var(--gold-edge) !important;
-          font-size: clamp(12px, 3.2vw, 13.5px);
+          background: #F4EDE1 !important;
+          border: 1.25px solid rgba(140, 106, 62, 0.42) !important;
+          color: #2B1F17 !important;
+          font-size: clamp(13px, 3.6vw, 15px);
           font-weight: 700;
-          letter-spacing: 0.5px;
+          letter-spacing: 1px;
+          white-space: nowrap;
           cursor: pointer;
           transition: 0.2s;
         }
         .cb-tab-btn.active {
-          background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
-          color: #120d0b !important;
-          border-color: #f2dca2 !important;
+          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
+          color: #FCF7EE !important;
+          border-color: #A87C32 !important;
+          box-shadow: 0 3px 10px rgba(58, 40, 29, 0.22);
         }
         .cb-panel {
-          background: #140e0a;
-          border: 1px solid rgba(206, 166, 88, 0.34);
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.3);
           border-radius: 10px;
-          padding: 14px 12px;
+          padding: 15px 12px;
           margin-bottom: 14px;
         }
         .cb-date-hero {
@@ -804,28 +778,29 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           text-align: center;
           gap: 6px;
           padding-bottom: 12px;
-          border-bottom: 1px dashed rgba(206, 166, 88, 0.26);
+          border-bottom: 1px dashed rgba(140, 106, 62, 0.32);
         }
         .cb-solar-big {
-          font-size: 1.15rem;
+          font-size: 1.16rem;
           font-weight: 700;
-          color: var(--gold-bright);
-          letter-spacing: 1px;
+          color: #1A1816;
+          letter-spacing: 0.8px;
         }
         .cb-lunar-line {
-          font-size: 0.85rem;
-          color: var(--gold-l);
-          font-weight: 600;
+          font-size: 0.9rem;
+          color: #4A3528;
+          font-weight: 700;
         }
         .cb-term-badge {
           display: inline-block;
-          margin-left: 6px;
-          padding: 1px 7px;
+          margin-left: 7px;
+          padding: 1px 8px;
           border-radius: 10px;
-          background: rgba(207, 165, 80, 0.2);
-          border: 1px solid var(--gold);
-          color: var(--gold-bright);
+          background: #9A3426;
+          color: #FCF9F3;
           font-size: 0.72rem;
+          font-weight: 700;
+          vertical-align: middle;
         }
         .cb-pillar-row {
           display: grid;
@@ -834,26 +809,27 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           margin: 12px 0;
         }
         .cb-pillar-box {
-          background: #1c1512;
-          border: 1px solid rgba(206, 166, 88, 0.32);
+          background: #FCF9F3;
+          border: 1px solid rgba(140, 106, 62, 0.32);
           border-radius: 8px;
-          padding: 8px 4px;
+          padding: 9px 4px;
           text-align: center;
         }
         .cb-pillar-label {
-          font-size: 0.68rem;
-          color: var(--text-muted);
+          font-size: 0.7rem;
+          color: #4A443F;
           margin-bottom: 2px;
         }
         .cb-pillar-val {
-          font-size: 1.05rem;
+          font-size: 1.12rem;
           font-weight: 700;
-          color: var(--gold-bright);
+          color: #1A1816;
           letter-spacing: 1.5px;
         }
         .cb-pillar-sub {
-          font-size: 0.67rem;
-          color: var(--gold-edge);
+          font-size: 0.7rem;
+          color: #855E1E;
+          font-weight: 600;
           margin-top: 2px;
         }
         .cb-meta-bar {
@@ -864,40 +840,41 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           margin-bottom: 10px;
         }
         .cb-chip {
-          background: #1c1512;
-          border: 1px solid rgba(206, 166, 88, 0.28);
+          background: #FCF9F3;
+          border: 1px solid rgba(140, 106, 62, 0.32);
           border-radius: 14px;
           padding: 3px 10px;
-          font-size: 0.73rem;
-          color: var(--text);
+          font-size: 0.76rem;
+          color: #1A1816;
         }
         .cb-yiji-box {
           display: grid;
           grid-template-columns: 1fr;
           gap: 6px;
-          font-size: 0.77rem;
-          line-height: 1.6;
-          background: #1b130f;
+          font-size: 0.81rem;
+          line-height: 1.65;
+          background: #FCF9F3;
           border-radius: 8px;
-          padding: 9px 10px;
-          border: 1px solid rgba(206, 166, 88, 0.2);
+          padding: 10px 11px;
+          border: 1px solid rgba(140, 106, 62, 0.25);
+          color: #1A1816;
         }
         .cb-cal-toolbar {
           display: flex;
           justify-content: space-between;
           align-items: center;
           gap: 6px;
-          margin: 12px 0 8px 0;
+          margin: 12px 0 6px 0;
           flex-wrap: wrap;
         }
         .cb-cal-btn {
-          padding: 5px 10px;
-          border-radius: 14px;
-          background: #1c1512 !important;
-          border: 1px solid var(--gold) !important;
-          color: var(--gold-bright) !important;
-          font-size: 0.73rem;
-          font-weight: 600;
+          padding: 6px 12px;
+          border-radius: 15px;
+          background: #FCF9F3 !important;
+          border: 1.25px solid #9A7234 !important;
+          color: #2B1F17 !important;
+          font-size: 0.76rem;
+          font-weight: 700;
           cursor: pointer;
         }
         .cb-cal-grid {
@@ -908,14 +885,14 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
         }
         .cb-cal-head {
           text-align: center;
-          font-size: 0.7rem;
-          color: var(--gold-edge);
+          font-size: 0.74rem;
+          color: #4A3528;
           padding: 4px 0;
           font-weight: 700;
         }
         .cb-cal-cell {
-          background: #1b130f !important;
-          border: 1px solid rgba(206, 166, 88, 0.16) !important;
+          background: #FCF9F3 !important;
+          border: 1px solid rgba(140, 106, 62, 0.22) !important;
           border-radius: 7px;
           padding: 5px 2px;
           text-align: center;
@@ -924,31 +901,31 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          min-height: 44px;
+          min-height: 45px;
         }
         .cb-cal-cell.selected {
-          background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
-          border-color: #f2dca2 !important;
+          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
+          border-color: #A87C32 !important;
         }
         .cb-cal-cell.selected .cb-day-num,
         .cb-cal-cell.selected .cb-day-sub {
-          color: #120d0b !important;
+          color: #FCF7EE !important;
         }
         .cb-day-num {
-          font-size: 0.82rem;
+          font-size: 0.85rem;
           font-weight: 700;
-          color: var(--text);
+          color: #1A1816;
           line-height: 1.15;
         }
         .cb-day-sub {
-          font-size: 0.6rem;
-          color: var(--text-muted);
+          font-size: 0.62rem;
+          color: #4A443F;
           line-height: 1.15;
           margin-top: 2px;
           white-space: nowrap;
         }
         .cb-day-sub.term {
-          color: var(--gold-bright);
+          color: #9A3426;
           font-weight: 700;
         }
         .cb-zodiac-grid {
@@ -965,11 +942,11 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
         .cb-zodiac-btn {
           padding: 8px 4px;
           border-radius: 8px;
-          background: #1c1512 !important;
-          border: 1px solid rgba(206, 166, 88, 0.3) !important;
-          color: var(--text) !important;
-          font-size: 0.78rem;
-          font-weight: 600;
+          background: #FCF9F3 !important;
+          border: 1px solid rgba(140, 106, 62, 0.35) !important;
+          color: #1A1816 !important;
+          font-size: 0.81rem;
+          font-weight: 700;
           cursor: pointer;
           display: flex;
           flex-direction: column;
@@ -977,29 +954,30 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           gap: 2px;
         }
         .cb-zodiac-btn.active {
-          background: linear-gradient(135deg, #ebd296 0%, #c99c42 52%, #9e7426 100%) !important;
-          color: #120d0b !important;
-          border-color: #f2dca2 !important;
+          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
+          color: #FCF7EE !important;
+          border-color: #A87C32 !important;
         }
         .cb-fortune-card {
           margin-top: 12px;
-          background: linear-gradient(155deg, #221712 0%, #150f0c 100%);
-          border: 1.25px solid rgba(212, 172, 84, 0.58);
+          background: #FCF9F3;
+          border: 1.25px solid rgba(168, 124, 50, 0.58);
           border-radius: 10px;
-          padding: 13px 12px;
-          font-size: 0.8rem;
-          line-height: 1.75;
+          padding: 14px 13px;
+          font-size: 0.84rem;
+          line-height: 1.78;
+          color: #1A1816;
         }
         .cb-color-pill {
           display: inline-flex;
           align-items: center;
           gap: 6px;
-          background: #120d0b;
-          border: 1px solid rgba(206, 166, 88, 0.36);
+          background: #F4EDE1;
+          border: 1px solid rgba(140, 106, 62, 0.42);
           border-radius: 14px;
           padding: 3px 10px;
-          font-size: 0.75rem;
-          color: var(--gold-bright);
+          font-size: 0.78rem;
+          color: #2B1F17;
           font-weight: 700;
         }
         .cb-form-grid {
@@ -1011,11 +989,12 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
         .cb-select {
           width: 100%;
           padding: 9px 8px;
-          background: #120d0b !important;
-          border: 1px solid rgba(206, 166, 88, 0.38);
-          color: #e8cfa0 !important;
+          background: #FFFDF9 !important;
+          border: 1px solid rgba(140, 106, 62, 0.45);
+          color: #1A1816 !important;
           border-radius: 7px;
-          font-size: 0.82rem;
+          font-size: 0.85rem;
+          font-weight: 600;
         }
         .cb-bazi-four {
           display: grid;
@@ -1024,15 +1003,15 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           margin: 12px 0;
         }
         .cb-bazi-col {
-          background: #1c1512;
-          border: 1px solid rgba(206, 166, 88, 0.35);
+          background: #FCF9F3;
+          border: 1px solid rgba(140, 106, 62, 0.35);
           border-radius: 8px;
-          padding: 8px 4px;
+          padding: 9px 4px;
           text-align: center;
         }
         .cb-bazi-col.dm {
-          border-color: var(--gold-bright);
-          box-shadow: inset 0 0 0 1px rgba(242, 220, 162, 0.28);
+          border: 1.5px solid #9A3426;
+          background: #FFFBF4;
         }
         .cb-dayun-row {
           display: grid;
@@ -1046,12 +1025,12 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           }
         }
         .cb-dayun-box {
-          background: #1b130f;
-          border: 1px solid rgba(206, 166, 88, 0.25);
+          background: #FCF9F3;
+          border: 1px solid rgba(140, 106, 62, 0.28);
           border-radius: 7px;
           padding: 6px 2px;
           text-align: center;
-          font-size: 0.72rem;
+          font-size: 0.74rem;
         }
         .cb-el-bars {
           display: grid;
@@ -1060,30 +1039,17 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           margin: 10px 0;
         }
         .cb-el-chip {
-          background: #1b130f;
-          border: 1px solid rgba(206, 166, 88, 0.24);
+          background: #FCF9F3;
+          border: 1px solid rgba(140, 106, 62, 0.28);
           border-radius: 7px;
           padding: 6px 2px;
           text-align: center;
-          font-size: 0.73rem;
-        }
-        .cb-div-box {
-          background: linear-gradient(155deg, #211712 0%, #150f0c 100%);
-          border: 1px solid rgba(212, 172, 84, 0.45);
-          border-radius: 9px;
-          padding: 12px;
-          margin: 12px 0 14px 0;
-        }
-        .cb-paid-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 10px;
-          margin-top: 10px;
+          font-size: 0.76rem;
         }
         .cb-share-bar {
           margin-top: 14px;
           padding-top: 12px;
-          border-top: 1px dashed rgba(206, 166, 88, 0.26);
+          border-top: 1px dashed rgba(140, 106, 62, 0.3);
           display: flex;
           flex-wrap: wrap;
           gap: 8px;
@@ -1092,29 +1058,29 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
       `}</style>
 
       <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
-        <h3 className="banner-title gold-grad-text">正統萬年曆與四柱排盤</h3>
-        <WidgetGoldDivider id={standalone ? 'div-cb-page' : 'div-cb-home'} />
-        <p className="banner-sub">天文曆法 ・ 每日運勢 ・ 八字測算</p>
+        <h3 className="banner-title">正統萬年曆與四柱排盤</h3>
+        <AntiqueGoldDivider id={standalone ? 'div-cb-page' : 'div-cb-home'} />
+        <p className="banner-sub">天文曆法 ・ 每日運勢 ・ 免費排盤</p>
         <p className="banner-desc banner-desc-center">
-          嚴格依循<strong style={{ color: 'var(--gold-edge)' }}>立春換年、十二節氣換月與儒略日精算</strong>，絕非坊間亂數拼湊；免費查詢每日宜忌、生肖通關吉色與四柱原局，並可一鍵預約深度批算與正統擇日。
+          嚴格依循<strong style={{ color: '#4A3528' }}>立春換年、十二節氣換月與儒略日精算</strong>，絕非坊間亂數拼湊；免費查詢每日宜忌、生肖通關吉色與四柱八字原局。
         </p>
       </div>
 
-      {/* 雙核心頁籤切換 */}
+      {/* 簡約單行雙頁籤 */}
       <div className="cb-tabs" role="tablist">
         <button
           type="button"
           className={`cb-tab-btn${activeTab === 'calendar' ? ' active' : ''}`}
           onClick={() => setActiveTab('calendar')}
         >
-          📅 萬年曆・每日生肖運勢
+          萬年曆與運勢
         </button>
         <button
           type="button"
           className={`cb-tab-btn${activeTab === 'bazi' ? ' active' : ''}`}
           onClick={() => setActiveTab('bazi')}
         >
-          🔮 免費四柱排盤・八大測算
+          免費四柱排盤
         </button>
       </div>
 
@@ -1151,31 +1117,31 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
             </div>
 
             <div className="cb-meta-bar">
-              <span className="cb-chip"><strong style={{ color: 'var(--gold-edge)' }}>建除：</strong>{dayInfo.jianChu.name}日（{dayInfo.jianChu.tag}）</span>
-              <span className="cb-chip"><strong style={{ color: 'var(--gold-edge)' }}>日沖：</strong>沖{dayInfo.clashZodiac}（{dayInfo.clashBranch}）</span>
-              <span className="cb-chip"><strong style={{ color: 'var(--gold-edge)' }}>方位：</strong>{dayInfo.shaDir}</span>
+              <span className="cb-chip"><strong style={{ color: '#855E1E' }}>建除：</strong>{dayInfo.jianChu.name}日（{dayInfo.jianChu.tag}）</span>
+              <span className="cb-chip"><strong style={{ color: '#855E1E' }}>日沖：</strong>沖{dayInfo.clashZodiac}（{dayInfo.clashBranch}）</span>
+              <span className="cb-chip"><strong style={{ color: '#855E1E' }}>方位：</strong>{dayInfo.shaDir}</span>
             </div>
 
             <div className="cb-yiji-box">
-              <div><strong style={{ color: '#8ac997' }}>【宜】</strong>{dayInfo.jianChu.yi}</div>
-              <div><strong style={{ color: '#e08b7b' }}>【忌】</strong>{dayInfo.jianChu.ji}</div>
+              <div><strong style={{ color: '#24613B' }}>【宜】</strong>{dayInfo.jianChu.yi}</div>
+              <div><strong style={{ color: '#9A3426' }}>【忌】</strong>{dayInfo.jianChu.ji}</div>
             </div>
 
             <div className="cb-cal-toolbar">
               <button type="button" className="cb-cal-btn" onClick={() => setShowFullMonth(prev => !prev)}>
-                {showFullMonth ? '收合完整月曆 ▴' : '📆 展開萬年曆切換任意日期 ▾'}
+                {showFullMonth ? '收合完整月曆 ▴' : '展開萬年曆切換任意日期 ▾'}
               </button>
               <button type="button" className="cb-cal-btn" onClick={handleJumpToday}>回到今日</button>
             </div>
 
             {showFullMonth && (
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px', marginTop: '8px' }}>
                   <button type="button" className="cb-cal-btn" onClick={handlePrevMonth}>◀ 上月</button>
                   <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                     <select
                       className="cb-select"
-                      style={{ width: 'auto', padding: '4px 8px', fontSize: '0.76rem' }}
+                      style={{ width: 'auto', padding: '5px 8px', fontSize: '0.79rem' }}
                       value={viewYear}
                       onChange={(e) => { setViewYear(Number(e.target.value)); setSelectedDay(1); }}
                     >
@@ -1185,7 +1151,7 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
                     </select>
                     <select
                       className="cb-select"
-                      style={{ width: 'auto', padding: '4px 8px', fontSize: '0.76rem' }}
+                      style={{ width: 'auto', padding: '5px 8px', fontSize: '0.79rem' }}
                       value={viewMonth}
                       onChange={(e) => { setViewMonth(Number(e.target.value)); setSelectedDay(1); }}
                     >
@@ -1222,12 +1188,12 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
           {/* 十二生肖每日運勢 */}
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-              <h4 style={{ color: 'var(--gold-bright)', fontSize: '0.92rem', margin: 0 }}>
-                🐾 {viewMonth}/{selectedDay} 十二生肖每日運勢
+              <h4 style={{ color: '#2B1F17', fontSize: '0.96rem', fontWeight: 700, margin: 0 }}>
+                {viewMonth}/{selectedDay} 十二生肖每日運勢
               </h4>
-              <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>點擊生肖查看</span>
+              <span style={{ fontSize: '0.74rem', color: '#4A443F' }}>點擊生肖查看</span>
             </div>
-            <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '6px' }}>
+            <p style={{ fontSize: '0.78rem', color: '#4A443F', marginBottom: '6px' }}>
               依當日「{dayInfo.dayPillar}日」地支六合、三合、刑沖害與五行通關邏輯即時推演：
             </p>
 
@@ -1240,7 +1206,7 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
                   onClick={() => setSelectedZodiac(selectedZodiac === idx ? null : idx)}
                 >
                   <span>生肖{z}</span>
-                  <span style={{ fontSize: '0.64rem', opacity: 0.78 }}>{BRANCHES[idx]}・{BRANCH_ELEMENTS[idx]}</span>
+                  <span style={{ fontSize: '0.66rem', opacity: 0.8 }}>{BRANCHES[idx]}・{BRANCH_ELEMENTS[idx]}</span>
                 </button>
               ))}
             </div>
@@ -1248,27 +1214,27 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
             {selectedZodiac !== null && selectedZodiacFortune && (
               <div className="cb-fortune-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
-                  <strong style={{ color: 'var(--gold-bright)', fontSize: '0.93rem' }}>
+                  <strong style={{ color: '#2B1F17', fontSize: '0.95rem' }}>
                     生肖{ZODIACS[selectedZodiac]}｜{selectedZodiacFortune.relation}
                   </strong>
-                  <span style={{ color: 'var(--gold-edge)', fontSize: '0.82rem', fontWeight: 700 }}>
+                  <span style={{ color: '#9A3426', fontSize: '0.84rem', fontWeight: 700 }}>
                     {selectedZodiacFortune.stars}（{selectedZodiacFortune.level}）
                   </span>
                 </div>
-                <p style={{ margin: '0 0 6px 0', color: 'var(--text)' }}>{selectedZodiacFortune.summary}</p>
-                <p style={{ margin: '0 0 9px 0', color: 'var(--gold-l)', fontSize: '0.78rem' }}>
-                  <strong style={{ color: 'var(--gold-edge)' }}>行動建議：</strong>{selectedZodiacFortune.tip}
+                <p style={{ margin: '0 0 6px 0', color: '#1A1816' }}>{selectedZodiacFortune.summary}</p>
+                <p style={{ margin: '0 0 9px 0', color: '#2B1F17', fontSize: '0.82rem' }}>
+                  <strong style={{ color: '#855E1E' }}>行動建議：</strong>{selectedZodiacFortune.tip}
                 </p>
-                <div style={{ borderTop: '1px dashed rgba(206, 166, 88, 0.25)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                <div style={{ borderTop: '1px dashed rgba(140, 106, 62, 0.32)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <span style={{ fontSize: '0.76rem', color: 'var(--text-muted)' }}>今日五行通關吉色：</span>
+                    <span style={{ fontSize: '0.79rem', color: '#4A443F', fontWeight: 600 }}>今日五行通關吉色：</span>
                     <span className="cb-color-pill">
-                      <span style={{ width: '10px', height: '10px', borderRadius: '50%', background: FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].hex, border: '1px solid rgba(255,255,255,0.4)' }} />
+                      <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].hex, border: '1px solid rgba(0,0,0,0.22)' }} />
                       {FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].name}
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.73rem', color: 'var(--text-muted)' }}>
-                    {selectedZodiacFortune.colorReason}（{FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].desc}）。想確認個人本命終身生旺吉色，歡迎切換至「免費四柱排盤」或預約深度批算。
+                  <div style={{ fontSize: '0.77rem', color: '#4A443F' }}>
+                    {selectedZodiacFortune.colorReason}（{FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].desc}）。想確認個人本命終身生旺吉色，可切換至「免費四柱排盤」或預約下方深度批算。
                   </div>
                 </div>
               </div>
@@ -1277,197 +1243,276 @@ export default function CalendarBaziWidget({ onAddService, standalone = false })
         </div>
       )}
 
-      {/* 分頁二：免費四柱八字排盤＋八大測算與擇日 */}
+      {/* 分頁二：免費四柱八字排盤 */}
       {activeTab === 'bazi' && (
-        <div>
-          {/* 免費自動排盤表單 */}
-          <form className="cb-panel" onSubmit={handleRunBazi}>
-            <h4 style={{ color: 'var(--gold-bright)', fontSize: '0.92rem', marginBottom: '4px' }}>
-              📜 免費正統四柱八字排盤
-            </h4>
-            <p style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginBottom: '10px' }}>
-              輸入國曆出生年月日與時辰，立即排盤；選購下方任一八字服務時，系統會自動將您的生辰帶入結帳備註。
-            </p>
+        <form className="cb-panel" style={{ marginBottom: 0 }} onSubmit={handleRunBazi}>
+          <h4 style={{ color: '#2B1F17', fontSize: '0.96rem', fontWeight: 700, marginBottom: '4px' }}>
+            免費正統四柱八字排盤
+          </h4>
+          <p style={{ fontSize: '0.78rem', color: '#4A443F', marginBottom: '10px' }}>
+            輸入國曆出生年月日與時辰，立即排盤；選購下方八字批算或擇日服務時，系統會自動帶入您的生辰。
+          </p>
 
-            <div className="cb-form-grid">
-              <select className="cb-select" value={bYear} onChange={(e) => setBYear(Number(e.target.value))}>
-                {Array.from({ length: 110 }, (_, i) => 2026 - i).map(y => (
-                  <option key={y} value={y}>{y} 年</option>
-                ))}
-              </select>
-              <select className="cb-select" value={bMonth} onChange={(e) => setBMonth(Number(e.target.value))}>
-                {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-                  <option key={m} value={m}>{m} 月</option>
-                ))}
-              </select>
-              <select className="cb-select" value={Math.min(bDay, daysInBirthMonth)} onChange={(e) => setBDay(Number(e.target.value))}>
-                {Array.from({ length: daysInBirthMonth }, (_, i) => i + 1).map(d => (
-                  <option key={d} value={d}>{d} 日</option>
-                ))}
-              </select>
-            </div>
+          <div className="cb-form-grid">
+            <select className="cb-select" value={bYear} onChange={(e) => setBYear(Number(e.target.value))}>
+              {Array.from({ length: 110 }, (_, i) => 2026 - i).map(y => (
+                <option key={y} value={y}>{y} 年</option>
+              ))}
+            </select>
+            <select className="cb-select" value={bMonth} onChange={(e) => setBMonth(Number(e.target.value))}>
+              {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                <option key={m} value={m}>{m} 月</option>
+              ))}
+            </select>
+            <select className="cb-select" value={Math.min(bDay, daysInBirthMonth)} onChange={(e) => setBDay(Number(e.target.value))}>
+              {Array.from({ length: daysInBirthMonth }, (_, i) => i + 1).map(d => (
+                <option key={d} value={d}>{d} 日</option>
+              ))}
+            </select>
+          </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '7px', marginBottom: '10px' }}>
-              <select className="cb-select" value={bShichen} onChange={(e) => setBShichen(Number(e.target.value))}>
-                {SHICHEN_OPTIONS.map((opt, idx) => (
-                  <option key={opt.label} value={idx}>{opt.label}</option>
-                ))}
-              </select>
-              <select className="cb-select" value={bGender} onChange={(e) => setBGender(e.target.value)}>
-                <option value="female">女命（坤造）</option>
-                <option value="male">男命（乾造）</option>
-              </select>
-            </div>
+          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '7px', marginBottom: '10px' }}>
+            <select className="cb-select" value={bShichen} onChange={(e) => setBShichen(Number(e.target.value))}>
+              {SHICHEN_OPTIONS.map((opt, idx) => (
+                <option key={opt.label} value={idx}>{opt.label}</option>
+              ))}
+            </select>
+            <select className="cb-select" value={bGender} onChange={(e) => setBGender(e.target.value)}>
+              <option value="female">女命（坤造）</option>
+              <option value="male">男命（乾造）</option>
+            </select>
+          </div>
 
-            <button type="submit" className="btn-art-buy">立即免費排出四柱八字</button>
+          <button type="submit" className="btn-art-buy">立即免費排出四柱八字</button>
 
-            {baziResult && (
-              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed rgba(206, 166, 88, 0.3)' }}>
-                <div style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--gold-l)', marginBottom: '6px' }}>
-                  <strong>{bGender === 'male' ? '乾造（男）' : '坤造（女）'}</strong>｜屬{baziResult.zodiac}｜日主元神：<strong style={{ color: 'var(--gold-bright)' }}>{baziResult.dayMaster}（{baziResult.dayMasterEl}）</strong>
-                </div>
+          {baziResult && (
+            <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed rgba(140, 106, 62, 0.35)' }}>
+              <div style={{ textAlign: 'center', fontSize: '0.86rem', color: '#1A1816', marginBottom: '8px' }}>
+                <strong>{bGender === 'male' ? '乾造（男）' : '坤造（女）'}</strong>｜屬{baziResult.zodiac}｜日主元神：<strong style={{ color: '#9A3426' }}>{baziResult.dayMaster}（{baziResult.dayMasterEl}）</strong>
+              </div>
 
-                <div className="cb-bazi-four">
-                  {baziResult.pillars.map(p => (
-                    <div key={p.label} className={`cb-bazi-col${p.isDayMaster ? ' dm' : ''}`}>
-                      <div style={{ fontSize: '0.67rem', color: 'var(--text-muted)' }}>{p.label}</div>
-                      <div style={{ fontSize: '0.68rem', color: 'var(--gold-edge)', margin: '2px 0' }}>{p.tenGod}</div>
-                      <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--gold-bright)', lineHeight: 1.25 }}>{p.stem}</div>
-                      <div style={{ fontSize: '1.2rem', fontWeight: 700, color: '#e8cfa0', lineHeight: 1.25 }}>{p.branch}</div>
-                      <div style={{ fontSize: '0.64rem', color: 'var(--text-muted)', marginTop: '4px' }}>
-                        {p.stemEl} / {p.branchEl}
-                      </div>
-                      <div style={{ fontSize: '0.62rem', color: '#a39586', marginTop: '2px' }}>
-                        藏：{p.hidden.join(' ')}
-                      </div>
+              <div className="cb-bazi-four">
+                {baziResult.pillars.map(p => (
+                  <div key={p.label} className={`cb-bazi-col${p.isDayMaster ? ' dm' : ''}`}>
+                    <div style={{ fontSize: '0.7rem', color: '#4A443F' }}>{p.label}</div>
+                    <div style={{ fontSize: '0.72rem', color: p.isDayMaster ? '#9A3426' : '#855E1E', fontWeight: 700, margin: '2px 0' }}>{p.tenGod}</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#1A1816', lineHeight: 1.25 }}>{p.stem}</div>
+                    <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#2B1F17', lineHeight: 1.25 }}>{p.branch}</div>
+                    <div style={{ fontSize: '0.68rem', color: '#4A443F', marginTop: '4px' }}>
+                      {p.stemEl} / {p.branchEl}
                     </div>
-                  ))}
-                </div>
-
-                <div className="cb-el-bars">
-                  {ELEMENT_ORDER.map(el => (
-                    <div key={el} className="cb-el-chip">
-                      <div style={{ color: 'var(--gold-edge)', fontWeight: 700 }}>{el}</div>
-                      <div style={{ color: 'var(--text)' }}>{baziResult.counts[el]} 個</div>
+                    <div style={{ fontSize: '0.66rem', color: '#635A52', marginTop: '2px' }}>
+                      藏：{p.hidden.join(' ')}
                     </div>
-                  ))}
-                </div>
+                  </div>
+                ))}
+              </div>
 
-                <div style={{ fontSize: '0.76rem', color: 'var(--text)', background: '#1c1512', borderRadius: '7px', padding: '9px 10px', border: '1px solid rgba(206, 166, 88, 0.22)', marginBottom: '10px', lineHeight: 1.7 }}>
-                  <div><strong style={{ color: 'var(--gold-edge)' }}>月令氣候初判：</strong>{baziResult.seasonClimate}</div>
-                  <div style={{ marginTop: '4px', color: 'var(--text-muted)' }}>
-                    註：正統喜用神須合參月令寒暖燥濕、通關調候與地支刑沖會合，絕不可僅以表面五行缺什麼就補什麼；完整喜用吉色與格局詳批請選購下方服務。
+              <div className="cb-el-bars">
+                {ELEMENT_ORDER.map(el => (
+                  <div key={el} className="cb-el-chip">
+                    <div style={{ color: '#855E1E', fontWeight: 700 }}>{el}</div>
+                    <div style={{ color: '#1A1816', fontWeight: 600 }}>{baziResult.counts[el]} 個</div>
                   </div>
-                </div>
+                ))}
+              </div>
 
-                <div>
-                  <div style={{ fontSize: '0.74rem', color: 'var(--gold-edge)', fontWeight: 700 }}>
-                    大運走勢：{baziResult.startAgeText}
-                  </div>
-                  <div className="cb-dayun-row">
-                    {baziResult.dayunList.map((dy, idx) => (
-                      <div key={idx} className="cb-dayun-box">
-                        <div style={{ fontSize: '0.63rem', color: 'var(--text-muted)' }}>{dy.age}</div>
-                        <div style={{ fontSize: '0.84rem', fontWeight: 700, color: 'var(--gold-bright)', margin: '1px 0' }}>{dy.pillar}</div>
-                        <div style={{ fontSize: '0.62rem', color: 'var(--gold-edge)' }}>{dy.tenGod}</div>
-                        <div style={{ fontSize: '0.6rem', color: '#8a7e71' }}>{dy.year}</div>
-                      </div>
-                    ))}
-                  </div>
+              <div style={{ fontSize: '0.8rem', color: '#1A1816', background: '#FCF9F3', borderRadius: '8px', padding: '10px 11px', border: '1px solid rgba(140, 106, 62, 0.28)', marginBottom: '10px', lineHeight: 1.72 }}>
+                <div><strong style={{ color: '#855E1E' }}>月令氣候初判：</strong>{baziResult.seasonClimate}</div>
+                <div style={{ marginTop: '4px', color: '#4A443F', fontSize: '0.77rem' }}>
+                  註：正統喜用神須合參月令寒暖燥濕、通關調候與地支刑沖會合，絕不可僅以表面五行缺什麼就補什麼；完整喜用吉色與格局詳批，請點下方前往預約深度批算。
                 </div>
               </div>
-            )}
-          </form>
 
-          {/* 交付與發票說明展開鈕 */}
-          <button
-            type="button"
-            className="art-guide-toggle"
-            onClick={() => setShowPaidGuide(prev => !prev)}
-            aria-expanded={showPaidGuide}
-          >
-            <span>📌 深度批算、數字占卜與正統擇日交付／發票說明</span>
-            <span style={{ flexShrink: 0, color: 'var(--gold-bright)', fontSize: '0.75rem' }}>{showPaidGuide ? '收合 ▴' : '展開 ▾'}</span>
-          </button>
+              <div>
+                <div style={{ fontSize: '0.78rem', color: '#4A3528', fontWeight: 700 }}>
+                  大運走勢：{baziResult.startAgeText}
+                </div>
+                <div className="cb-dayun-row">
+                  {baziResult.dayunList.map((dy, idx) => (
+                    <div key={idx} className="cb-dayun-box">
+                      <div style={{ fontSize: '0.66rem', color: '#4A443F' }}>{dy.age}</div>
+                      <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#1A1816', margin: '1px 0' }}>{dy.pillar}</div>
+                      <div style={{ fontSize: '0.66rem', color: '#855E1E', fontWeight: 600 }}>{dy.tenGod}</div>
+                      <div style={{ fontSize: '0.64rem', color: '#635A52' }}>{dy.year}</div>
+                    </div>
+                  ))}
+                </div>
+              </div>
 
-          {showPaidGuide && (
-            <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '12px', fontSize: '0.78rem' }}>
-              <ul style={{ listStyle: 'none', paddingLeft: 0 }}>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>1. 交付與紙本發票：</strong>完成後以完整文字報告寄至信箱，或者可於結帳備註正確收件地址註明需要紙本寄件，均依法開立紙本統一發票寄出。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>2. 數字占卜問事填寫：</strong>請靜心默念單一具體問題，於下方或結帳備註填寫「想問什麼事」以及憑直覺想到的「一組數字或一長串數字皆可」。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>3. 擇日服務備註：</strong>選購「八字選開業吉日」請備註預計開業月份；選購「八字選婚嫁吉日」請備註男女雙方生辰、預計婚期與雙方父母生肖。</li>
-                <li><strong style={{ color: 'var(--gold-edge)' }}>4. 客製化服務聲明：</strong>所有批算、占卜與擇日均為依個人資料推演之客製化線上服務，屬《消費者保護法》例外商品類別，不適用 7 天鑑賞期。</li>
-              </ul>
+              <button
+                type="button"
+                className="btn-art-buy"
+                style={{ marginTop: '12px' }}
+                onClick={scrollToPaidServices}
+              >
+                已記錄生辰・前往選購八大深度批算與擇日 ↓
+              </button>
             </div>
           )}
-
-          {/* 數字占卜問事專屬填寫區 */}
-          <div className="cb-div-box">
-            <h4 style={{ color: 'var(--gold-bright)', fontSize: '0.88rem', marginBottom: '4px' }}>
-              🧭 數字占卜問事・專屬備註填寫（選購占卜時自動帶入購物車）
-            </h4>
-            <p style={{ fontSize: '0.73rem', color: 'var(--text-muted)', marginBottom: '8px', lineHeight: 1.6 }}>
-              靜心默念您想問的單一具體事項，填寫問題與直覺數字（一組數字或一長串數字皆可），再點擊下方「數字占卜問事」選購即可：
-            </p>
-            <input
-              type="text"
-              value={divQuestion}
-              onChange={(e) => setDivQuestion(e.target.value)}
-              placeholder="請備註想問什麼事（例如：今年轉換跑道合適嗎？）"
-              style={{ marginBottom: '7px' }}
-            />
-            <input
-              type="text"
-              value={divNumbers}
-              onChange={(e) => setDivNumbers(e.target.value)}
-              placeholder="請備註一組數字，或憑直覺輸入一長串數字皆可"
-              style={{ marginBottom: '0' }}
-            />
-          </div>
-
-          {/* 八大付費測算與擇日服務（2×4 對稱精品格） */}
-          <div style={{ fontSize: '0.76rem', color: 'var(--gold-l)', textAlign: 'center', marginBottom: '8px', lineHeight: 1.6 }}>
-            所有測算完成後以完整文字報告寄至信箱，或可備註正確收件地址選擇紙本寄件，均依法開立紙本發票寄出。
-          </div>
-
-          <div className="cb-paid-grid">
-            {PAID_SERVICES.map(svc => (
-              <div className="s-card" key={svc.id}>
-                <div>
-                  <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--gold-bright)', fontSize: '0.91rem', marginBottom: '5px' }}>
-                    <ServiceIcon type={svc.icon} />
-                    <span>{svc.name}</span>
-                  </h4>
-                  <div style={{ color: 'var(--gold-edge)', fontWeight: '700', fontSize: '0.94rem', marginBottom: '5px' }}>
-                    NT$ {svc.price.toLocaleString()}
-                  </div>
-                  <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>{svc.desc}</p>
-                </div>
-                <div className="art-btn-group">
-                  <button
-                    type="button"
-                    className="btn-art-buy"
-                    onClick={(e) => handleBuyPaidService(svc, e)}
-                  >
-                    選購｜${svc.price.toLocaleString()}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
+        </form>
       )}
 
       {/* 專屬宣傳分享按鈕列 */}
       <div className="cb-share-bar">
-        <button type="button" className="btn btn-o" onClick={copyShareUrl} style={{ fontSize: '0.76rem', padding: '7px 14px' }}>
-          🔗 複製萬年曆與八字排盤宣傳連結
+        <button type="button" className="btn btn-o" onClick={copyShareUrl} style={{ fontSize: '0.78rem', padding: '7px 14px' }}>
+          🔗 複製萬年曆與排盤宣傳連結
         </button>
         {!standalone && (
-          <a href="/calendar" className="btn btn-o" style={{ fontSize: '0.76rem', padding: '7px 14px', textDecoration: 'none' }}>
+          <a href="/calendar" className="btn btn-o" style={{ fontSize: '0.78rem', padding: '7px 14px', textDecoration: 'none' }}>
             ✨ 開啟獨立大畫面版本
           </a>
         )}
+      </div>
+    </section>
+  );
+}
+
+// =====================================================================
+// 元件二：八大付費測算、數字占卜與正統擇日（獨立置於四大數字配置正下方）
+// =====================================================================
+export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standalone = false }) {
+  const [divQuestion, setDivQuestion] = useState('');
+  const [divNumbers, setDivNumbers] = useState('');
+  const [showPaidGuide, setShowPaidGuide] = useState(false);
+
+  const handleBuyPaidService = (svc, e) => {
+    let remarkSnippet = '';
+    if (svc.isDivination) {
+      const q = divQuestion.trim();
+      const n = divNumbers.trim();
+      if (q || n) {
+        remarkSnippet = `【數字占卜問事】問事：${q || '（請於備註補充）'}｜數字：${n || '（請於備註補充）'}`;
+      } else {
+        remarkSnippet = '【數字占卜問事】問事內容：____ ｜ 數字（一組或長串皆可）：____';
+      }
+    } else if (baziSummary) {
+      remarkSnippet = `【${svc.name}】${baziSummary}`;
+    } else {
+      remarkSnippet = `【${svc.name}】生辰：國曆____年__月__日 __時（男/女）`;
+    }
+
+    if (onAddService) {
+      onAddService(svc.name, svc.price, svc.id, remarkSnippet, e);
+    }
+  };
+
+  return (
+    <section id="metaphysics-services" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '24px' : '28px' }}>
+      <style jsx>{`
+        .pm-div-box {
+          background: #FCF9F3;
+          border: 1.25px solid rgba(168, 124, 50, 0.5);
+          border-radius: 10px;
+          padding: 14px 13px;
+          margin: 12px 0 14px 0;
+          box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06);
+        }
+        .pm-bazi-badge {
+          background: #F3ECE0;
+          border: 1px solid rgba(168, 124, 50, 0.5);
+          border-radius: 8px;
+          padding: 9px 11px;
+          margin-bottom: 12px;
+          font-size: 0.78rem;
+          color: #2B1F17;
+          line-height: 1.6;
+        }
+        .pm-paid-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin-top: 10px;
+        }
+      `}</style>
+
+      <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
+        <h3 className="banner-title">八字批算・占卜與擇日</h3>
+        <AntiqueGoldDivider id={standalone ? 'div-pm-page' : 'div-pm-home'} />
+        <p className="banner-sub">正統推演 ・ 專屬批算 ・ 擇吉避煞</p>
+        <p className="banner-desc">
+          依循正統<strong style={{ color: '#4A3528' }}>月令氣候、寒暖燥濕、五行流通與地支刑沖會合</strong>深度推演，非坊間罐頭程式簡批。所有測算完成後以<strong style={{ color: '#4A3528' }}>完整文字報告寄至信箱</strong>，或者可於結帳備註正確收件地址註明需要<strong style={{ color: '#4A3528' }}>紙本寄件</strong>，並依法開立紙本發票寄出。
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className="art-guide-toggle"
+        onClick={() => setShowPaidGuide(prev => !prev)}
+        aria-expanded={showPaidGuide}
+      >
+        <span>📌 深度批算、數字占卜與正統擇日交付／發票說明</span>
+        <span style={{ flexShrink: 0, color: '#4A3528', fontSize: '0.78rem', fontWeight: 700 }}>{showPaidGuide ? '收合 ▴' : '展開 ▾'}</span>
+      </button>
+
+      {showPaidGuide && (
+        <div className="notice-box" style={{ marginTop: '-5px', marginBottom: '12px', fontSize: '0.82rem' }}>
+          <ul style={{ listStyle: 'none', paddingLeft: 0 }}>
+            <li><strong style={{ color: '#855E1E' }}>1. 交付方式與紙本發票：</strong>完成後以完整文字報告寄至您的電子信箱，或者備註正確收件地址註明需要紙本寄件，均依法開立紙本統一發票寄出。</li>
+            <li><strong style={{ color: '#855E1E' }}>2. 數字占卜問事填寫：</strong>請靜心默念單一具體問題，於下方或結帳備註填寫「想問什麼事」以及憑直覺想到的「一組數字或一長串數字皆可」。</li>
+            <li><strong style={{ color: '#855E1E' }}>3. 正統擇日備註：</strong>選購「八字選開業吉日」請備註預計開業月份；選購「八字選婚嫁吉日」請備註男女雙方生辰、預計婚期與雙方父母生肖。</li>
+            <li><strong style={{ color: '#855E1E' }}>4. 客製化服務聲明：</strong>所有批算、占卜與擇日均屬依個人資料推演之客製化線上服務，為《消費者保護法》例外商品類別，不適用 7 天鑑賞期。</li>
+          </ul>
+        </div>
+      )}
+
+      {baziSummary && (
+        <div className="pm-bazi-badge">
+          <strong style={{ color: '#24613B' }}>✓ 已自動記住您剛排出的生辰八字：</strong>
+          <span>{baziSummary}</span>
+          <div style={{ fontSize: '0.74rem', color: '#4A443F', marginTop: '2px' }}>點選下方任一八字批算或擇日服務時，會自動帶入結帳備註。</div>
+        </div>
+      )}
+
+      {/* 數字占卜問事專屬填寫區 */}
+      <div className="pm-div-box">
+        <h4 style={{ color: '#2B1F17', fontSize: '0.92rem', fontWeight: 700, marginBottom: '4px' }}>
+          數字占卜問事・專屬備註填寫（選購占卜自動帶入購物車）
+        </h4>
+        <p style={{ fontSize: '0.78rem', color: '#4A443F', marginBottom: '9px', lineHeight: 1.65 }}>
+          請靜心默念您想問的單一具體事項，填寫問題與數字（一組數字或一長串數字皆可），再點下方「數字占卜問事」選購即可：
+        </p>
+        <input
+          type="text"
+          value={divQuestion}
+          onChange={(e) => setDivQuestion(e.target.value)}
+          placeholder="請備註想問什麼事（例如：今年轉換跑道合適嗎？）"
+          style={{ marginBottom: '8px' }}
+        />
+        <input
+          type="text"
+          value={divNumbers}
+          onChange={(e) => setDivNumbers(e.target.value)}
+          placeholder="請備註一組數字，或憑直覺輸入一長串數字皆可"
+          style={{ marginBottom: '0' }}
+        />
+      </div>
+
+      {/* 八大付費測算與擇日服務（2×4 工整對稱） */}
+      <div className="pm-paid-grid">
+        {PAID_SERVICES.map(svc => (
+          <div className="s-card" key={svc.id}>
+            <div>
+              <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', fontSize: '0.93rem', fontWeight: 700, marginBottom: '5px' }}>
+                <ServiceIcon type={svc.icon} />
+                <span>{svc.name}</span>
+              </h4>
+              <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.98rem', marginBottom: '6px' }}>
+                NT$ {svc.price.toLocaleString()}
+              </div>
+              <p style={{ fontSize: '0.78rem', color: '#4A443F', lineHeight: 1.65 }}>{svc.desc}</p>
+            </div>
+            <div className="art-btn-group">
+              <button
+                type="button"
+                className="btn-art-buy"
+                onClick={(e) => handleBuyPaidService(svc, e)}
+              >
+                選購｜${svc.price.toLocaleString()}
+              </button>
+            </div>
+          </div>
+        ))}
       </div>
     </section>
   );
