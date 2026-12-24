@@ -176,11 +176,36 @@ export default function Home() {
       }, 260);
     }
 
-    const targetAcademic = params.get('academic');
-    if (targetAcademic && REFERENCE_CHARTS.some(b => b.id === targetAcademic)) {
-      setTimeout(() => {
-        document.getElementById(targetAcademic)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 250);
+    // 精準處理從其他分頁點回官網各區塊（?go=xxx 或 #xxx），等待圖片載入後對齊主標題匾額
+    const scrollToSectionExact = (sectionId) => {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 70;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+    };
+
+    const goTarget =
+      params.get('go') ||
+      (params.get('academic') && REFERENCE_CHARTS.some(b => b.id === params.get('academic')) ? params.get('academic') : '') ||
+      (window.location.hash ? window.location.hash.replace('#', '') : '');
+
+    let t1, t2, t3;
+    const cancelAutoScroll = () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+    };
+    const onWindowLoad = () => {
+      if (goTarget) scrollToSectionExact(goTarget);
+    };
+
+    if (goTarget) {
+      t1 = setTimeout(() => scrollToSectionExact(goTarget), 120);
+      t2 = setTimeout(() => scrollToSectionExact(goTarget), 500);
+      t3 = setTimeout(() => scrollToSectionExact(goTarget), 1000);
+      window.addEventListener('load', onWindowLoad, { once: true });
+      window.addEventListener('touchstart', cancelAutoScroll, { once: true, passive: true });
+      window.addEventListener('wheel', cancelAutoScroll, { once: true, passive: true });
     }
 
     fetch('/api/artworks')
@@ -197,6 +222,13 @@ export default function Home() {
         const a = localStorage.getItem('z_art');
         if (a) { try { setArtworks(JSON.parse(a)); } catch (e) { setArtworks([]); } }
       });
+
+    return () => {
+      cancelAutoScroll();
+      window.removeEventListener('load', onWindowLoad);
+      window.removeEventListener('touchstart', cancelAutoScroll);
+      window.removeEventListener('wheel', cancelAutoScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -580,7 +612,7 @@ export default function Home() {
           margin: 0;
         }
 
-        /* 匾額下方柔和導讀文字（與主標題拉開清晰主次） */
+        /* 匾額下方柔和導讀文字 */
         .section-lead {
           font-size: 0.84rem;
           color: #4A443F;
@@ -740,7 +772,7 @@ export default function Home() {
           font-weight: 700;
         }
 
-        /* 展開收合鈕（單行不孤字換行） */
+        /* 展開收合鈕 */
         .art-guide-toggle {
           width: 100%;
           background: #FCF9F3 !important;
@@ -1107,11 +1139,11 @@ export default function Home() {
       </div>
 
       <div className="wrap">
-        <div style={{ width: '100%', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-strong)', boxShadow: '0 4px 16px rgba(74, 53, 40, 0.1)', marginBottom: '22px' }}>
-          <img src="/1792354723564.png" style={{ width: '100%', display: 'block' }} alt="品心美學首圖" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()} />
+        <div style={{ width: '100%', aspectRatio: '16 / 9', borderRadius: '10px', overflow: 'hidden', border: '1px solid var(--border-strong)', boxShadow: '0 4px 16px rgba(74, 53, 40, 0.1)', marginBottom: '22px', background: '#EFE7D9' }}>
+          <img src="/1792354723564.png" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} alt="品心美學首圖" onContextMenu={(e) => e.preventDefault()} onDragStart={(e) => e.preventDefault()} />
         </div>
 
-        {/* 第一核心：創立初衷（統一無外層套框） */}
+        {/* 第一核心：創立初衷 */}
         <section id="intro" className="section-block" style={{ marginTop: 0 }}>
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h2 className="banner-title">創立初衷</h2>
@@ -1168,7 +1200,9 @@ export default function Home() {
               <p className="book-desc">梳理心境轉折與面對困境的思辨筆記。</p>
             </div>
             <div className="book-right">
-              <h4 className="book-title">生命的出口</h4>
+              <h4 className="book-title">
+                <a href="/exit" style={{ color: '#1A1816', textDecoration: 'none' }}>生命的出口</a>
+              </h4>
               <div className="book-price">NT$ 269</div>
               <button type="button" className="btn-art-buy" onClick={(e) => addToCart('生命的出口', 269, 'book-exit', e)}>加入購物車</button>
               <button type="button" className="btn-art-link" onClick={() => {
@@ -1191,7 +1225,9 @@ export default function Home() {
               <p className="book-desc">探討理性思維脈絡與處世視角之文字整理。</p>
             </div>
             <div className="book-right">
-              <h4 className="book-title">進階思維的後裔</h4>
+              <h4 className="book-title">
+                <a href="/descendant" style={{ color: '#1A1816', textDecoration: 'none' }}>進階思維的後裔</a>
+              </h4>
               <div className="book-price">NT$ 269</div>
               <button type="button" className="btn-art-buy" onClick={(e) => addToCart('進階思維的後裔', 269, 'book-descendant', e)}>加入購物車</button>
               <button type="button" className="btn-art-link" onClick={() => {
@@ -1239,9 +1275,11 @@ export default function Home() {
           <div className="grid">
             <div className="s-card">
               <div>
-                <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg>
-                  <span>手機數字配置</span>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
+                  <a href="/phone" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', textDecoration: 'none' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><rect x="5" y="2" width="14" height="20" rx="2" ry="2" /><line x1="12" y1="18" x2="12.01" y2="18" /></svg>
+                    <span>手機數字配置</span>
+                  </a>
                 </h4>
                 <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.98rem', marginBottom: '5px' }}>NT$ 1,680</div>
                 <p style={{ fontSize: '0.79rem', color: '#4A443F', lineHeight: 1.62 }}>科學和數調頻，穩固磁場。</p>
@@ -1258,9 +1296,11 @@ export default function Home() {
 
             <div className="s-card">
               <div>
-                <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg>
-                  <span>車牌數字配置</span>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
+                  <a href="/car" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', textDecoration: 'none' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg>
+                    <span>車牌數字配置</span>
+                  </a>
                 </h4>
                 <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.98rem', marginBottom: '5px' }}>NT$ 1,880</div>
                 <p style={{ fontSize: '0.79rem', color: '#4A443F', lineHeight: 1.62 }}>合五行校準，出行平順。</p>
@@ -1277,9 +1317,11 @@ export default function Home() {
 
             <div className="s-card">
               <div>
-                <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
-                  <span>住址門牌配置</span>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
+                  <a href="/address" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', textDecoration: 'none' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /><polyline points="9 22 9 12 15 12 15 22" /></svg>
+                    <span>住址門牌配置</span>
+                  </a>
                 </h4>
                 <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.98rem', marginBottom: '5px' }}>NT$ 3,680</div>
                 <p style={{ fontSize: '0.79rem', color: '#4A443F', lineHeight: 1.62 }}>空間數理平衡，舒心氣場。</p>
@@ -1296,9 +1338,11 @@ export default function Home() {
 
             <div className="s-card">
               <div>
-                <h4 style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 9l1-5h16l1 5" /><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" /></svg>
-                  <span>店鋪門牌配置</span>
+                <h4 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '5px' }}>
+                  <a href="/store" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#1A1816', textDecoration: 'none' }}>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C621E" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}><path d="M3 9l1-5h16l1 5" /><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0" /><path d="M5 12v8a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-8" /></svg>
+                    <span>店鋪門牌配置</span>
+                  </a>
                 </h4>
                 <div style={{ color: '#855E1E', fontWeight: '700', fontSize: '0.98rem', marginBottom: '5px' }}>NT$ 5,680</div>
                 <p style={{ fontSize: '0.79rem', color: '#4A443F', lineHeight: 1.62 }}>商業磁場佈局，穩健格局。</p>
@@ -1321,7 +1365,7 @@ export default function Home() {
           baziSummary={latestBaziSummary}
         />
 
-        {/* 📜 五行五方圖解參考區（統一無外層套框，完美銜接下方畫作） */}
+        {/* 📜 五行五方圖解參考區 */}
         <section id="academic" className="section-block">
           <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
             <h3 className="banner-title">五行五方圖解</h3>
