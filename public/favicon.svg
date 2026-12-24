@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sealRed" cx="40%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#B03325" />
+      <stop offset="60%" stop-color="#8F2219" />
+      <stop offset="100%" stop-color="#66130D" />
+    </radialGradient>
+    <linearGradient id="sealGold" x1="12%" y1="8%" x2="88%" y2="92%">
+      <stop offset="0%" stop-color="#F6E2B3" />
+      <stop offset="48%" stop-color="#D4AF6A" />
+      <stop offset="100%" stop-color="#A87E38" />
+    </linearGradient>
+  </defs>
+
+  <circle cx="256" cy="256" r="248" fill="url(#sealRed)" />
+  <circle cx="256" cy="256" r="238" fill="none" stroke="url(#sealGold)" stroke-width="14" />
+  <circle cx="256" cy="256" r="214" fill="none" stroke="#E8C988" stroke-width="4.5" opacity="0.9" />
+
+  <text x="256" y="264" text-anchor="middle" dominant-baseline="central" fill="#4A0A06" opacity="0.38" font-size="246" font-weight="700" font-family="'Noto Serif TC','Songti TC','PMingLiU','STSong',serif">品</text>
+  <text x="256" y="259" text-anchor="middle" dominant-baseline="central" fill="#FFF8EA" font-size="246" font-weight="700" font-family="'Noto Serif TC','Songti TC','PMingLiU','STSong',serif">品</text>
+</svg>
