@@ -5,8 +5,9 @@ export default function RootLayout({ children }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <meta name="theme-color" content="#F5EFE6" />
-        <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/favicon.svg?v=2" />
+        <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+        <link rel="shortcut icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/favicon.svg?v=3" />
         <title>品心美學 ｜ 彭品心老師官方網站</title>
         <style
           dangerouslySetInnerHTML={{
@@ -27,18 +28,7 @@ export default function RootLayout({ children }) {
               header > div:first-child,
               header > a:first-child {
                 min-width: 0 !important;
-                gap: 7px !important;
-              }
-              header > div:first-child > div:first-child,
-              header > a:first-child > div:first-child {
-                width: 38px !important;
-                height: 38px !important;
-                background: url('/favicon.svg?v=2') center/contain no-repeat !important;
-                border: none !important;
-                box-shadow: none !important;
-                color: transparent !important;
-                font-size: 0 !important;
-                overflow: hidden !important;
+                gap: 6px !important;
               }
               header .btn {
                 padding: 5px 8px !important;
