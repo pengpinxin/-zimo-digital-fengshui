@@ -1,8 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="110" fill="#1A110B"/>
-  <rect x="36" y="36" width="440" height="440" rx="80" fill="none" stroke="#C59B27" stroke-width="12"/>
-  <rect x="58" y="58" width="396" height="396" rx="60" fill="none" stroke="#C59B27" stroke-width="4" opacity="0.8"/>
-  <path d="M 180 135 H 332 V 220 H 180 Z M 208 160 V 195 H 304 V 160 Z" fill="#C59B27"/>
-  <path d="M 120 255 H 236 V 375 H 120 Z M 148 280 V 350 H 208 V 280 Z" fill="#C59B27"/>
-  <path d="M 276 255 H 392 V 375 H 276 Z M 304 280 V 350 H 364 V 280 Z" fill="#C59B27"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="sealRed" cx="42%" cy="34%" r="70%">
+      <stop offset="0%" stop-color="#9B2B20" />
+      <stop offset="65%" stop-color="#8C231A" />
+      <stop offset="100%" stop-color="#751A12" />
+    </radialGradient>
+    <linearGradient id="antiqueGold" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E4C47C" />
+      <stop offset="52%" stop-color="#CFA658" />
+      <stop offset="100%" stop-color="#BA8E40" />
+    </linearGradient>
+  </defs>
+
+  <path fill="url(#sealRed)" d="M256 8 A248 248 0 1 0 256 504 A248 248 0 1 0 256 8 Z" />
+
+  <path fill="url(#antiqueGold)" fill-rule="evenodd" d="M256 20 A236 236 0 1 0 256 492 A236 236 0 1 0 256 20 Z M256 31 A225 225 0 1 1 256 481 A225 225 0 1 1 256 31 Z" />
+
+  <path fill="#CFA75C" fill-rule="evenodd" d="M256 44 A212 212 0 1 0 256 468 A212 212 0 1 0 256 44 Z M256 49 A207 207 0 1 1 256 463 A207 207 0 1 1 256 49 Z" />
+
+  <path fill="url(#antiqueGold)" fill-rule="evenodd" d="M201 141 A9 9 0 0 1 219 141 V154 H293 V141 A9 9 0 0 1 311 141 V196 A34 34 0 0 1 277 230 H235 A34 34 0 0 1 201 196 Z M219 172 H293 V196 A16 16 0 0 1 277 212 H235 A16 16 0 0 1 219 196 Z" />
+
+  <path fill="url(#antiqueGold)" fill-rule="evenodd" d="M138 269 A9 9 0 0 1 156 269 V282 H220 V269 A9 9 0 0 1 238 269 V330 A34 34 0 0 1 204 364 H172 A34 34 0 0 1 138 330 Z M156 300 H220 V330 A16 16 0 0 1 204 346 H172 A16 16 0 0 1 156 330 Z" />
+
+  <path fill="url(#antiqueGold)" fill-rule="evenodd" d="M274 269 A9 9 0 0 1 292 269 V282 H356 V269 A9 9 0 0 1 374 269 V330 A34 34 0 0 1 340 364 H308 A34 34 0 0 1 274 330 Z M292 300 H356 V330 A16 16 0 0 1 340 346 H308 A16 16 0 0 1 292 330 Z" />
 </svg>
