@@ -5,6 +5,8 @@ export default function RootLayout({ children }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
         <meta name="theme-color" content="#F5EFE6" />
+        <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/logo.svg" />
         <title>品心美學 ｜ 彭品心老師官方網站</title>
         <style
           dangerouslySetInnerHTML={{
@@ -38,14 +40,14 @@ export default function RootLayout({ children }) {
                 font-size: 0.93rem !important;
                 letter-spacing: 0.155rem !important;
               }
-              #intro .notice-box > p:first-of-type {
-                text-align: left !important;
-                text-wrap: normal !important;
-              }
+              #intro .notice-box p,
               .section-lead,
               .section-lead-center {
-                text-align: left !important;
-                text-wrap: normal !important;
+                text-align: justify !important;
+                text-justify: inter-ideograph !important;
+                text-align-last: left !important;
+                text-wrap: wrap !important;
+                white-space: normal !important;
               }
               .ref-chart-title {
                 font-size: 0.88rem !important;
@@ -53,7 +55,7 @@ export default function RootLayout({ children }) {
               .ref-chart-desc {
                 font-size: 0.69rem !important;
                 letter-spacing: 0 !important;
-                text-wrap: normal !important;
+                text-wrap: nowrap !important;
                 white-space: nowrap !important;
               }
               .cb-solar-big {
@@ -114,9 +116,9 @@ export default function RootLayout({ children }) {
                     var html = document.documentElement;
                     var vw = window.innerWidth || html.clientWidth || 412;
                     var isWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
-                    var baseInner = isWeChat ? 354 : 344;
+                    var baseInner = isWeChat ? 372 : 344;
                     var curInner = Math.max(240, vw - 58);
-                    var widthFactor = (vw > 0 && curInner < baseInner) ? Math.max(0.74, curInner / baseInner) : 1;
+                    var widthFactor = (vw > 0 && curInner < baseInner) ? Math.max(0.72, curInner / baseInner) : 1;
                     var desiredRem = 16 * widthFactor;
                     var desiredTenW = desiredRem * 10;
 
