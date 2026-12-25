@@ -1,8 +1,17 @@
 import crypto from 'crypto';
 import nodemailer from 'nodemailer';
 
-const HashKey = process.env.ECPAY_HASH_KEY || 'mvDQgLp0Jb1yR940';
-const HashIV = process.env.ECPAY_HASH_IV || 'bUZWJsz26zUGE1UP';
+const HashKey = (process.env.ECPAY_HASH_KEY || '').trim();
+const HashIV = (process.env.ECPAY_HASH_IV || '').trim();
+const LicenseSecret = (process.env.BAZI_LICENSE_SECRET || HashKey).trim();
+const baseUrl = 'https://www.pengpinxin.com';
+
+const PRO_PLANS = {
+  month: { name: '月度授權（30天）', days: 30 },
+  quarter: { name: '季度授權（90天）', days: 90 },
+  year: { name: '年度授權（365天）', days: 365 },
+  lifetime: { name: '終身永久授權', days: 0 },
+};
 
 function generateCheckMacValue(params, hashKey, hashIV) {
   const sortedKeys = Object.keys(params)
@@ -21,8 +30,33 @@ function generateCheckMacValue(params, hashKey, hashIV) {
   return crypto.createHash('sha256').update(encoded).digest('hex').toUpperCase();
 }
 
+function createSignedLicense(planKey, orderNo) {
+  const plan = PRO_PLANS[planKey];
+  if (!plan || !LicenseSecret) return null;
+  const expiresAt = plan.days > 0 ? Date.now() + plan.days * 86400000 : 0;
+  const payloadStr = JSON.stringify({ p: planKey, o: orderNo, e: expiresAt });
+  const payloadB64 = Buffer.from(payloadStr, 'utf8').toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', LicenseSecret)
+    .update(payloadB64)
+    .digest('hex')
+    .slice(0, 16)
+    .toUpperCase();
+  return {
+    key: `PXPRO-${payloadB64}-${sig}`,
+    planName: plan.name,
+    expiresText: expiresAt === 0
+      ? '終身永久有效'
+      : new Date(expiresAt + 8 * 3600000).toISOString().slice(0, 10),
+  };
+}
+
 export async function POST(request) {
   try {
+    if (!HashKey || !HashIV) {
+      return new Response('0|Missing Config', { status: 500 });
+    }
+
     const formData = await request.formData();
     const data = Object.fromEntries(formData.entries());
 
@@ -32,32 +66,49 @@ export async function POST(request) {
       return new Response('0|CheckMacValue Error', { status: 400 });
     }
 
-    // 2. 交易成功才發信
+    // 2. 交易成功才發信與簽發憑證
     if (data.RtnCode === '1') {
       const merchantTradeNo = data.MerchantTradeNo || '';
       const totalAmount = data.TradeAmt || '';
       const customerName = data.CustomField1 || '';
       const customerPhone = data.CustomField2 || '';
-      const shippingAddress = data.CustomField3 || '';
+      const rawField3 = data.CustomField3 || '';
       const customerEmail = data.CustomField4 || '';
 
-      if (process.env.GMAIL_APP_PASSWORD) {
+      let proPlanKey = '';
+      let shippingAddress = rawField3;
+      if (rawField3.startsWith('PRO:')) {
+        const parts = rawField3.slice(4).split('|');
+        proPlanKey = parts[0] || '';
+        shippingAddress = parts.slice(1).join('|') || '';
+      }
+
+      const proLicense = proPlanKey ? createSignedLicense(proPlanKey, merchantTradeNo) : null;
+      const unlockUrl = proLicense
+        ? `${baseUrl}/calendar?tab=pro&unlock=${encodeURIComponent(proLicense.key)}`
+        : '';
+
+      const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
+      if (gmailPass) {
         const transporter = nodemailer.createTransport({
-          service: 'gmail',
+          host: 'smtp.gmail.com',
+          port: 465,
+          secure: true,
           auth: {
             user: 'aaa0987955906aaa@gmail.com',
-            pass: process.env.GMAIL_APP_PASSWORD,
+            pass: gmailPass,
           },
         });
 
         await transporter.sendMail({
           from: '"品心書閣系統" <aaa0987955906aaa@gmail.com>',
           to: 'aaa0987955906aaa@gmail.com',
-          subject: `【已付款成功！請出貨】訂單編號：${merchantTradeNo}`,
+          subject: `【已付款成功！】${proLicense ? '專業細盤已自動開通' : '請出貨'}｜訂單：${merchantTradeNo}`,
           html: `
-            <h2>🎉 確認已收到款項！請安排出貨／服務</h2>
+            <h2>🎉 確認已收到款項！${proLicense ? '（系統已自動寄發專業細盤授權憑證，請開立紙本發票寄出）' : '請安排出貨／服務'}</h2>
             <p><strong>訂單編號：</strong>${merchantTradeNo}</p>
             <p><strong>實付金額：</strong>NT$ ${totalAmount}</p>
+            ${proLicense ? `<p><strong>開通方案：</strong>${proLicense.planName}（效期至：${proLicense.expiresText}）</p><p><strong>已簽發憑證：</strong><code>${proLicense.key}</code></p>` : ''}
             <p style="color:#666;">（完整購買品項、長地址與客人備註，請對照同編號的「待付款明細」信件）</p>
             <hr/>
             <p><strong>姓名：</strong>${customerName}</p>
@@ -68,11 +119,24 @@ export async function POST(request) {
         });
 
         if (customerEmail) {
-          await transporter.sendMail({
-            from: '"品心美學 · 品心書閣" <aaa0987955906aaa@gmail.com>',
-            to: customerEmail,
-            subject: `【品心美學】您的訂單已付款成功（訂單編號：${merchantTradeNo}）`,
-            html: `
+          const customerHtml = proLicense
+            ? `
+              <h2>親愛的 ${customerName} 緣主 您好：</h2>
+              <p>感謝您開通「品心美學・專業八字細盤系統」，您的款項已透過綠界結帳完成！</p>
+              <hr/>
+              <p><strong>開通方案：</strong>${proLicense.planName}</p>
+              <p><strong>授權效期：</strong>${proLicense.expiresText}</p>
+              <p><strong>訂單編號：</strong>${merchantTradeNo}（實付 NT$ ${totalAmount}）</p>
+              <div style="background:#FAF5EC;border:1.5px solid #B68A3E;border-radius:8px;padding:14px;margin:14px 0;">
+                <p style="margin:0 0 8px 0;"><strong>🔑 一鍵自動開通（點此直接進入專業細盤）：</strong></p>
+                <p style="margin:0 0 12px 0;"><a href="${unlockUrl}" style="display:inline-block;padding:10px 18px;background:#4A3528;color:#FCF7EE;text-decoration:none;border-radius:18px;font-weight:bold;">立即開啟專業八字細盤</a></p>
+                <p style="margin:0 0 4px 0;font-size:13px;color:#555;"><strong>您的專屬授權憑證（更換手機或清除瀏覽器時，貼回官網「恢復權限」即可）：</strong></p>
+                <p style="margin:0;word-break:break-all;font-family:monospace;background:#FFF;padding:8px;border:1px dashed #B68A3E;font-size:12px;">${proLicense.key}</p>
+              </div>
+              <p>紙本統一發票將依您填寫的收件地址依法寄出。如有疑問請聯繫官方 LINE：0987955906。</p>
+              <p><strong>紫墨老師 彭品心 敬上</strong></p>
+            `
+            : `
               <h2>親愛的 ${customerName} 緣主 您好：</h2>
               <p>感謝您支持「品心美學 / 品心書閣」，您的款項已透過綠界完成結帳。</p>
               <hr/>
@@ -82,7 +146,15 @@ export async function POST(request) {
               <hr/>
               <p>我們將盡快為您安排服務或寄送，如有疑問請聯繫官方 LINE：0987955906。</p>
               <p><strong>紫墨老師 彭品心 敬上</strong></p>
-            `,
+            `;
+
+          await transporter.sendMail({
+            from: '"品心美學 · 品心書閣" <aaa0987955906aaa@gmail.com>',
+            to: customerEmail,
+            subject: proLicense
+              ? `【品心美學】專業八字細盤開通憑證（訂單編號：${merchantTradeNo}）`
+              : `【品心美學】您的訂單已付款成功（訂單編號：${merchantTradeNo}）`,
+            html: customerHtml,
           });
         }
       }
