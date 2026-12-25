@@ -1344,7 +1344,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             <div style={{ textAlign: 'center' }}>
               <span className="zm-badge">紫墨老師原創・正統河洛數理指引</span>
             </div>
-            <p style={{ fontSize: '0.84rem', color: '#2B1F17', lineHeight: 1.82, textAlign: 'center', margin: '0 2px' }}>
+            <p style={{ fontSize: '0.84rem', color: '#2B1F17', lineHeight: 1.82, textAlign: 'center', textWrap: 'balance', margin: '0 2px' }}>
               遇事猶豫不決，往往不是缺乏答案，而是還沒看清眼前的局勢與自身節奏。承襲正統<strong style={{ color: '#9A3426' }}>河圖洛書數理智慧</strong>，協助您從混亂中釐清重點、掌握進退分寸；點選主題後輸入一組數字，即可開始推演。
             </p>
 
@@ -1369,8 +1369,11 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             </div>
 
             <form onSubmit={handleStartZimo} style={{ paddingTop: '10px', borderTop: '1px dashed rgba(140, 106, 62, 0.34)' }}>
-              <div style={{ fontSize: '0.78rem', fontWeight: 700, color: '#4A3528', marginBottom: '6px', textAlign: 'center' }}>
-                輸入一組當下浮現的數字（1至24位・金額、門牌或直覺數字皆可）
+              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#4A3528', marginBottom: '2px', textAlign: 'center', lineHeight: 1.45 }}>
+                輸入一組當下浮現的數字（1 至 24 位）
+              </div>
+              <div style={{ fontSize: '0.73rem', color: '#6E6258', marginBottom: '8px', textAlign: 'center', lineHeight: 1.45 }}>
+                金額、門牌、序號或直覺數字皆可
               </div>
               <input
                 type="text"
@@ -1399,8 +1402,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </form>
 
-            <div style={{ fontSize: '0.73rem', color: '#5C534B', textAlign: 'center', marginTop: '9px', lineHeight: 1.55 }}>
-              免費起局即可查看完整局勢概覽與圖盤對照；深度報告方案 NT$ 199 起，付款立即自動解鎖。
+            <div style={{ fontSize: '0.73rem', color: '#5C534B', textAlign: 'center', textWrap: 'balance', marginTop: '9px', lineHeight: 1.6 }}>
+              免費起局即可查看完整局勢概覽與圖盤對照；深度報告方案 <span style={{ whiteSpace: 'nowrap' }}>NT$ 199 起</span>，付款立即自動解鎖。
             </div>
           </div>
         )}
