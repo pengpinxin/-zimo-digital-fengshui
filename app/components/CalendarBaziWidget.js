@@ -4,7 +4,6 @@ import {
   BRANCHES,
   ZODIACS,
   WEEKDAYS,
-  STEM_ELEMENTS,
   BRANCH_ELEMENTS,
   ELEMENT_ORDER,
   ELEMENT_COLOR,
@@ -129,7 +128,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   // 專業細盤互動狀態
   const [selectedDayunIdx, setSelectedDayunIdx] = useState(0);
   const [selectedLiunianIdx, setSelectedLiunianIdx] = useState(0);
-  const [interactionScope, setInteractionScope] = useState('dynamic'); // 'natal' | 'dynamic'
+  const [interactionScope, setInteractionScope] = useState('dynamic');
   const [energyMode, setEnergyMode] = useState('energy');
   const [activeShensha, setActiveShensha] = useState(null);
 
@@ -237,7 +236,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
     syncLunarFromSolar(initY, initM, initD);
 
-    // 檢查網址自動解鎖參數或已存授權
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const tab = params.get('tab');
@@ -328,7 +326,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     return getZodiacDailyFortune(selectedZodiac, almanac.dayStemIdx, almanac.dayBranchIdx);
   }, [selectedZodiac, almanac.dayStemIdx, almanac.dayBranchIdx]);
 
-  // 陰曆選單與即時換算預覽
   const lunarYearData = useMemo(() => buildLunarYearData(lYear), [lYear]);
   const activeLunarMonthObj = useMemo(
     () => lunarYearData.months.find(m => m.key === lMonthKey) || lunarYearData.months[0] || { key: '1-0', label: '正月', days: 30 },
@@ -457,7 +454,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     if (nextList.length === 0) setShowProfileForm(true);
   };
 
-  // 專業細盤：直接前往綠界刷卡開通
   const handleProCheckout = async (e) => {
     e.preventDefault();
     if (!buyerName.trim() || !buyerPhone.trim() || !buyerEmail.trim() || !buyerAddress.trim()) {
@@ -554,7 +550,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     alert('已複製「品心美學・通書萬年曆與四柱排盤」專屬分享連結！');
   };
 
-  // 專業細盤連動計算：大運、流年、十二流月、動態刑沖會合
   const activeDayun = baziResult?.dayunList[selectedDayunIdx] || baziResult?.dayunList[0] || null;
   const activeLiunian = activeDayun?.liunian[selectedLiunianIdx] || activeDayun?.liunian[0] || null;
 
@@ -589,10 +584,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     ? (proLicense.isMaster ? '老師永久管理權限' : proLicense.isLifetime ? '終身永久有效' : `效期至 ${new Date(proLicense.expiresAt + 8 * 3600000).toISOString().slice(0, 10)}`)
     : '';
 
-  // 共用生辰輸入表單（免費盤與專業細盤皆可直接使用）
+  // 共用生辰輸入表單（滿版大器排版）
   const renderBirthForm = (buttonLabel) => (
-    <form onSubmit={handleSaveAndRunBazi}>
-      <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: '7px', marginBottom: '8px' }}>
+    <form onSubmit={handleSaveAndRunBazi} className="cb-birth-form">
+      <div className="cb-top-pair">
         <input
           type="text"
           className="cb-input"
@@ -607,14 +602,20 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
       </div>
 
       <div className="cb-calmode-row">
-        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#4A3528' }}>
-          輸入曆法（陰陽曆自動轉換）
-        </span>
+        <span className="cb-calmode-title">輸入曆法（陰陽曆自動轉換）</span>
         <div className="cb-calmode-pills" role="group" aria-label="切換陽曆或陰曆輸入">
-          <button type="button" className={`cb-calmode-btn${calInputMode === 'solar' ? ' active' : ''}`} onClick={() => handleSwitchInputMode('solar')}>
+          <button
+            type="button"
+            className={`cb-calmode-btn${calInputMode === 'solar' ? ' active' : ''}`}
+            onClick={() => handleSwitchInputMode('solar')}
+          >
             陽曆（國曆）
           </button>
-          <button type="button" className={`cb-calmode-btn${calInputMode === 'lunar' ? ' active' : ''}`} onClick={() => handleSwitchInputMode('lunar')}>
+          <button
+            type="button"
+            className={`cb-calmode-btn${calInputMode === 'lunar' ? ' active' : ''}`}
+            onClick={() => handleSwitchInputMode('lunar')}
+          >
             陰曆（農曆）
           </button>
         </div>
@@ -662,14 +663,14 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         </div>
       )}
 
-      <div style={{ marginBottom: '10px' }}>
+      <div style={{ marginBottom: '12px' }}>
         <select className="cb-select" value={bShichen} onChange={(e) => setBShichen(Number(e.target.value))}>
           {SHICHEN_OPTIONS.map((opt, idx) => <option key={opt.label} value={idx}>{opt.label}</option>)}
         </select>
       </div>
 
-      <button type="submit" className="btn-art-buy">{buttonLabel}</button>
-      <p style={{ fontSize: '0.72rem', color: '#6E6258', textAlign: 'center', marginTop: '6px', marginBottom: 0 }}>
+      <button type="submit" className="btn-art-buy" style={{ height: '42px', fontSize: '0.88rem' }}>{buttonLabel}</button>
+      <p style={{ fontSize: '0.73rem', color: '#6E6258', textAlign: 'center', marginTop: '8px', marginBottom: 0 }}>
         生辰僅存於您的手機瀏覽器中，免登入即可切換多組檔案，免費盤與專業細盤同步共用。
       </p>
     </form>
@@ -677,14 +678,14 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
   return (
     <section id="calendar-bazi" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '28px' }}>
-      <style jsx>{`
-        .cb-tabs-3 {
+      <style jsx global>{`
+        #calendar-bazi .cb-tabs-3 {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 6px;
           margin-bottom: 12px;
         }
-        .cb-tab-btn {
+        #calendar-bazi .cb-tab-btn {
           padding: 10px 3px;
           border-radius: 9px;
           background: #FCF9F3 !important;
@@ -697,26 +698,26 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           cursor: pointer;
           transition: 0.2s;
         }
-        .cb-tab-btn.active {
+        #calendar-bazi .cb-tab-btn.active {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
           border-color: #A87C32 !important;
           box-shadow: 0 3px 10px rgba(58, 40, 29, 0.2);
         }
-        .cb-tab-btn.pro-tab {
+        #calendar-bazi .cb-tab-btn.pro-tab {
           border-color: #B68A3E !important;
         }
-        .cb-panel {
+        #calendar-bazi .cb-panel {
           background: #FCF9F3;
           border: 1px solid rgba(140, 106, 62, 0.3);
           box-shadow: 0 2px 10px rgba(74, 53, 40, 0.06);
           border-radius: 10px;
-          padding: 15px 12px;
+          padding: 16px 13px;
           margin-bottom: 12px;
         }
 
         /* 傳統通書權威日曆樣式 */
-        .ts-header {
+        #calendar-bazi .ts-header {
           display: flex;
           justify-content: space-between;
           align-items: center;
@@ -730,7 +731,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
           margin-bottom: 10px;
         }
-        .ts-hero {
+        #calendar-bazi .ts-hero {
           display: grid;
           grid-template-columns: 1fr auto;
           gap: 10px;
@@ -739,28 +740,17 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border-bottom: 1.2px dashed rgba(140, 106, 62, 0.36);
           margin-bottom: 10px;
         }
-        .ts-big-day {
+        #calendar-bazi .ts-big-day {
           font-size: 2.65rem;
           font-weight: 900;
           color: #9A3426;
           line-height: 1;
           letter-spacing: -1px;
         }
-        .ts-lunar-box {
-          text-align: right;
-        }
-        .ts-lunar-main {
-          font-size: 1.08rem;
-          font-weight: 800;
-          color: #241810;
-        }
-        .ts-badge-row {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 5px;
-          margin-bottom: 10px;
-        }
-        .ts-tag {
+        #calendar-bazi .ts-lunar-box { text-align: right; }
+        #calendar-bazi .ts-lunar-main { font-size: 1.08rem; font-weight: 800; color: #241810; }
+        #calendar-bazi .ts-badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+        #calendar-bazi .ts-tag {
           font-size: 0.71rem;
           font-weight: 700;
           padding: 2px 8px;
@@ -769,34 +759,20 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border: 1px solid rgba(140, 106, 62, 0.35);
           color: #4A3528;
         }
-        .ts-tag.red {
-          background: #9A3426;
-          border-color: #9A3426;
-          color: #FCF9F3;
-        }
-        .ts-grid-6 {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
-          margin-bottom: 10px;
-        }
-        .ts-cell {
+        #calendar-bazi .ts-tag.red { background: #9A3426; border-color: #9A3426; color: #FCF9F3; }
+        #calendar-bazi .ts-grid-6 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+        #calendar-bazi .ts-cell {
           background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.28);
           border-radius: 7px;
           padding: 7px 4px;
           text-align: center;
         }
-        .ts-cell-lbl { font-size: 0.68rem; color: #6E6258; margin-bottom: 2px; }
-        .ts-cell-val { font-size: 0.94rem; font-weight: 800; color: #1A1816; }
-        .ts-cell-sub { font-size: 0.67rem; color: #855E1E; font-weight: 700; margin-top: 1px; }
-        .ts-dir-strip {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
-          margin-bottom: 8px;
-        }
-        .ts-info-strip {
+        #calendar-bazi .ts-cell-lbl { font-size: 0.68rem; color: #6E6258; margin-bottom: 2px; }
+        #calendar-bazi .ts-cell-val { font-size: 0.94rem; font-weight: 800; color: #1A1816; }
+        #calendar-bazi .ts-cell-sub { font-size: 0.67rem; color: #855E1E; font-weight: 700; margin-top: 1px; }
+        #calendar-bazi .ts-dir-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+        #calendar-bazi .ts-info-strip {
           background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.26);
           border-radius: 8px;
@@ -808,16 +784,16 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
 
         /* 每日十二時辰吉凶格 */
-        .hr-grid {
+        #calendar-bazi .hr-grid {
           display: grid;
           grid-template-columns: repeat(6, minmax(0, 1fr));
           gap: 4px;
           margin-top: 6px;
         }
         @media (min-width: 620px) {
-          .hr-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+          #calendar-bazi .hr-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
         }
-        .hr-cell {
+        #calendar-bazi .hr-cell {
           background: #FFFDF9 !important;
           border: 1px solid rgba(140, 106, 62, 0.3) !important;
           border-radius: 7px;
@@ -828,30 +804,18 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           flex-direction: column;
           align-items: center;
           gap: 1px;
-          position: relative;
         }
-        .hr-cell.active {
-          border: 1.6px solid #3A281D !important;
-          background: #F5ECDC !important;
-        }
-        .hr-cell.live {
-          box-shadow: inset 0 0 0 1.3px #B68A3E;
-        }
-        .hr-grade {
-          font-size: 0.76rem;
-          font-weight: 900;
-          padding: 1px 6px;
-          border-radius: 6px;
-          line-height: 1.2;
-        }
-        .hr-grade.good { background: #E6F3EA; color: #1E6B3A; }
-        .hr-grade.mid { background: #F2EBE0; color: #7C5C2E; }
-        .hr-grade.bad { background: #FBE9E7; color: #A62C22; }
+        #calendar-bazi .hr-cell.active { border: 1.6px solid #3A281D !important; background: #F5ECDC !important; }
+        #calendar-bazi .hr-cell.live { box-shadow: inset 0 0 0 1.3px #B68A3E; }
+        #calendar-bazi .hr-grade { font-size: 0.76rem; font-weight: 900; padding: 1px 6px; border-radius: 6px; line-height: 1.2; }
+        #calendar-bazi .hr-grade.good { background: #E6F3EA; color: #1E6B3A; }
+        #calendar-bazi .hr-grade.mid { background: #F2EBE0; color: #7C5C2E; }
+        #calendar-bazi .hr-grade.bad { background: #FBE9E7; color: #A62C22; }
 
-        /* 共用月曆、生肖、表單 */
-        .cb-cal-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 12px 0 4px 0; flex-wrap: wrap; }
-        .cb-cal-btn {
-          padding: 6px 11px;
+        /* 共用月曆、生肖、大器表單 */
+        #calendar-bazi .cb-cal-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 12px 0 4px 0; flex-wrap: wrap; }
+        #calendar-bazi .cb-cal-btn {
+          padding: 6px 12px;
           border-radius: 15px;
           background: #F7F1E6 !important;
           border: 1.2px solid #9A7234 !important;
@@ -860,9 +824,9 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
           cursor: pointer;
         }
-        .cb-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
-        .cb-cal-head { text-align: center; font-size: 0.74rem; color: #4A3528; padding: 4px 0; font-weight: 700; }
-        .cb-cal-cell {
+        #calendar-bazi .cb-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+        #calendar-bazi .cb-cal-head { text-align: center; font-size: 0.74rem; color: #4A3528; padding: 4px 0; font-weight: 700; }
+        #calendar-bazi .cb-cal-cell {
           background: #F7F1E6 !important;
           border: 1px solid rgba(140, 106, 62, 0.22) !important;
           border-radius: 7px;
@@ -875,18 +839,18 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           justify-content: center;
           min-height: 45px;
         }
-        .cb-cal-cell.selected {
+        #calendar-bazi .cb-cal-cell.selected {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           border-color: #A87C32 !important;
         }
-        .cb-cal-cell.selected .cb-day-num,
-        .cb-cal-cell.selected .cb-day-sub { color: #FCF7EE !important; }
-        .cb-day-num { font-size: 0.85rem; font-weight: 700; color: #1A1816; line-height: 1.15; }
-        .cb-day-sub { font-size: 0.62rem; color: #4A443F; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
-        .cb-day-sub.term { color: #9A3426; font-weight: 700; }
-        .cb-zodiac-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
-        @media (min-width: 560px) { .cb-zodiac-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-        .cb-zodiac-btn {
+        #calendar-bazi .cb-cal-cell.selected .cb-day-num,
+        #calendar-bazi .cb-cal-cell.selected .cb-day-sub { color: #FCF7EE !important; }
+        #calendar-bazi .cb-day-num { font-size: 0.85rem; font-weight: 700; color: #1A1816; line-height: 1.15; }
+        #calendar-bazi .cb-day-sub { font-size: 0.62rem; color: #4A443F; line-height: 1.15; margin-top: 2px; white-space: nowrap; }
+        #calendar-bazi .cb-day-sub.term { color: #9A3426; font-weight: 700; }
+        #calendar-bazi .cb-zodiac-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+        @media (min-width: 560px) { #calendar-bazi .cb-zodiac-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        #calendar-bazi .cb-zodiac-btn {
           padding: 8px 4px;
           border-radius: 8px;
           background: #F7F1E6 !important;
@@ -900,12 +864,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           align-items: center;
           gap: 2px;
         }
-        .cb-zodiac-btn.active {
+        #calendar-bazi .cb-zodiac-btn.active {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
           border-color: #A87C32 !important;
         }
-        .cb-fortune-card {
+        #calendar-bazi .cb-fortune-card {
           margin-top: 12px;
           background: #F7F1E6;
           border: 1.25px solid rgba(168, 124, 50, 0.56);
@@ -915,7 +879,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           line-height: 1.76;
           color: #1A1816;
         }
-        .cb-color-pill {
+        #calendar-bazi .cb-color-pill {
           display: inline-flex;
           align-items: center;
           gap: 6px;
@@ -927,91 +891,121 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           color: #2B1F17;
           font-weight: 700;
         }
-        .cb-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 7px; }
-        .cb-select, .cb-input {
-          width: 100%;
-          padding: 9px 8px;
-          background: #FFFDF9 !important;
-          border: 1px solid rgba(140, 106, 62, 0.45);
-          color: #1A1816 !important;
-          border-radius: 7px;
-          font-size: 0.84rem;
-          font-weight: 600;
-          margin-bottom: 0;
+
+        /* 大器滿版生辰輸入區 */
+        #calendar-bazi .cb-birth-form { width: 100%; }
+        #calendar-bazi .cb-top-pair {
+          display: grid;
+          grid-template-columns: 1.25fr 1fr;
+          gap: 8px;
+          margin-bottom: 10px;
         }
-        .cb-calmode-row {
+        #calendar-bazi .cb-form-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px;
+          margin-bottom: 10px;
+        }
+        #calendar-bazi .cb-select,
+        #calendar-bazi .cb-input {
+          width: 100%;
+          min-height: 44px;
+          padding: 10px 11px;
+          background: #FFFDF9 !important;
+          border: 1.25px solid rgba(140, 106, 62, 0.48) !important;
+          color: #1A1816 !important;
+          border-radius: 8px;
+          font-size: 0.9rem;
+          font-weight: 600;
+          line-height: 1.35;
+          margin-bottom: 0 !important;
+          box-shadow: inset 0 1px 2px rgba(74, 53, 40, 0.04);
+        }
+        #calendar-bazi .cb-calmode-row {
           display: flex;
           justify-content: space-between;
           align-items: center;
           flex-wrap: wrap;
-          gap: 6px;
+          gap: 8px;
           background: #F7F1E6;
-          border: 1px solid rgba(140, 106, 62, 0.28);
-          border-radius: 8px;
-          padding: 7px 9px;
-          margin-bottom: 8px;
+          border: 1px solid rgba(140, 106, 62, 0.34);
+          border-radius: 9px;
+          padding: 8px 11px;
+          margin-bottom: 10px;
         }
-        .cb-calmode-pills { display: inline-flex; background: #EAE0CF; border-radius: 16px; padding: 2px; gap: 2px; }
-        .cb-calmode-btn {
-          padding: 4px 10px;
-          border-radius: 14px;
+        #calendar-bazi .cb-calmode-title {
+          font-size: 0.8rem;
+          font-weight: 700;
+          color: #4A3528;
+        }
+        #calendar-bazi .cb-calmode-pills {
+          display: inline-flex;
+          background: #E8DEC9;
+          border-radius: 18px;
+          padding: 3px;
+          gap: 3px;
+        }
+        #calendar-bazi .cb-calmode-btn {
+          padding: 6px 12px;
+          border-radius: 15px;
           border: none !important;
           background: transparent !important;
           color: #4A3528 !important;
-          font-size: 0.74rem;
+          font-size: 0.78rem;
           font-weight: 700;
           cursor: pointer;
           white-space: nowrap;
         }
-        .cb-calmode-btn.active {
+        #calendar-bazi .cb-calmode-btn.active {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
+          box-shadow: 0 2px 6px rgba(58, 40, 29, 0.2);
         }
-        .cb-conv-hint {
+        #calendar-bazi .cb-conv-hint {
           background: #FFFDF7;
-          border: 1px dashed rgba(168, 124, 50, 0.58);
-          border-radius: 7px;
-          padding: 6px 10px;
-          margin-bottom: 8px;
-          font-size: 0.76rem;
+          border: 1.25px dashed rgba(168, 124, 50, 0.65);
+          border-radius: 8px;
+          padding: 8px 11px;
+          margin-bottom: 10px;
+          font-size: 0.82rem;
           color: #241810;
           text-align: center;
         }
-        .pf-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-        .pf-pill {
+        #calendar-bazi .pf-bar { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+        #calendar-bazi .pf-pill {
           display: inline-flex;
           align-items: center;
           gap: 5px;
-          padding: 5px 11px;
+          padding: 6px 12px;
           border-radius: 16px;
           background: #F7F1E6 !important;
           border: 1px solid rgba(140, 106, 62, 0.4) !important;
           color: #2B1F17 !important;
-          font-size: 0.76rem;
+          font-size: 0.78rem;
           font-weight: 700;
           white-space: nowrap;
           cursor: pointer;
           flex-shrink: 0;
         }
-        .pf-pill.active {
+        #calendar-bazi .pf-pill.active {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
           border-color: #B68A3E !important;
         }
 
         /* 免費版基礎四柱卡片 */
-        .free-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
-        .free-col {
+        #calendar-bazi .free-four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+        #calendar-bazi .free-col {
           background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.34);
           border-radius: 8px;
           padding: 9px 4px;
           text-align: center;
         }
-        .free-col.dm { border: 1.5px solid #9A3426; background: #FFFBF4; }
+        #calendar-bazi .free-col.dm { border: 1.5px solid #9A3426; background: #FFFBF4; }
 
         /* 專業細盤全表與三垣表 */
-        .bz-table {
+        #calendar-bazi .bz-table {
           width: 100%;
           border: 1px solid rgba(140, 106, 62, 0.4);
           border-radius: 9px;
@@ -1019,24 +1013,22 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           background: #FFFDF9;
           margin: 10px 0 12px 0;
         }
-        .bz-row {
+        #calendar-bazi .bz-row {
           display: grid;
           grid-template-columns: 46px repeat(4, minmax(0, 1fr));
           border-bottom: 1px solid rgba(140, 106, 62, 0.2);
           align-items: stretch;
         }
-        .bz-row.cols-3 {
-          grid-template-columns: 46px repeat(3, minmax(0, 1fr));
-        }
-        .bz-row:last-child { border-bottom: none; }
-        .bz-row.head {
+        #calendar-bazi .bz-row.cols-3 { grid-template-columns: 46px repeat(3, minmax(0, 1fr)); }
+        #calendar-bazi .bz-row:last-child { border-bottom: none; }
+        #calendar-bazi .bz-row.head {
           background: linear-gradient(180deg, #5A4030 0%, #3F2C20 100%);
           color: #FCF7EE;
           font-weight: 700;
           font-size: 0.75rem;
         }
-        .bz-row.alt { background: #F9F4EA; }
-        .bz-cell {
+        #calendar-bazi .bz-row.alt { background: #F9F4EA; }
+        #calendar-bazi .bz-cell {
           padding: 7px 2px;
           text-align: center;
           font-size: 0.74rem;
@@ -1048,12 +1040,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border-right: 1px solid rgba(140, 106, 62, 0.14);
           min-width: 0;
         }
-        .bz-cell:last-child { border-right: none; }
-        .bz-cell.lbl { background: #EFE7D9; color: #4A3528; font-weight: 700; font-size: 0.71rem; }
-        .bz-row.head .bz-cell.lbl { background: transparent; color: #F2DFB8; }
-        .bz-char { font-size: 1.36rem; font-weight: 800; line-height: 1.25; }
-        .bz-dm-mark { background: #FFF8EB; }
-        .bz-ss-btn {
+        #calendar-bazi .bz-cell:last-child { border-right: none; }
+        #calendar-bazi .bz-cell.lbl { background: #EFE7D9; color: #4A3528; font-weight: 700; font-size: 0.71rem; }
+        #calendar-bazi .bz-row.head .bz-cell.lbl { background: transparent; color: #F2DFB8; }
+        #calendar-bazi .bz-char { font-size: 1.36rem; font-weight: 800; line-height: 1.25; }
+        #calendar-bazi .bz-dm-mark { background: #FFF8EB; }
+        #calendar-bazi .bz-ss-btn {
           background: #F4ECE0 !important;
           border: 1px solid rgba(140, 106, 62, 0.32) !important;
           color: #2B1F17 !important;
@@ -1069,9 +1061,9 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
 
         /* 大運／流年／流月連動列 */
-        .dy-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
-        @media (min-width: 560px) { .dy-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
-        .dy-card {
+        #calendar-bazi .dy-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        @media (min-width: 560px) { #calendar-bazi .dy-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+        #calendar-bazi .dy-card {
           background: #F7F1E6 !important;
           border: 1.2px solid rgba(140, 106, 62, 0.3) !important;
           border-radius: 8px;
@@ -1079,14 +1071,14 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           text-align: center;
           cursor: pointer;
         }
-        .dy-card.active {
+        #calendar-bazi .dy-card.active {
           background: #FFFDF7 !important;
           border: 1.8px solid #A87C32 !important;
           box-shadow: 0 2px 8px rgba(168, 124, 50, 0.25);
         }
-        .ln-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
-        @media (min-width: 560px) { .ln-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
-        .ln-card {
+        #calendar-bazi .ln-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        @media (min-width: 560px) { #calendar-bazi .ln-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+        #calendar-bazi .ln-card {
           background: #FFFDF9 !important;
           border: 1px solid rgba(140, 106, 62, 0.28) !important;
           border-radius: 7px;
@@ -1094,13 +1086,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           text-align: center;
           cursor: pointer;
         }
-        .ln-card.active {
-          border: 1.8px solid #9A3426 !important;
-          background: #FFF7F0 !important;
-        }
-        .ly-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
-        @media (min-width: 560px) { .ly-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-        .ly-card {
+        #calendar-bazi .ln-card.active { border: 1.8px solid #9A3426 !important; background: #FFF7F0 !important; }
+        #calendar-bazi .ly-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        @media (min-width: 560px) { #calendar-bazi .ly-strip { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+        #calendar-bazi .ly-card {
           background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.25);
           border-radius: 7px;
@@ -1109,7 +1098,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
 
         /* 刑沖會合標籤 */
-        .ix-chip {
+        #calendar-bazi .ix-chip {
           display: inline-flex;
           align-items: center;
           gap: 5px;
@@ -1119,13 +1108,13 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
           margin: 3px 4px 3px 0;
         }
-        .ix-chip.good { background: #EAF4EC; border: 1px solid #8AB896; color: #24613B; }
-        .ix-chip.warn { background: #FBECEB; border: 1px solid #D99B95; color: #9A3426; }
-        .ix-chip.caution { background: #FBF4E4; border: 1px solid #D4B475; color: #855E1E; }
+        #calendar-bazi .ix-chip.good { background: #EAF4EC; border: 1px solid #8AB896; color: #24613B; }
+        #calendar-bazi .ix-chip.warn { background: #FBECEB; border: 1px solid #D99B95; color: #9A3426; }
+        #calendar-bazi .ix-chip.caution { background: #FBF4E4; border: 1px solid #D4B475; color: #855E1E; }
 
         /* 五行能量 */
-        .en-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
-        .en-tab {
+        #calendar-bazi .en-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
+        #calendar-bazi .en-tab {
           padding: 7px 4px;
           border-radius: 7px;
           background: #F7F1E6 !important;
@@ -1135,15 +1124,15 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
           cursor: pointer;
         }
-        .en-tab.active { background: #FFFDF9 !important; border: 1.5px solid #3A281D !important; color: #1A1816 !important; }
-        .en-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
-        .en-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
-        .en-circle {
+        #calendar-bazi .en-tab.active { background: #FFFDF9 !important; border: 1.5px solid #3A281D !important; color: #1A1816 !important; }
+        #calendar-bazi .en-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+        #calendar-bazi .en-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+        #calendar-bazi .en-circle {
           width: 38px; height: 38px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
           font-weight: 800; font-size: 0.96rem; border: 1.5px solid currentColor;
         }
-        .wx-bar {
+        #calendar-bazi .wx-bar {
           display: grid;
           grid-template-columns: repeat(5, minmax(0, 1fr));
           background: #F7F1E6;
@@ -1156,11 +1145,11 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           color: #855E1E;
           margin-bottom: 12px;
         }
-        .party-track { height: 11px; border-radius: 8px; overflow: hidden; display: flex; background: #E8DEC9; margin: 8px 0 5px 0; }
+        #calendar-bazi .party-track { height: 11px; border-radius: 8px; overflow: hidden; display: flex; background: #E8DEC9; margin: 8px 0 5px 0; }
 
         /* 專業細盤四階收費卡片 */
-        .plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
-        .plan-card {
+        #calendar-bazi .plan-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+        #calendar-bazi .plan-card {
           background: #FFFDF9 !important;
           border: 1.3px solid rgba(140, 106, 62, 0.38) !important;
           border-radius: 10px;
@@ -1173,21 +1162,14 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           gap: 3px;
           transition: 0.15s;
         }
-        .plan-card.active {
+        #calendar-bazi .plan-card.active {
           background: #FFF8EA !important;
           border: 2px solid #9A3426 !important;
           box-shadow: 0 3px 10px rgba(154, 52, 38, 0.16);
         }
-        .plan-badge {
-          font-size: 0.65rem;
-          font-weight: 700;
-          padding: 1px 7px;
-          border-radius: 10px;
-          background: #EFE4D1;
-          color: #855E1E;
-        }
-        .plan-card.active .plan-badge { background: #9A3426; color: #FCF9F3; }
-        .cb-share-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+        #calendar-bazi .plan-badge { font-size: 0.65rem; font-weight: 700; padding: 1px 7px; border-radius: 10px; background: #EFE4D1; color: #855E1E; }
+        #calendar-bazi .plan-card.active .plan-badge { background: #9A3426; color: #FCF9F3; }
+        #calendar-bazi .cb-share-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
       `}</style>
 
       {/* 純粹立體主標題匾額 */}
@@ -1220,13 +1202,11 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
       {activeTab === 'calendar' && (
         <div>
           <div className="cb-panel">
-            {/* 頂部紀年列（西元／民國／歲次生肖） */}
             <div className="ts-header">
               <span>{mounted ? `西元 ${viewYear} 年 ${viewMonth} 月｜民國 ${almanac.rocYear} 年` : '正在校準天文曆法...'}</span>
               <span>歲次 {almanac.yearPillar}【肖{ZODIACS[almanac.yearBranchIdx]}】</span>
             </div>
 
-            {/* 核心日曆大字區 */}
             <div className="ts-hero">
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
                 <span className="ts-big-day">{selectedDay}</span>
@@ -1245,14 +1225,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </div>
 
-            {/* 節氣、節慶、下個節氣預告 */}
             <div className="ts-badge-row">
               {almanac.solarTerm && <span className="ts-tag red">節氣・{almanac.solarTerm}</span>}
               {almanac.festivals.map(f => <span key={f} className="ts-tag red">{f}</span>)}
               {almanac.nextTerm && <span className="ts-tag">下個節氣：{almanac.nextTerm}</span>}
             </div>
 
-            {/* 正統日課六宮格 */}
             <div className="ts-grid-6">
               <div className="ts-cell">
                 <div className="ts-cell-lbl">日課・五行</div>
@@ -1286,7 +1264,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </div>
 
-            {/* 喜神・財神・福神方位列 */}
             <div className="ts-dir-strip">
               <div className="ts-cell" style={{ padding: '6px 4px' }}>
                 <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>喜神：</span>
@@ -1302,7 +1279,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </div>
 
-            {/* 通書宜忌、吉神凶神、彭祖百忌 */}
             <div className="ts-info-strip">
               <div><strong style={{ color: '#24613B' }}>【宜】</strong>{almanac.jianChu.yi}</div>
               <div><strong style={{ color: '#9A3426' }}>【忌】</strong>{almanac.jianChu.ji}</div>
@@ -1312,11 +1288,11 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </div>
 
-            {/* 每日十二時辰吉凶條（自動演算＋當下時辰高亮＋點擊詳解） */}
+            {/* 每日十二時辰吉凶條 */}
             <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '8px', padding: '9px 8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.77rem' }}>
-                <strong style={{ color: '#241810' }}>🕒 今日十二時辰吉凶（自動・點擊查看）</strong>
-                <span style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 700 }}>依五鼠遁＋黃黑道精算</span>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', fontSize: '0.76rem' }}>
+                <strong style={{ color: '#241810', whiteSpace: 'nowrap' }}>🕒 十二時辰吉凶（點擊看詳解）</strong>
+                <span style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 700, whiteSpace: 'nowrap' }}>五鼠遁・黃黑道</span>
               </div>
 
               <div className="hr-grid">
@@ -1365,10 +1341,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px', marginTop: '8px' }}>
                   <button type="button" className="cb-cal-btn" onClick={handlePrevMonth}>◀ 上月</button>
                   <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    <select className="cb-select" style={{ width: 'auto', padding: '5px 8px', fontSize: '0.79rem' }} value={viewYear} onChange={(e) => { setViewYear(Number(e.target.value)); setSelectedDay(1); }}>
+                    <select className="cb-select" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px', fontSize: '0.79rem' }} value={viewYear} onChange={(e) => { setViewYear(Number(e.target.value)); setSelectedDay(1); }}>
                       {Array.from({ length: 150 }, (_, idx) => 1930 + idx).map(y => <option key={y} value={y}>{y}年</option>)}
                     </select>
-                    <select className="cb-select" style={{ width: 'auto', padding: '5px 8px', fontSize: '0.79rem' }} value={viewMonth} onChange={(e) => { setViewMonth(Number(e.target.value)); setSelectedDay(1); }}>
+                    <select className="cb-select" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px', fontSize: '0.79rem' }} value={viewMonth} onChange={(e) => { setViewMonth(Number(e.target.value)); setSelectedDay(1); }}>
                       {Array.from({ length: 12 }, (_, idx) => idx + 1).map(m => <option key={m} value={m}>{m}月</option>)}
                     </select>
                   </div>
@@ -1454,12 +1430,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
       )}
 
       {/* =================================================================
-          分頁二：免費基礎四柱八字排盤（清楚拉開與專業細盤的差距）
+          分頁二：免費基礎四柱八字排盤
          ================================================================= */}
       {activeTab === 'bazi' && (
         <div className="cb-panel" style={{ marginBottom: 0 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-            <h4 style={{ color: '#2B1F17', fontSize: '0.94rem', fontWeight: 700, margin: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
+            <h4 style={{ color: '#2B1F17', fontSize: '0.98rem', fontWeight: 800, margin: 0 }}>
               {activeProfile ? `${activeProfile.name} 的基礎四柱八字` : '免費基礎四柱八字排盤'}
             </h4>
             {profiles.length > 0 && (
@@ -1491,7 +1467,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 <div><strong>陽曆（國曆）：</strong>{baziResult.solarBirthFull}</div>
               </div>
 
-              {/* 基礎四柱卡片 */}
               <div className="free-four">
                 {baziResult.pillars.map(p => (
                   <div key={p.label} className={`free-col${p.isDayMaster ? ' dm' : ''}`}>
@@ -1507,7 +1482,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 ))}
               </div>
 
-              {/* 表面五行個數（8字） */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: '5px', marginBottom: '10px' }}>
                 {ELEMENT_ORDER.map(el => (
                   <div key={el} style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.28)', borderRadius: '7px', padding: '6px 2px', textAlign: 'center', fontSize: '0.76rem' }}>
@@ -1522,7 +1496,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 <div style={{ marginTop: '3px', color: '#6E6258', fontSize: '0.74rem' }}>起運：{baziResult.startAgeDetail}</div>
               </div>
 
-              {/* 基礎八步大運 */}
               <div style={{ marginBottom: '12px' }}>
                 <div style={{ fontSize: '0.79rem', color: '#4A3528', fontWeight: 800, marginBottom: '4px' }}>基礎八步大運</div>
                 <div className="dy-strip">
@@ -1537,7 +1510,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 </div>
               </div>
 
-              {/* 升級至專業八字細盤對比引導卡 */}
               <div style={{ background: 'linear-gradient(180deg, #FFFDF7 0%, #F6ECDA 100%)', border: '1.5px solid #B68A3E', borderRadius: '9px', padding: '12px', marginBottom: '10px' }}>
                 <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#241810', marginBottom: '5px' }}>
                   ✦ 進階解鎖「專業八字細盤」完整功能
@@ -1570,7 +1542,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             </div>
           )}
 
-          {/* 尚未開通：專業細盤介紹＋四階綠界全自動開通結帳＋憑證恢復 */}
           {!proLicense ? (
             <div className="cb-panel" style={{ marginBottom: 0 }}>
               <div style={{ textAlign: 'center', marginBottom: '10px' }}>
@@ -1591,7 +1562,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 </div>
               )}
 
-              {/* 專業版六大獨享內容 */}
               <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.28)', borderRadius: '9px', padding: '11px 12px', fontSize: '0.78rem', lineHeight: 1.75, color: '#1A1816', marginBottom: '10px' }}>
                 <div style={{ fontWeight: 800, color: '#855E1E', marginBottom: '4px' }}>解鎖後立即享有六大專業細盤模組：</div>
                 <div>① <strong>命理三垣全盤</strong>：精算胎元、命宮、身宮（含十神、藏干、十二長生與納音）</div>
@@ -1602,7 +1572,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 <div>⑥ <strong>五行能量權重 ＋ 一鍵複製底稿</strong>：含月令旺相休囚死、同黨異黨條、主要十神與純文字底稿匯出</div>
               </div>
 
-              {/* 四階門檻方案卡片 */}
               <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#241810', marginBottom: '4px' }}>
                 步驟 1：選擇授權方案（單次結帳、到期不自動續扣）
               </div>
@@ -1622,33 +1591,65 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 ))}
               </div>
 
-              {/* 直連綠界全自動開通表單 */}
               <form onSubmit={handleProCheckout} style={{ marginTop: '10px', paddingTop: '10px', borderTop: '1px dashed rgba(140,106,62,0.35)' }}>
                 <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#241810', marginBottom: '8px' }}>
                   步驟 2：填寫授權信箱與發票地址（付款完成自動解鎖）
                 </div>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '7px', marginBottom: '7px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', marginBottom: '8px' }}>
                   <input type="text" className="cb-input" value={buyerName} onChange={(e) => setBuyerName(e.target.value)} placeholder="姓名" />
                   <input type="text" className="cb-input" value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} placeholder="聯絡手機" />
                 </div>
-                <div style={{ marginBottom: '7px' }}>
+                <div style={{ marginBottom: '8px' }}>
                   <input type="email" className="cb-input" value={buyerEmail} onChange={(e) => setBuyerEmail(e.target.value)} placeholder="Email（自動寄送加密授權憑證，換手機也能恢復）" />
                 </div>
-                <div style={{ marginBottom: '8px' }}>
+                <div style={{ marginBottom: '10px' }}>
                   <input type="text" className="cb-input" value={buyerAddress} onChange={(e) => setBuyerAddress(e.target.value)} placeholder="紙本統一發票寄送地址" />
                 </div>
 
-                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '7px', fontSize: '0.74rem', color: '#4A443F', lineHeight: 1.6, marginBottom: '10px', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={proAgreed}
-                    onChange={(e) => setProAgreed(e.target.checked)}
-                    style={{ width: '16px', height: '16px', marginTop: '2px', flexShrink: 0 }}
-                  />
-                  <span>
-                    我同意本系統屬《消費者保護法》「非以有形媒介提供之數位內容／一經提供即為完成之線上服務」例外商品，開通後不適用 7 天鑑賞期。
+                {/* 自訂勾選框（對齊官網購物車樣式） */}
+                <div
+                  role="checkbox"
+                  aria-checked={proAgreed}
+                  tabIndex={0}
+                  onClick={() => setProAgreed(prev => !prev)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setProAgreed(prev => !prev); } }}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: '9px',
+                    background: '#F7F1E6',
+                    border: proAgreed ? '1.5px solid #4A3528' : '1px solid rgba(140, 106, 62, 0.42)',
+                    borderRadius: '8px',
+                    padding: '9px 11px',
+                    marginBottom: '11px',
+                    cursor: 'pointer',
+                    userSelect: 'none',
+                  }}
+                >
+                  <span
+                    style={{
+                      width: '18px',
+                      height: '18px',
+                      marginTop: '2px',
+                      flexShrink: 0,
+                      borderRadius: '4px',
+                      border: '1.5px solid #4A3528',
+                      background: proAgreed ? '#4A3528' : '#FFFDF9',
+                      color: '#FCF7EE',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      fontSize: '0.78rem',
+                      fontWeight: 'bold',
+                      lineHeight: 1,
+                    }}
+                  >
+                    {proAgreed ? '✓' : ''}
                   </span>
-                </label>
+                  <span style={{ fontSize: '0.76rem', color: '#1A1816', lineHeight: 1.65 }}>
+                    我同意本系統屬《消費者保護法》「非以有形媒介提供之數位內容／一經提供即為完成之線上服務」<strong style={{ color: '#9A3426' }}>例外商品，開通後不適用 7 天鑑賞期</strong>。
+                  </span>
+                </div>
 
                 <button type="submit" className="btn-art-buy" disabled={isPayingPro} style={{ height: '42px', fontSize: '0.88rem' }}>
                   {isPayingPro
@@ -1657,7 +1658,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 </button>
               </form>
 
-              {/* 恢復已購憑證／老師管理碼入口 */}
               <div style={{ marginTop: '12px', paddingTop: '10px', borderTop: '1px dashed rgba(140,106,62,0.32)', textAlign: 'center' }}>
                 <button
                   type="button"
@@ -1668,7 +1668,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 </button>
 
                 {showRestoreBox && (
-                  <form onSubmit={handleRestoreSubmit} style={{ marginTop: '8px', display: 'flex', gap: '6px' }}>
+                  <form onSubmit={handleRestoreSubmit} style={{ marginTop: '9px', display: 'flex', gap: '7px' }}>
                     <input
                       type="text"
                       className="cb-input"
@@ -1676,7 +1676,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                       onChange={(e) => setRestoreInput(e.target.value)}
                       placeholder="貼上信箱中的 PXPRO-... 憑證或老師管理碼"
                     />
-                    <button type="submit" className="cb-cal-btn" disabled={isVerifyingKey} style={{ flexShrink: 0, whiteSpace: 'nowrap', padding: '0 14px' }}>
+                    <button type="submit" className="cb-cal-btn" disabled={isVerifyingKey} style={{ flexShrink: 0, whiteSpace: 'nowrap', padding: '0 16px' }}>
                       {isVerifyingKey ? '驗證中' : '開通'}
                     </button>
                   </form>
@@ -1686,15 +1686,14 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           ) : (
             /* ======================== 已開通：完整專業八字細盤 ======================== */
             <div>
-              {/* 授權狀態與多檔案切換列 */}
               <div className="cb-panel">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', background: '#F7EFE2', border: '1px solid #C29543', borderRadius: '8px', padding: '7px 10px', marginBottom: '10px', fontSize: '0.75rem' }}>
                   <span style={{ color: '#24613B', fontWeight: 800 }}>✦ {proLicense.planName}</span>
                   <span style={{ color: '#855E1E', fontWeight: 700 }}>{expiresDisplay}</span>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
-                  <h4 style={{ color: '#2B1F17', fontSize: '0.95rem', fontWeight: 800, margin: 0 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
+                  <h4 style={{ color: '#2B1F17', fontSize: '0.98rem', fontWeight: 800, margin: 0 }}>
                     {activeProfile ? `${activeProfile.name}｜專業八字細盤` : '請輸入生辰排出專業細盤'}
                   </h4>
                   <button type="button" className="cb-cal-btn" onClick={() => { setShowProfileForm(prev => !prev); if (!showProfileForm) setPName(''); }}>
@@ -1727,7 +1726,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                       <button type="button" className="cb-cal-btn" onClick={handleCopyProReport}>📋 複製專業底稿</button>
                     </div>
 
-                    {/* 1. 專業四柱全表（含副星、十二長生、空亡、納音、30+全套神煞） */}
                     <div className="bz-table">
                       <div className="bz-row head">
                         <div className="bz-cell lbl">項目</div>
@@ -1821,7 +1819,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                       </div>
                     )}
 
-                    {/* 2. 命理三垣專表（胎元・命宮・身宮） */}
                     <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#4A3528', marginBottom: '4px' }}>命理三垣（胎元・命宮・身宮）</div>
                     <div className="bz-table" style={{ marginTop: 0 }}>
                       <div className="bz-row cols-3 head">
@@ -1850,7 +1847,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                       </div>
                     </div>
 
-                    {/* 3. 起運、交運與司令 */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', background: '#F7F1E6', border: '1px solid rgba(140, 106, 62, 0.3)', borderRadius: '8px', padding: '10px 11px', marginBottom: '12px' }}>
                       <div style={{ fontSize: '0.76rem', color: '#1A1816', lineHeight: 1.65 }}>
                         <div><strong style={{ color: '#4A3528' }}>起運：</strong>{baziResult.startAgeDetail}</div>
@@ -1862,7 +1858,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                       </div>
                     </div>
 
-                    {/* 4. 大運 → 流年（含小運）→ 十二流月 三層連動 */}
                     <div style={{ marginBottom: '14px' }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#855E1E' }}>大運（點擊切換流年與流月）</span>
@@ -1937,7 +1932,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 )}
               </div>
 
-              {/* 5. 刑沖會合動態盤點引擎 */}
               {baziResult && (
                 <div className="cb-panel">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
@@ -1982,7 +1976,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 </div>
               )}
 
-              {/* 6. 五行能量與命格結構解析 */}
               {baziResult && (
                 <div className="cb-panel" style={{ marginBottom: 0 }}>
                   <div className="en-tabs">
