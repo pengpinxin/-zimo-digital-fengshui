@@ -8,6 +8,7 @@ import {
   solarToLunarExact,
   getTenGod,
 } from './baziProEngine';
+import { buildUpgradedZimoCopy, cleanColorName } from './zimoCopyEngine';
 
 // 四階官方授權方案（與後端 app/api/zimo-license/route.js 鎖定價同步）
 export const ZIMO_PLANS = [
@@ -137,7 +138,7 @@ export const HEXAGRAMS_64 = {
   '5-1': { kw: 9, name: '風天小畜', short: '小畜', motto: '積小待大', core: '密雲不雨、力量仍在蘊蓄階段，大突破尚未成熟，宜從細微處逐步累積。', keyAction: '專注做好手邊可掌控的小改良，持續修補基礎、靜候時機成熟。', caution: '忌因一時未見大成果而急躁失望，耐心積累是唯一正解。' },
   '5-2': { kw: 61, name: '風澤中孚', short: '中孚', motto: '誠信感格', core: '外剛內虛而風澤相感，主真實信用與由內而外的誠意，能打動難纏局面。', keyAction: '以一致的言行與透明標準兌現承諾，用信任作為最高槓桿。', caution: '切勿玩弄話術或隱瞞關鍵資訊，一旦失信便難以挽回。' },
   '5-3': { kw: 37, name: '風火家人', short: '家人', motto: '正身齊家', core: '風自火出、由內及外，重點不在外部擴張而在內部角色分明與秩序和睦。', keyAction: '先把自己的原則、作息與核心團隊整理妥當，言行有度自能服眾。', caution: '忌對內敷衍卻對外逞強，內部穩定是一切發展的底氣。' },
-  '5-4': { kw: 42, name: '風雷益', short: '益', motto: '損上益下', core: '風雷激盪相助，屬於增益成長、正向循環的良性窗口，利於主動投入與合作。', keyAction: '把握時機積極推進具成長性的計畫，適度讓利夥伴能换來更大回報。', caution: '資源湧入時仍須保持檢核機制，防範效率虛胖與盲目樂觀。' },
+  '5-4': { kw: 42, name: '風雷益', short: '益', motto: '損上益下', core: '風雷激盪相助，屬於增益成長、正向循環的良性窗口，利於主動投入與合作。', keyAction: '把握時機積極推進具成長性的計畫，適度讓利夥伴能換來更大回報。', caution: '資源湧入時仍須保持檢核機制，防範效率虛胖與盲目樂觀。' },
   '5-5': { kw: 57, name: '巽為風', short: '巽', motto: '柔順滲透', core: '重風相隨，代表反覆溝通、柔性推進與細膩布局，宜以理解代替強壓。', keyAction: '善用數據分析與分層推進，尋求具經驗的顧問或主管支持定調。', caution: '忌優柔寡斷、立場搖擺或拖延拍板，柔中帶剛才能成局。' },
   '5-6': { kw: 59, name: '風水渙', short: '渙', motto: '疏解離散', core: '風行水上、波散冰釋，既主化解僵局鬱結，也提醒團隊或心思容易發散。', keyAction: '先疏通卡住的情緒與利益糾葛，再以清晰核心目標重新凝聚眾人。', caution: '避免方向不明造成精力四散，重要專案務必鎖定唯一指標。' },
   '5-7': { kw: 53, name: '風山漸', short: '漸', motto: '循序漸進', core: '山上有木、歷久而成，強調符合自然規律的階段性成長，最忌拔苗助長。', keyAction: '依順序完成準備、試點、驗證與擴大，每步踩穩才往下一階。', caution: '勿與他人的短期爆發比較，長遠穩健往往後來居上。' },
@@ -160,7 +161,7 @@ export const HEXAGRAMS_64 = {
   '7-4': { kw: 27, name: '山雷頤', short: '頤', motto: '慎言節食', core: '上止下動如頤口，重點在於審視「吸納什麼資訊與資源」以及「說出什麼話語」。', keyAction: '重養生、重輸入品質、重言辭分寸，把自身精力與財務養護妥當。', caution: '避免貪快吞下不消化的計畫或衝動發言，自養充足才有餘力助人。' },
   '7-5': { kw: 18, name: '山風蠱', short: '蠱', motto: '整頓宿弊', core: '山下風阻、久積成弊，指出問題源於長期拖延或積習，正是徹底檢修的時刻。', keyAction: '釐清問題成因後立下新標準，按步驟清理舊帳與積壓流程。', caution: '整頓前先定好善後策略，切忌只掀問題卻無配套方案。' },
   '7-6': { kw: 4, name: '山水蒙', short: '蒙', motto: '啟蒙養正', core: '山下有險而霧氣未散，資訊尚未完全明朗，屬虛心求教與學習校準期。', keyAction: '多請教具實戰成果的專業師長，保持好奇與紀律，先把基礎弄懂。', caution: '忌一知半解便強行決策，或反覆試探卻不認真落實方法。' },
-  '7-7': { kw: 52, name: '艮為山', short: '艮', motto: '止於當止', core: '兩山並峙、安靜篤定，強調知止的定力：該動則動、該停即停，守好各自本位。', keyAction: '暫緩過度思慮與無謂行動，專注當下本分、整理思緒與身心節律。', caution: '切勿越位介入不屬於自己的課題，靜心沈澱方見真相。' },
+  '7-7': { kw: 52, name: '艮為山', short: '艮', motto: '止於當止', core: '兩山並峙、安靜篤定，強調知止的定力：該動則動、該停即停，守好各自本位。', keyAction: '暫緩過度思慮與無謂行動，專注當下本分、整理思緒與身心節律。', caution: '切勿越位介入不屬於自己的課題，靜心沉澱方見真相。' },
   '7-8': { kw: 23, name: '山地剝', short: '剝', motto: '順勢保元', core: '五陰剝一陽，外境耗損明顯、結構正在剝落更新，重點在於保住碩果與元氣。', keyAction: '全面檢視風險並果斷減碼停損，珍惜仍具生命力的核心資產與夥伴。', caution: '忌逆勢死守舊架構，唯有保住根基才能迎來下一步的復甦。' },
 
   // 上卦坤 (8)
@@ -228,7 +229,7 @@ function getElementRelation(tiEl, otherEl) {
       badge: '輸出耗氣',
       tone: 'caution',
       score: -1,
-      explain: `自身主體（${tiEl}）生出外境（${otherEl}），呈現付出多、回報慢或精力外泄之象，宜控管投入上限與停損線。`,
+      explain: `自身主體（${tiEl}）生出外境（${otherEl}），呈現付出多、回報慢或精力外洩之象，宜控管投入上限與停損線。`,
     };
   }
   return {
@@ -381,59 +382,92 @@ export function analyzeDigitsStructure(digitsStr) {
   };
 }
 
-// 依據提問類別產出嚴謹、理性、對應本互變與體用的結構化詳解文案
-function buildDetailedNarrative({ category, ben, hu, bian, tiIsUpper, tiEl, yongEl, bianYongEl, yaoInfo, relBen, relHu, relBian, tiSeason, yongSeason, bridgeEl, baziNote }) {
+// 依據提問類別、起數結構與本互變錯綜卦產出高差異化結構詳解文案
+function buildDetailedNarrative({
+  digits,
+  stamp,
+  category,
+  ben,
+  hu,
+  bian,
+  cuo,
+  zong,
+  movingYao,
+  tiIsUpper,
+  tiEl,
+  yongEl,
+  relBen,
+  relHu,
+  relBian,
+  tiSeason,
+  yongSeason,
+  bridgeEl,
+  baziNote,
+}) {
   const catLabel = ZIMO_CATEGORIES.find(c => c.key === category)?.label || '抉擇方向';
 
-  const catAngle = {
-    choice: {
-      focus: '利弊權衡、時機節奏與風險止損',
-      stage1: '面對當前這個選擇題，先看清「自己能掌控的條件」與「依賴外境變數的部分」。',
-      stage2: '中段過程的暗流將決定執行成本是否超標，切忌只憑第一直覺樂觀推演。',
-      stage3: '從後段趨勢收斂來看，最終結果取決於現在是否先把界線、底線與備案寫清楚。',
-    },
-    career: {
-      focus: '定位匹配、協作權責與資源效率',
-      stage1: '在職涯與專案布局上，應優先核對自己目前的職能籌碼與團隊資源是否匹配。',
-      stage2: '中段推演多應驗於跨部門溝通、主管期待或流程銜接上的隱性摩擦。',
-      stage3: '若能針對後段走勢預作準備，更容易把變動轉成專業累積與議價能力。',
-    },
-    wealth: {
-      focus: '現金流安全邊際、投入回報週期與紀律',
-      stage1: '評估財務與資源配置時，首要分辨「可承受的試驗成本」與「絕不可動搖的本金」。',
-      stage2: '中段變數提醒留意隱形成本、周轉節奏或情報落差所引發的損耗。',
-      stage3: '理性配置的核心不是猜單次輸贏，而是確保無論順逆都維持長期正向結構。',
-    },
-    love: {
-      focus: '邊界尊重、雙向付出平衡與溝通透明度',
-      stage1: '檢視關係現況時，先觀察雙方目前是否站在對等的資訊與期待基礎上。',
-      stage2: '中段暗流多反映未說出口的顧慮、習慣差異或生活節奏的摩擦。',
-      stage3: '健康的關係演進取決於雙方是否願意共同承擔現實課題，而非單方面透支。',
-    },
-  }[category] || {
-    focus: '利弊權衡、時機節奏與風險止損',
-    stage1: '檢視當前局勢，宜先區分可控與不可控條件。',
-    stage2: '中段演進提示須留意隱藏成本與溝通誤差。',
-    stage3: '後段趨勢著重於事前規劃與紀律落地。',
-  };
-
-  // 綜合結構評級（嚴謹說明：由體用關係 + 月令氣機加權得出）
+  // 綜合結構評級（由體用關係 + 月令氣機加權得出）
   const rawScore = relBen.score * 2 + relHu.score + relBian.score * 2 + tiSeason.weight;
   let posture = '穩健觀察・分步驗證';
   if (rawScore >= 5) posture = '氣機順遂・把握推進';
   else if (rawScore >= 2) posture = '平穩偏進・按章落實';
-  else if (rawScore >= -1) posture = '多空拉鋸・控險微調';
+  else if (rawScore >= -1) posture = '氣機拉鋸・控險微調';
   else posture = '壓力偏顯・守勢蓄力';
 
-  const actionPlan = [
-    `【定調原則】以「${ben.name}（${ben.motto}）」為當下坐標，${catAngle.focus}是本局最高優先。${ben.keyAction}`,
-    `【動爻落點】${yaoInfo.name}（${yaoInfo.role}／${yaoInfo.maxim}）被動搖引動：${yaoInfo.desc}`,
-    `【過程風險】互卦「${hu.name}」提示中段容易出現「${hu.motto}」的隱性課題；${hu.caution}`,
-    `【收斂策略】變卦導向「${bian.name}（${bian.motto}）」，主體（${tiEl}）與後段環境（${bianYongEl}）呈「${relBian.label}」：${bian.keyAction}`,
-    `【五行通關調頻】${relBen.key === 'keTi' || relBian.key === 'keTi'
-      ? `本局見「剋體」張力，依五行通關邏輯建議適度強化「${bridgeEl}」正色（${FIVE_COLOR_INFO[bridgeEl].name}），取「${bridgeEl}」氣緩衝對立（${FIVE_COLOR_INFO[bridgeEl].desc}）。`
-      : `本局主體為「${tiEl}」，在當前月令處「${tiSeason.state}」位，日常空間與穿搭可適量呼應生扶或平衡之「${bridgeEl}」色系（${FIVE_COLOR_INFO[bridgeEl].name}），維持思緒清明。`}`,
+  const bridgeColorRaw = FIVE_COLOR_INFO[bridgeEl]?.name || '';
+  const bridgeColorClean = cleanColorName(bridgeColorRaw, bridgeEl);
+
+  const upgraded = buildUpgradedZimoCopy({
+    digits: digits.cleanDigits,
+    timestamp: stamp,
+    category,
+    benName: ben.name,
+    benMotto: ben.motto,
+    huName: hu.name,
+    huMotto: hu.motto,
+    bianName: bian.name,
+    bianMotto: bian.motto,
+    cuoName: cuo.name,
+    zongName: zong.name,
+    movingLine: movingYao,
+    benRel: relBen.label,
+    huRel: relHu.label,
+    bianRel: relBian.label,
+    tiElement: tiEl,
+    seasonState: tiSeason.state,
+    balanceElement: bridgeEl,
+    balanceColorName: bridgeColorClean,
+  });
+
+  const stages = [
+    { stage: '一、本卦（起始現況）', title: `${ben.name}・${ben.motto}`, body: upgraded.benStageText },
+    { stage: '二、互卦（暗流轉折）', title: `${hu.name}・${hu.motto}`, body: upgraded.huStageText },
+    { stage: '三、變卦（演進趨勢）', title: `${bian.name}・${bian.motto}`, body: upgraded.bianStageText },
   ];
+
+  if (upgraded.digitInsight) {
+    stages.push({
+      stage: '四、數列結構（河洛數象）',
+      title: `起數 ${digits.cleanDigits}・${digits.patternTag}`,
+      body: upgraded.digitInsight,
+    });
+  }
+
+  if (upgraded.cuoText || upgraded.zongText) {
+    stages.push({
+      stage: '五、錯綜反觀（鏡像換位）',
+      title: `錯卦${cuo.name}・綜卦${zong.name}`,
+      body: [upgraded.cuoText, upgraded.zongText].filter(Boolean).join(' '),
+    });
+  }
+
+  const actionPlan = upgraded.actions.map(item => {
+    if (item.key === 'element' && (relBen.key === 'keTi' || relBian.key === 'keTi')) {
+      const colorDesc = FIVE_COLOR_INFO[bridgeEl]?.desc ? `（${FIVE_COLOR_INFO[bridgeEl].desc}）` : '';
+      return `【${item.label}】本局見「剋體」張力，依五行通關邏輯建議適度強化「${bridgeEl}」行正色——${bridgeColorClean}${colorDesc}，以「${bridgeEl}」氣柔化對立、穩住心神。`;
+    }
+    return `【${item.label}】${item.text}`;
+  });
 
   return {
     catLabel,
@@ -441,18 +475,20 @@ function buildDetailedNarrative({ category, ben, hu, bian, tiIsUpper, tiEl, yong
     rawScore,
     tiRoleText: `${tiIsUpper ? '上卦' : '下卦'}為體（代表自己／主觀核心，屬${tiEl}，當令處「${tiSeason.state}」）`,
     yongRoleText: `${tiIsUpper ? '下卦' : '上卦'}為用（代表外境／所問之事，屬${yongEl}，當令處「${yongSeason.state}」）`,
-    stages: [
-      { stage: '一、本卦（起始現況）', title: `${ben.name}・${ben.motto}`, body: `${catAngle.stage1}${ben.core} ${relBen.explain}` },
-      { stage: '二、互卦（暗流轉折）', title: `${hu.name}・${hu.motto}`, body: `${catAngle.stage2}${hu.core} ${relHu.explain}` },
-      { stage: '三、變卦（演進趨勢）', title: `${bian.name}・${bian.motto}`, body: `${catAngle.stage3}${bian.core} ${relBian.explain}` },
-    ],
+    stages,
     actionPlan,
+    digitInsight: upgraded.digitInsight,
+    cuoText: upgraded.cuoText,
+    zongText: upgraded.zongText,
+    cleanBalanceColor: upgraded.cleanBalanceColor,
+    movingLineLabel: upgraded.movingLineLabel,
+    movingLineText: upgraded.movingLineText,
     baziNote,
-    summaryAdvice: ben.caution,
+    summaryAdvice: upgraded.movingLineText || ben.caution,
   };
 }
 
-// 核心主函式：紫墨河洛演數（零隨機・三維座標完全可重複驗證）
+// 核心主函式：紫墨河洛演數（三維座標完全可重複驗證）
 export function calculateZimoReading({ digitsRaw, timeParam, category = 'choice', baziProfile = null }) {
   const digits = analyzeDigitsStructure(digitsRaw);
   if (!digits) return null;
@@ -509,7 +545,6 @@ export function calculateZimoReading({ digitsRaw, timeParam, category = 'choice'
   const bianYongTrigram = tiIsUpper ? bian.lower : bian.upper;
 
   const relBen = getElementRelation(tiTrigram.el, yongTrigram.el);
-  // 互卦以互卦上下二氣綜合體感（取動變側與內在氣機較貼近的對位並呈現雙方）
   const relHuUpper = getElementRelation(tiTrigram.el, hu.upper.el);
   const relHuLower = getElementRelation(tiTrigram.el, hu.lower.el);
   const relHu = tiIsUpper ? relHuLower : relHuUpper;
@@ -523,7 +558,7 @@ export function calculateZimoReading({ digitsRaw, timeParam, category = 'choice'
   );
   const yaoInfo = YAO_POSITIONS[movingYao - 1];
 
-  // 若瀏覽器已有個人八字日主，做私密本命座標連動（絕不放進分享連結！）
+  // 若瀏覽器已有個人八字日主，做私密本命座標連動（絕不放進分享連結）
   let baziNote = '';
   if (baziProfile && typeof baziProfile.dayMasterIdx === 'number' && baziProfile.dayMasterEl) {
     const tiStemProxy = EL_CYCLE.indexOf(tiTrigram.el) * 2;
@@ -548,15 +583,18 @@ export function calculateZimoReading({ digitsRaw, timeParam, category = 'choice'
   ];
 
   const narrative = buildDetailedNarrative({
+    digits,
+    stamp,
     category,
     ben,
     hu,
     bian,
+    cuo,
+    zong,
+    movingYao,
     tiIsUpper,
     tiEl: tiTrigram.el,
     yongEl: yongTrigram.el,
-    bianYongEl: bianYongTrigram.el,
-    yaoInfo,
     relBen,
     relHu,
     relBian,
@@ -637,7 +675,7 @@ export function formatZimoTextReport(result) {
     ...result.narrative.actionPlan,
     '',
     '可覆核起卦算式：',
-    ...result.formulaAudit.map(x => `• ${x}`),
+    ...result.formulaAudit.map(x => `・${x}`),
     '',
     '※ 本報告屬古典數理邏輯推演與人文哲學參考（www.pengpinxin.com/zimo）',
   ];
