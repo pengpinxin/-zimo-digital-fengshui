@@ -95,17 +95,19 @@ function ServiceIcon({ type }) {
 }
 
 // =====================================================================
-// 元件一：通書級權威萬年曆 ＋ 免費四柱排盤 ＋ 專業八字細盤（四階自動開通）
+// 元件一：兩排各三格（核心數理命學 ＋ 每日免費查詢）整合工作台
+// 註：未來擴充兩排各四格時，只需將 .cb-tabs-3 的 repeat(3, ...) 改為 repeat(4, ...)
 // =====================================================================
 export default function CalendarBaziWidget({ onBaziCalculated, standalone = false }) {
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'bazi' | 'pro'
+  // 頁籤：'calendar' | 'zodiac' | 'bazi' | 'pro' | 'ziwei'（紫墨河洛為獨立分頁 /zimo）
+  const [activeTab, setActiveTab] = useState('calendar');
 
-  // 萬年曆狀態
-  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 25, hour: 12 });
+  // 萬年曆與生肖日期狀態
+  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 1 });
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth, setViewMonth] = useState(12);
-  const [selectedDay, setSelectedDay] = useState(25);
+  const [selectedDay, setSelectedDay] = useState(26);
   const [showFullMonth, setShowFullMonth] = useState(standalone);
   const [selectedHourIdx, setSelectedHourIdx] = useState(null);
   const [selectedZodiac, setSelectedZodiac] = useState(null);
@@ -243,6 +245,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
       const payStatus = params.get('pay');
 
       if (tab === 'bazi') setActiveTab('bazi');
+      if (tab === 'zodiac') setActiveTab('zodiac');
+      if (tab === 'ziwei') setActiveTab('ziwei');
       if (tab === 'pro' || unlockParam) setActiveTab('pro');
       if (payStatus === 'fail') {
         setActiveTab('pro');
@@ -532,6 +536,18 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     setSelectedHourIdx(null);
   };
 
+  const handleShiftSelectedDay = (delta) => {
+    const dt = new Date(Date.UTC(viewYear, viewMonth - 1, selectedDay + delta));
+    const ny = dt.getUTCFullYear();
+    const nm = dt.getUTCMonth() + 1;
+    const nd = dt.getUTCDate();
+    if (ny < 1901 || ny > 2099) return;
+    setViewYear(ny);
+    setViewMonth(nm);
+    setSelectedDay(nd);
+    setSelectedHourIdx(null);
+  };
+
   const handleJumpToday = () => {
     setViewYear(todayDate.year);
     setViewMonth(todayDate.month);
@@ -547,7 +563,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     if (typeof window === 'undefined') return;
     const url = window.location.origin + '/calendar';
     navigator.clipboard.writeText(url);
-    alert('已複製「品心美學・通書萬年曆與四柱排盤」專屬分享連結！');
+    alert('已複製「品心美學・通書萬年曆與免費八字排盤」專屬分享連結！');
   };
 
   const activeDayun = baziResult?.dayunList[selectedDayunIdx] || baziResult?.dayunList[0] || null;
@@ -679,33 +695,72 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   return (
     <section id="calendar-bazi" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '28px' }}>
       <style jsx global>{`
+        #calendar-bazi .cb-nav-wrap {
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.34);
+          border-radius: 11px;
+          padding: 10px 9px 11px 9px;
+          margin-bottom: 12px;
+        }
+        #calendar-bazi .cb-group-label {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 0.72rem;
+          font-weight: 800;
+          color: #4A3528;
+          letter-spacing: 0.6px;
+          padding: 0 2px;
+          margin-bottom: 6px;
+        }
+        #calendar-bazi .cb-group-hint {
+          font-size: 0.66rem;
+          font-weight: 700;
+          color: #855E1E;
+        }
+        /* 未來要擴充為兩排各四格時，只需把 3 改成 4 */
         #calendar-bazi .cb-tabs-3 {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 6px;
-          margin-bottom: 12px;
         }
         #calendar-bazi .cb-tab-btn {
-          padding: 10px 3px;
+          min-height: 40px;
+          padding: 8px 3px;
           border-radius: 9px;
           background: #FCF9F3 !important;
           border: 1.25px solid rgba(140, 106, 62, 0.42) !important;
           color: #2B1F17 !important;
-          font-size: clamp(11.5px, 3.1vw, 14px);
+          font-size: clamp(11px, 3vw, 13.5px);
           font-weight: 700;
-          letter-spacing: 0.4px;
+          letter-spacing: 0.2px;
           white-space: nowrap;
           cursor: pointer;
           transition: 0.2s;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          text-decoration: none;
+          line-height: 1.2;
+        }
+        #calendar-bazi .cb-tab-btn.cb-tab-flagship {
+          background: linear-gradient(180deg, #FFFDF8 0%, #F7ECDC 100%) !important;
+          border: 1.4px solid #9A3426 !important;
+          color: #9A3426 !important;
+        }
+        #calendar-bazi .cb-tab-btn.cb-tab-soon {
+          background: #FFFBF3 !important;
+          border: 1.25px dashed #B68A3E !important;
+          color: #6B4812 !important;
+        }
+        #calendar-bazi .cb-tab-btn.pro-tab {
+          border-color: #B68A3E !important;
         }
         #calendar-bazi .cb-tab-btn.active {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
-          border-color: #A87C32 !important;
+          border: 1.3px solid #A87C32 !important;
           box-shadow: 0 3px 10px rgba(58, 40, 29, 0.2);
-        }
-        #calendar-bazi .cb-tab-btn.pro-tab {
-          border-color: #B68A3E !important;
         }
         #calendar-bazi .cb-panel {
           background: #FCF9F3;
@@ -716,7 +771,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin-bottom: 12px;
         }
 
-        /* 傳統通書權威日曆樣式 */
+        /* 傳統通書權威日曆樣式（置中對稱徽牌排版） */
         #calendar-bazi .ts-header {
           display: flex;
           justify-content: space-between;
@@ -733,27 +788,61 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
         #calendar-bazi .ts-hero {
           display: grid;
-          grid-template-columns: 1fr auto;
-          gap: 10px;
+          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+          gap: 8px;
           align-items: center;
-          padding-bottom: 10px;
+          padding: 6px 0 13px 0;
           border-bottom: 1.2px dashed rgba(140, 106, 62, 0.36);
           margin-bottom: 10px;
         }
+        #calendar-bazi .ts-hero-side {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          text-align: center;
+          gap: 3px;
+          min-width: 0;
+        }
+        #calendar-bazi .ts-hero-side.left {
+          border-right: 1px dashed rgba(140, 106, 62, 0.32);
+          padding-right: 6px;
+        }
+        #calendar-bazi .ts-hero-side.right {
+          border-left: 1px dashed rgba(140, 106, 62, 0.32);
+          padding-left: 6px;
+        }
         #calendar-bazi .ts-big-day {
+          box-sizing: border-box;
+          justify-self: center;
+          min-width: 76px;
+          height: 76px;
+          padding: 0 10px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background: linear-gradient(180deg, #FFFDF9 0%, #F4E9D6 100%);
+          border: 1.6px solid rgba(154, 52, 38, 0.44);
+          box-shadow:
+            inset 0 0 0 2.5px rgba(255, 253, 249, 0.9),
+            inset 0 0 0 3.5px rgba(182, 138, 62, 0.36),
+            0 4px 10px rgba(58, 40, 29, 0.1);
+          border-radius: 14px;
           font-size: 2.65rem;
           font-weight: 900;
           color: #9A3426;
           line-height: 1;
-          letter-spacing: -1px;
+          letter-spacing: 0;
+          font-variant-numeric: tabular-nums;
+          text-align: center;
         }
-        #calendar-bazi .ts-lunar-box { text-align: right; }
-        #calendar-bazi .ts-lunar-main { font-size: 1.08rem; font-weight: 800; color: #241810; }
-        #calendar-bazi .ts-badge-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+        #calendar-bazi .ts-lunar-box { text-align: center; }
+        #calendar-bazi .ts-lunar-main { font-size: 1.04rem; font-weight: 800; color: #241810; line-height: 1.25; }
+        #calendar-bazi .ts-badge-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 10px; }
         #calendar-bazi .ts-tag {
           font-size: 0.71rem;
           font-weight: 700;
-          padding: 2px 8px;
+          padding: 2px 9px;
           border-radius: 12px;
           background: #F4ECE0;
           border: 1px solid rgba(140, 106, 62, 0.35);
@@ -1097,21 +1186,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           text-align: center;
         }
 
-        /* 刑沖會合標籤 */
-        #calendar-bazi .ix-chip {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          padding: 4px 9px;
-          border-radius: 14px;
-          font-size: 0.74rem;
-          font-weight: 700;
-          margin: 3px 4px 3px 0;
-        }
-        #calendar-bazi .ix-chip.good { background: #EAF4EC; border: 1px solid #8AB896; color: #24613B; }
-        #calendar-bazi .ix-chip.warn { background: #FBECEB; border: 1px solid #D99B95; color: #9A3426; }
-        #calendar-bazi .ix-chip.caution { background: #FBF4E4; border: 1px solid #D4B475; color: #855E1E; }
-
         /* 五行能量 */
         #calendar-bazi .en-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
         #calendar-bazi .en-tab {
@@ -1174,269 +1248,394 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
       {/* 純粹立體主標題匾額 */}
       <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
-        <h3 className="banner-title">正統通書萬年曆・八字排盤</h3>
+        <h3 className="banner-title">正統數理命學・萬年曆</h3>
         <AntiqueGoldDivider id={standalone ? 'div-cb-page' : 'div-cb-home'} />
-        <p className="banner-sub">天文通書 ・ 免費排盤 ・ 專業細盤</p>
+        <p className="banner-sub">河洛紫微 ・ 專業細盤 ・ 通書生肖</p>
       </div>
 
       <p className="section-lead section-lead-center">
-        嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節令交節時刻與正統通書口訣</strong>精算；免費查詢每日通書日課、十二時辰吉凶與基礎四柱，並提供進階研究者專屬的<strong style={{ color: '#9A3426' }}>專業八字細盤系統</strong>。
+        嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節令交節時刻與正統通書口訣</strong>精算；上排直達進階數理命學系統，下排提供每日免費通書、十二生肖運勢與<strong style={{ color: '#9A3426' }}>免費八字排盤</strong>。
       </p>
 
-      {/* 三頁籤切換 */}
-      <div className="cb-tabs-3" role="tablist">
-        <button type="button" className={`cb-tab-btn${activeTab === 'calendar' ? ' active' : ''}`} onClick={() => setActiveTab('calendar')}>
-          萬年曆・時辰
-        </button>
-        <button type="button" className={`cb-tab-btn${activeTab === 'bazi' ? ' active' : ''}`} onClick={() => setActiveTab('bazi')}>
-          四柱八字排盤
-        </button>
-        <button type="button" className={`cb-tab-btn pro-tab${activeTab === 'pro' ? ' active' : ''}`} onClick={() => setActiveTab('pro')}>
-          {proLicense ? '✦ 專業細盤' : '🔒 專業細盤'}
-        </button>
+      {/* 兩排各三格（共 6 項目）：上排核心系統、下排每日免費查詢 */}
+      <div className="cb-nav-wrap">
+        <div className="cb-group-label">
+          <span>核心數理命學</span>
+          <span className="cb-group-hint">進階推演系統</span>
+        </div>
+        <div className="cb-tabs-3" role="navigation" aria-label="核心數理命學">
+          <a href="/zimo" className="cb-tab-btn cb-tab-flagship">
+            ☯ 紫墨河洛
+          </a>
+          <button
+            type="button"
+            className={`cb-tab-btn cb-tab-soon${activeTab === 'ziwei' ? ' active' : ''}`}
+            onClick={() => setActiveTab('ziwei')}
+          >
+            ✦ 紫微斗數
+          </button>
+          <button
+            type="button"
+            className={`cb-tab-btn pro-tab${activeTab === 'pro' ? ' active' : ''}`}
+            onClick={() => setActiveTab('pro')}
+          >
+            {proLicense ? '✦ 專業細盤' : '🔒 專業細盤'}
+          </button>
+        </div>
+
+        <div className="cb-group-label" style={{ marginTop: '10px' }}>
+          <span>每日免費查詢</span>
+          <span className="cb-group-hint">通書・生肖・八字</span>
+        </div>
+        <div className="cb-tabs-3" role="tablist" aria-label="每日免費查詢">
+          <button
+            type="button"
+            className={`cb-tab-btn${activeTab === 'calendar' ? ' active' : ''}`}
+            onClick={() => setActiveTab('calendar')}
+          >
+            萬年曆・時辰
+          </button>
+          <button
+            type="button"
+            className={`cb-tab-btn${activeTab === 'zodiac' ? ' active' : ''}`}
+            onClick={() => setActiveTab('zodiac')}
+          >
+            12 生肖運勢
+          </button>
+          <button
+            type="button"
+            className={`cb-tab-btn${activeTab === 'bazi' ? ' active' : ''}`}
+            onClick={() => setActiveTab('bazi')}
+          >
+            免費八字排盤
+          </button>
+        </div>
       </div>
 
       {/* =================================================================
-          分頁一：通書級權威萬年曆 ＋ 每日十二時辰吉凶 ＋ 十二生肖運勢
+          核心預告：紫微斗數十二宮（按鈕已就位，明日接上獨立頁面 /ziwei）
+         ================================================================= */}
+      {activeTab === 'ziwei' && (
+        <div className="cb-panel" style={{ marginBottom: 0 }}>
+          <div style={{ textAlign: 'center', marginBottom: '12px' }}>
+            <span style={{ display: 'inline-block', padding: '2px 10px', borderRadius: '12px', background: '#8C621E', color: '#FCF9F3', fontSize: '0.71rem', fontWeight: 700, marginBottom: '6px' }}>
+              即將上線・敬請期待
+            </span>
+            <h4 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#241810', margin: '0 0 6px 0' }}>
+              紫微斗數・正統十二宮與流年詳批
+            </h4>
+            <p style={{ fontSize: '0.8rem', color: '#4A443F', margin: 0, lineHeight: 1.72 }}>
+              目前正進行安星排盤校準，預計明日正式開啟專屬入口；上線後與「紫墨河洛演數」「專業八字細盤」同採刷卡自動解鎖架構。
+            </p>
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px', marginBottom: '12px' }}>
+            {[
+              { title: '互動十二宮方盤', desc: '點選任一宮位高亮三方四正與生年四化' },
+              { title: '宮位結構評分', desc: '一目了然檢視命宮、夫妻、財帛與官祿重點' },
+              { title: '大限流年聯動', desc: '對照十年大限與當年度流年流月節奏' },
+              { title: '白話長文詳批', desc: '四階方案自動解鎖，支援一鍵複製保存' },
+            ].map(item => (
+              <div key={item.title} style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '8px', padding: '10px 9px' }}>
+                <div style={{ fontSize: '0.82rem', fontWeight: 800, color: '#241810', marginBottom: '3px' }}>{item.title}</div>
+                <div style={{ fontSize: '0.73rem', color: '#4A443F', lineHeight: 1.5 }}>{item.desc}</div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px', marginBottom: '8px' }}>
+            <a href="/zimo" className="btn-art-buy" style={{ textDecoration: 'none' }}>
+              先體驗紫墨河洛 →
+            </a>
+            <button type="button" className="btn-art-buy" onClick={() => setActiveTab('pro')}>
+              查看專業八字細盤
+            </button>
+          </div>
+          <button type="button" className="btn-art-link" style={{ height: '34px', fontSize: '0.77rem' }} onClick={scrollToPaidServices}>
+            急需解惑？前往預約老師人工親算批盤 ↓
+          </button>
+        </div>
+      )}
+
+      {/* =================================================================
+          分頁：通書級權威萬年曆 ＋ 每日十二時辰吉凶
          ================================================================= */}
       {activeTab === 'calendar' && (
-        <div>
-          <div className="cb-panel">
-            <div className="ts-header">
-              <span>{mounted ? `西元 ${viewYear} 年 ${viewMonth} 月｜民國 ${almanac.rocYear} 年` : '正在校準天文曆法...'}</span>
-              <span>歲次 {almanac.yearPillar}【肖{ZODIACS[almanac.yearBranchIdx]}】</span>
+        <div className="cb-panel" style={{ marginBottom: 0 }}>
+          <div className="ts-header">
+            <span>{mounted ? `西元 ${viewYear} 年 ${viewMonth} 月｜民國 ${almanac.rocYear} 年` : '正在校準天文曆法...'}</span>
+            <span>歲次 {almanac.yearPillar}【肖{ZODIACS[almanac.yearBranchIdx]}】</span>
+          </div>
+
+          <div className="ts-hero">
+            <div className="ts-hero-side left">
+              <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#241810', lineHeight: 1.3 }}>
+                星期{almanac.weekday}
+              </div>
+              <div style={{ fontSize: '0.72rem', color: '#4A3528', fontWeight: 700, lineHeight: 1.35 }}>
+                日課・{almanac.dayPillar}
+              </div>
+              <div style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 600, lineHeight: 1.3 }}>
+                （{almanac.dayNayin}）
+              </div>
             </div>
 
-            <div className="ts-hero">
-              <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px' }}>
-                <span className="ts-big-day">{selectedDay}</span>
-                <div>
-                  <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#241810' }}>星期{almanac.weekday}</div>
-                  <div style={{ fontSize: '0.73rem', color: '#6E6258' }}>日課：{almanac.dayPillar}（{almanac.dayNayin}）</div>
+            <div className="ts-big-day" aria-label={`${selectedDay}日`}>
+              {selectedDay}
+            </div>
+
+            <div className="ts-hero-side right ts-lunar-box">
+              <div style={{ fontSize: '0.72rem', color: '#4A3528', fontWeight: 700, lineHeight: 1.35 }}>
+                農曆 {almanac.lunar.monthStr}({almanac.lunar.monthSize})
+              </div>
+              <div className="ts-lunar-main">{almanac.lunar.dayStr}</div>
+              <div style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 700, lineHeight: 1.3 }}>
+                {almanac.monthPillar}月・{almanac.dayPillar}日
+              </div>
+            </div>
+          </div>
+
+          <div className="ts-badge-row">
+            {almanac.solarTerm && <span className="ts-tag red">節氣・{almanac.solarTerm}</span>}
+            {almanac.festivals.map(f => <span key={f} className="ts-tag red">{f}</span>)}
+            {almanac.nextTerm && <span className="ts-tag">下個節氣：{almanac.nextTerm}</span>}
+          </div>
+
+          <div className="ts-grid-6">
+            <div className="ts-cell">
+              <div className="ts-cell-lbl">日課・五行</div>
+              <div className="ts-cell-val">{almanac.dayPillar}</div>
+              <div className="ts-cell-sub">{almanac.dayNayin}</div>
+            </div>
+            <div className="ts-cell">
+              <div className="ts-cell-lbl">十二建除</div>
+              <div className="ts-cell-val">{almanac.jianChu.name}日</div>
+              <div className="ts-cell-sub">{almanac.jianChu.tag}</div>
+            </div>
+            <div className="ts-cell">
+              <div className="ts-cell-lbl">紫白九星</div>
+              <div className="ts-cell-val">{almanac.zibai}</div>
+              <div className="ts-cell-sub">日飛九星</div>
+            </div>
+            <div className="ts-cell">
+              <div className="ts-cell-lbl">二十八星宿</div>
+              <div className="ts-cell-val">{almanac.mansion.name}宿</div>
+              <div className="ts-cell-sub">{almanac.mansion.full}({almanac.mansion.luck})</div>
+            </div>
+            <div className="ts-cell">
+              <div className="ts-cell-lbl">日沖・歲煞</div>
+              <div className="ts-cell-val" style={{ color: '#9A3426' }}>沖{almanac.clashZodiac} {almanac.clashAge}歲</div>
+              <div className="ts-cell-sub">{almanac.shaDir}（{almanac.clashPillar}）</div>
+            </div>
+            <div className="ts-cell">
+              <div className="ts-cell-lbl">每日胎神</div>
+              <div className="ts-cell-val" style={{ fontSize: '0.78rem' }}>{almanac.taishen.split(' ')[0]}</div>
+              <div className="ts-cell-sub">{almanac.taishen.split(' ')[1] || ''}</div>
+            </div>
+          </div>
+
+          <div className="ts-dir-strip">
+            <div className="ts-cell" style={{ padding: '6px 4px' }}>
+              <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>喜神：</span>
+              <strong style={{ fontSize: '0.82rem', color: '#9A3426' }}>{almanac.dirs.joy}</strong>
+            </div>
+            <div className="ts-cell" style={{ padding: '6px 4px' }}>
+              <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>財神：</span>
+              <strong style={{ fontSize: '0.82rem', color: '#855E1E' }}>{almanac.dirs.wealth}</strong>
+            </div>
+            <div className="ts-cell" style={{ padding: '6px 4px' }}>
+              <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>福神：</span>
+              <strong style={{ fontSize: '0.82rem', color: '#24613B' }}>{almanac.dirs.fortune}</strong>
+            </div>
+          </div>
+
+          <div className="ts-info-strip">
+            <div><strong style={{ color: '#24613B' }}>【宜】</strong>{almanac.jianChu.yi}</div>
+            <div><strong style={{ color: '#9A3426' }}>【忌】</strong>{almanac.jianChu.ji}</div>
+            <div style={{ marginTop: '5px', paddingTop: '5px', borderTop: '1px dashed rgba(140,106,62,0.28)', fontSize: '0.74rem', color: '#4A3528' }}>
+              <div><strong>吉神宜趨：</strong>{almanac.jianChu.jiShen} ｜ <strong>凶神宜忌：</strong>{almanac.jianChu.xiongShen}</div>
+              <div><strong>彭祖百忌：</strong>{almanac.pengzu}</div>
+            </div>
+          </div>
+
+          {/* 每日十二時辰吉凶條 */}
+          <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '8px', padding: '9px 8px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', fontSize: '0.76rem' }}>
+              <strong style={{ color: '#241810', whiteSpace: 'nowrap' }}>🕒 十二時辰吉凶（點擊看詳解）</strong>
+              <span style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 700, whiteSpace: 'nowrap' }}>五鼠遁・黃黑道</span>
+            </div>
+
+            <div className="hr-grid">
+              {almanac.twelveHours.map((h) => {
+                const isLive = isViewingToday && h.branchIdx === currentLiveHourIdx;
+                const gradeCls = h.grade === '吉' ? 'good' : h.grade === '凶' ? 'bad' : 'mid';
+                return (
+                  <button
+                    key={h.branch}
+                    type="button"
+                    className={`hr-cell${selectedHourIdx === h.branchIdx ? ' active' : ''}${isLive ? ' live' : ''}`}
+                    onClick={() => setSelectedHourIdx(selectedHourIdx === h.branchIdx ? null : h.branchIdx)}
+                  >
+                    <span style={{ fontSize: '0.6rem', color: '#6E6258', lineHeight: 1.1 }}>{h.range}</span>
+                    <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#241810', lineHeight: 1.15 }}>
+                      {h.pillar}{isLive ? '•' : ''}
+                    </span>
+                    <span className={`hr-grade ${gradeCls}`}>{h.grade}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {selectedHourIdx !== null && almanac.twelveHours[selectedHourIdx] && (
+              <div style={{ marginTop: '8px', background: '#FFFDF9', border: '1px solid #C29543', borderRadius: '7px', padding: '8px 10px', fontSize: '0.76rem', color: '#1A1816', lineHeight: 1.65 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <strong style={{ color: '#855E1E' }}>
+                    {almanac.twelveHours[selectedHourIdx].pillar}時（{almanac.twelveHours[selectedHourIdx].range}點）｜{almanac.twelveHours[selectedHourIdx].godName}（{almanac.twelveHours[selectedHourIdx].isYellow ? '黃道' : '黑道'}）
+                  </strong>
+                  <span style={{ color: '#9A3426', fontWeight: 700 }}>沖{almanac.twelveHours[selectedHourIdx].clashZodiac}</span>
                 </div>
-              </div>
-              <div className="ts-lunar-box">
-                <div className="ts-lunar-main">
-                  農曆 {almanac.lunar.monthStr}({almanac.lunar.monthSize}) {almanac.lunar.dayStr}
-                </div>
-                <div style={{ fontSize: '0.73rem', color: '#855E1E', fontWeight: 700, marginTop: '2px' }}>
-                  {almanac.monthPillar}月・{almanac.dayPillar}日
-                </div>
-              </div>
-            </div>
-
-            <div className="ts-badge-row">
-              {almanac.solarTerm && <span className="ts-tag red">節氣・{almanac.solarTerm}</span>}
-              {almanac.festivals.map(f => <span key={f} className="ts-tag red">{f}</span>)}
-              {almanac.nextTerm && <span className="ts-tag">下個節氣：{almanac.nextTerm}</span>}
-            </div>
-
-            <div className="ts-grid-6">
-              <div className="ts-cell">
-                <div className="ts-cell-lbl">日課・五行</div>
-                <div className="ts-cell-val">{almanac.dayPillar}</div>
-                <div className="ts-cell-sub">{almanac.dayNayin}</div>
-              </div>
-              <div className="ts-cell">
-                <div className="ts-cell-lbl">十二建除</div>
-                <div className="ts-cell-val">{almanac.jianChu.name}日</div>
-                <div className="ts-cell-sub">{almanac.jianChu.tag}</div>
-              </div>
-              <div className="ts-cell">
-                <div className="ts-cell-lbl">紫白九星</div>
-                <div className="ts-cell-val">{almanac.zibai}</div>
-                <div className="ts-cell-sub">日飛九星</div>
-              </div>
-              <div className="ts-cell">
-                <div className="ts-cell-lbl">二十八星宿</div>
-                <div className="ts-cell-val">{almanac.mansion.name}宿</div>
-                <div className="ts-cell-sub">{almanac.mansion.full}({almanac.mansion.luck})</div>
-              </div>
-              <div className="ts-cell">
-                <div className="ts-cell-lbl">日沖・歲煞</div>
-                <div className="ts-cell-val" style={{ color: '#9A3426' }}>沖{almanac.clashZodiac} {almanac.clashAge}歲</div>
-                <div className="ts-cell-sub">{almanac.shaDir}（{almanac.clashPillar}）</div>
-              </div>
-              <div className="ts-cell">
-                <div className="ts-cell-lbl">每日胎神</div>
-                <div className="ts-cell-val" style={{ fontSize: '0.78rem' }}>{almanac.taishen.split(' ')[0]}</div>
-                <div className="ts-cell-sub">{almanac.taishen.split(' ')[1] || ''}</div>
-              </div>
-            </div>
-
-            <div className="ts-dir-strip">
-              <div className="ts-cell" style={{ padding: '6px 4px' }}>
-                <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>喜神：</span>
-                <strong style={{ fontSize: '0.82rem', color: '#9A3426' }}>{almanac.dirs.joy}</strong>
-              </div>
-              <div className="ts-cell" style={{ padding: '6px 4px' }}>
-                <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>財神：</span>
-                <strong style={{ fontSize: '0.82rem', color: '#855E1E' }}>{almanac.dirs.wealth}</strong>
-              </div>
-              <div className="ts-cell" style={{ padding: '6px 4px' }}>
-                <span style={{ fontSize: '0.7rem', color: '#6E6258' }}>福神：</span>
-                <strong style={{ fontSize: '0.82rem', color: '#24613B' }}>{almanac.dirs.fortune}</strong>
-              </div>
-            </div>
-
-            <div className="ts-info-strip">
-              <div><strong style={{ color: '#24613B' }}>【宜】</strong>{almanac.jianChu.yi}</div>
-              <div><strong style={{ color: '#9A3426' }}>【忌】</strong>{almanac.jianChu.ji}</div>
-              <div style={{ marginTop: '5px', paddingTop: '5px', borderTop: '1px dashed rgba(140,106,62,0.28)', fontSize: '0.74rem', color: '#4A3528' }}>
-                <div><strong>吉神宜趨：</strong>{almanac.jianChu.jiShen} ｜ <strong>凶神宜忌：</strong>{almanac.jianChu.xiongShen}</div>
-                <div><strong>彭祖百忌：</strong>{almanac.pengzu}</div>
-              </div>
-            </div>
-
-            {/* 每日十二時辰吉凶條 */}
-            <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '8px', padding: '9px 8px' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', fontSize: '0.76rem' }}>
-                <strong style={{ color: '#241810', whiteSpace: 'nowrap' }}>🕒 十二時辰吉凶（點擊看詳解）</strong>
-                <span style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 700, whiteSpace: 'nowrap' }}>五鼠遁・黃黑道</span>
-              </div>
-
-              <div className="hr-grid">
-                {almanac.twelveHours.map((h) => {
-                  const isLive = isViewingToday && h.branchIdx === currentLiveHourIdx;
-                  const gradeCls = h.grade === '吉' ? 'good' : h.grade === '凶' ? 'bad' : 'mid';
-                  return (
-                    <button
-                      key={h.branch}
-                      type="button"
-                      className={`hr-cell${selectedHourIdx === h.branchIdx ? ' active' : ''}${isLive ? ' live' : ''}`}
-                      onClick={() => setSelectedHourIdx(selectedHourIdx === h.branchIdx ? null : h.branchIdx)}
-                    >
-                      <span style={{ fontSize: '0.6rem', color: '#6E6258', lineHeight: 1.1 }}>{h.range}</span>
-                      <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#241810', lineHeight: 1.15 }}>
-                        {h.pillar}{isLive ? '•' : ''}
-                      </span>
-                      <span className={`hr-grade ${gradeCls}`}>{h.grade}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {selectedHourIdx !== null && almanac.twelveHours[selectedHourIdx] && (
-                <div style={{ marginTop: '8px', background: '#FFFDF9', border: '1px solid #C29543', borderRadius: '7px', padding: '8px 10px', fontSize: '0.76rem', color: '#1A1816', lineHeight: 1.65 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <strong style={{ color: '#855E1E' }}>
-                      {almanac.twelveHours[selectedHourIdx].pillar}時（{almanac.twelveHours[selectedHourIdx].range}點）｜{almanac.twelveHours[selectedHourIdx].godName}（{almanac.twelveHours[selectedHourIdx].isYellow ? '黃道' : '黑道'}）
-                    </strong>
-                    <span style={{ color: '#9A3426', fontWeight: 700 }}>沖{almanac.twelveHours[selectedHourIdx].clashZodiac}</span>
-                  </div>
-                  <div style={{ marginTop: '2px' }}>{almanac.twelveHours[selectedHourIdx].reason}</div>
-                </div>
-              )}
-            </div>
-
-            <div className="cb-cal-toolbar">
-              <button type="button" className="cb-cal-btn" onClick={() => setShowFullMonth(prev => !prev)}>
-                {showFullMonth ? '收合完整月曆 ▴' : '展開萬年曆切換任意日期 ▾'}
-              </button>
-              <button type="button" className="cb-cal-btn" onClick={handleJumpToday}>回到今日</button>
-            </div>
-
-            {showFullMonth && (
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px', marginTop: '8px' }}>
-                  <button type="button" className="cb-cal-btn" onClick={handlePrevMonth}>◀ 上月</button>
-                  <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    <select className="cb-select" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px', fontSize: '0.79rem' }} value={viewYear} onChange={(e) => { setViewYear(Number(e.target.value)); setSelectedDay(1); }}>
-                      {Array.from({ length: 150 }, (_, idx) => 1930 + idx).map(y => <option key={y} value={y}>{y}年</option>)}
-                    </select>
-                    <select className="cb-select" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px', fontSize: '0.79rem' }} value={viewMonth} onChange={(e) => { setViewMonth(Number(e.target.value)); setSelectedDay(1); }}>
-                      {Array.from({ length: 12 }, (_, idx) => idx + 1).map(m => <option key={m} value={m}>{m}月</option>)}
-                    </select>
-                  </div>
-                  <button type="button" className="cb-cal-btn" onClick={handleNextMonth}>下月 ▶</button>
-                </div>
-
-                <div className="cb-cal-grid">
-                  {WEEKDAYS.map(w => <div key={w} className="cb-cal-head">{w}</div>)}
-                  {monthCalendarCells.map((cell, idx) =>
-                    cell === null ? <div key={`empty-${idx}`} /> : (
-                      <button
-                        key={cell.day}
-                        type="button"
-                        className={`cb-cal-cell${selectedDay === cell.day ? ' selected' : ''}`}
-                        onClick={() => { setSelectedDay(cell.day); setSelectedHourIdx(null); }}
-                      >
-                        <span className="cb-day-num">{cell.day}</span>
-                        <span className={`cb-day-sub${cell.isTerm ? ' term' : ''}`}>{cell.subLabel}</span>
-                      </button>
-                    )
-                  )}
-                </div>
+                <div style={{ marginTop: '2px' }}>{almanac.twelveHours[selectedHourIdx].reason}</div>
               </div>
             )}
           </div>
 
-          {/* 十二生肖每日運勢 */}
-          <div className="cb-panel" style={{ marginBottom: 0 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-              <h4 style={{ color: '#2B1F17', fontSize: '0.95rem', fontWeight: 700, margin: 0 }}>
-                {viewMonth}/{selectedDay} 十二生肖每日運勢
+          <div className="cb-cal-toolbar">
+            <button type="button" className="cb-cal-btn" onClick={() => setShowFullMonth(prev => !prev)}>
+              {showFullMonth ? '收合完整月曆 ▴' : '展開萬年曆切換任意日期 ▾'}
+            </button>
+            <div style={{ display: 'flex', gap: '6px' }}>
+              <button type="button" className="cb-cal-btn" onClick={handleJumpToday}>回到今日</button>
+              <button type="button" className="cb-cal-btn" onClick={() => setActiveTab('zodiac')}>看今日生肖 →</button>
+            </div>
+          </div>
+
+          {showFullMonth && (
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', marginBottom: '6px', marginTop: '8px' }}>
+                <button type="button" className="cb-cal-btn" onClick={handlePrevMonth}>◀ 上月</button>
+                <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                  <select className="cb-select" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px', fontSize: '0.79rem' }} value={viewYear} onChange={(e) => { setViewYear(Number(e.target.value)); setSelectedDay(1); }}>
+                    {Array.from({ length: 150 }, (_, idx) => 1930 + idx).map(y => <option key={y} value={y}>{y}年</option>)}
+                  </select>
+                  <select className="cb-select" style={{ width: 'auto', minHeight: '34px', padding: '4px 8px', fontSize: '0.79rem' }} value={viewMonth} onChange={(e) => { setViewMonth(Number(e.target.value)); setSelectedDay(1); }}>
+                    {Array.from({ length: 12 }, (_, idx) => idx + 1).map(m => <option key={m} value={m}>{m}月</option>)}
+                  </select>
+                </div>
+                <button type="button" className="cb-cal-btn" onClick={handleNextMonth}>下月 ▶</button>
+              </div>
+
+              <div className="cb-cal-grid">
+                {WEEKDAYS.map(w => <div key={w} className="cb-cal-head">{w}</div>)}
+                {monthCalendarCells.map((cell, idx) =>
+                  cell === null ? <div key={`empty-${idx}`} /> : (
+                    <button
+                      key={cell.day}
+                      type="button"
+                      className={`cb-cal-cell${selectedDay === cell.day ? ' selected' : ''}`}
+                      onClick={() => { setSelectedDay(cell.day); setSelectedHourIdx(null); }}
+                    >
+                      <span className="cb-day-num">{cell.day}</span>
+                      <span className={`cb-day-sub${cell.isTerm ? ' term' : ''}`}>{cell.subLabel}</span>
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* =================================================================
+          獨立分頁：12 生肖每日運勢（含前一日／今日／後一日快速切換）
+         ================================================================= */}
+      {activeTab === 'zodiac' && (
+        <div className="cb-panel" style={{ marginBottom: 0 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+            <div>
+              <h4 style={{ color: '#2B1F17', fontSize: '0.98rem', fontWeight: 800, margin: 0 }}>
+                十二生肖每日運勢
               </h4>
-              <span style={{ fontSize: '0.73rem', color: '#4A443F' }}>點擊生肖查看</span>
+              <div style={{ fontSize: '0.74rem', color: '#855E1E', fontWeight: 700, marginTop: '2px' }}>
+                {viewYear}/{viewMonth}/{selectedDay}（星期{almanac.weekday}）｜日課：{almanac.dayPillar}日
+              </div>
             </div>
-            <p style={{ fontSize: '0.77rem', color: '#4A443F', marginBottom: '6px' }}>
-              依當日「{almanac.dayPillar}日」地支六合、三合、刑沖害與五行通關邏輯即時推演：
-            </p>
-
-            <div className="cb-zodiac-grid">
-              {ZODIACS.map((z, idx) => (
-                <button
-                  key={z}
-                  type="button"
-                  className={`cb-zodiac-btn${selectedZodiac === idx ? ' active' : ''}`}
-                  onClick={() => setSelectedZodiac(selectedZodiac === idx ? null : idx)}
-                >
-                  <span>生肖{z}</span>
-                  <span style={{ fontSize: '0.66rem', opacity: 0.8 }}>{BRANCHES[idx]}・{BRANCH_ELEMENTS[idx]}</span>
-                </button>
-              ))}
+            <div style={{ display: 'flex', gap: '5px' }}>
+              <button type="button" className="cb-cal-btn" style={{ padding: '5px 9px', fontSize: '0.71rem' }} onClick={() => handleShiftSelectedDay(-1)}>◀ 前日</button>
+              <button type="button" className="cb-cal-btn" style={{ padding: '5px 9px', fontSize: '0.71rem' }} onClick={handleJumpToday}>今日</button>
+              <button type="button" className="cb-cal-btn" style={{ padding: '5px 9px', fontSize: '0.71rem' }} onClick={() => handleShiftSelectedDay(1)}>後日 ▶</button>
             </div>
+          </div>
 
-            {selectedZodiac !== null && selectedZodiacFortune && (
-              <div className="cb-fortune-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
-                  <strong style={{ color: '#2B1F17', fontSize: '0.94rem' }}>
-                    生肖{ZODIACS[selectedZodiac]}｜{selectedZodiacFortune.relation}
-                  </strong>
-                  <span style={{ color: '#9A3426', fontSize: '0.83rem', fontWeight: 700 }}>
-                    {selectedZodiacFortune.stars}（{selectedZodiacFortune.level}）
+          <p style={{ fontSize: '0.77rem', color: '#4A443F', marginBottom: '6px' }}>
+            依當日「{almanac.dayPillar}日」地支六合、三合、刑沖害與五行通關邏輯即時推演，請點選您的生肖：
+          </p>
+
+          <div className="cb-zodiac-grid">
+            {ZODIACS.map((z, idx) => (
+              <button
+                key={z}
+                type="button"
+                className={`cb-zodiac-btn${selectedZodiac === idx ? ' active' : ''}`}
+                onClick={() => setSelectedZodiac(selectedZodiac === idx ? null : idx)}
+              >
+                <span>生肖{z}</span>
+                <span style={{ fontSize: '0.66rem', opacity: 0.8 }}>{BRANCHES[idx]}・{BRANCH_ELEMENTS[idx]}</span>
+              </button>
+            ))}
+          </div>
+
+          {selectedZodiac !== null && selectedZodiacFortune ? (
+            <div className="cb-fortune-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
+                <strong style={{ color: '#2B1F17', fontSize: '0.94rem' }}>
+                  生肖{ZODIACS[selectedZodiac]}｜{selectedZodiacFortune.relation}
+                </strong>
+                <span style={{ color: '#9A3426', fontSize: '0.83rem', fontWeight: 700 }}>
+                  {selectedZodiacFortune.stars}（{selectedZodiacFortune.level}）
+                </span>
+              </div>
+              <p style={{ margin: '0 0 6px 0', color: '#1A1816' }}>{selectedZodiacFortune.summary}</p>
+              <p style={{ margin: '0 0 9px 0', color: '#2B1F17', fontSize: '0.81rem' }}>
+                <strong style={{ color: '#855E1E' }}>行動建議：</strong>{selectedZodiacFortune.tip}
+              </p>
+              <div style={{ borderTop: '1px dashed rgba(140, 106, 62, 0.32)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                  <span style={{ fontSize: '0.78rem', color: '#4A443F', fontWeight: 600 }}>今日五行通關吉色：</span>
+                  <span className="cb-color-pill">
+                    <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].hex, border: '1px solid rgba(0,0,0,0.22)' }} />
+                    {FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].name}
                   </span>
                 </div>
-                <p style={{ margin: '0 0 6px 0', color: '#1A1816' }}>{selectedZodiacFortune.summary}</p>
-                <p style={{ margin: '0 0 9px 0', color: '#2B1F17', fontSize: '0.81rem' }}>
-                  <strong style={{ color: '#855E1E' }}>行動建議：</strong>{selectedZodiacFortune.tip}
-                </p>
-                <div style={{ borderTop: '1px dashed rgba(140, 106, 62, 0.32)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#4A443F', fontWeight: 600 }}>今日五行通關吉色：</span>
-                    <span className="cb-color-pill">
-                      <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].hex, border: '1px solid rgba(0,0,0,0.22)' }} />
-                      {FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].name}
-                    </span>
-                  </div>
-                  <div style={{ fontSize: '0.76rem', color: '#4A443F' }}>
-                    {selectedZodiacFortune.colorReason}（{FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].desc}）。
-                  </div>
+                <div style={{ fontSize: '0.76rem', color: '#4A443F' }}>
+                  {selectedZodiacFortune.colorReason}（{FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].desc}）。
                 </div>
               </div>
-            )}
+            </div>
+          ) : (
+            <div style={{ marginTop: '10px', background: '#F7F1E6', borderRadius: '8px', padding: '10px', textAlign: 'center', fontSize: '0.76rem', color: '#6E6258' }}>
+              點擊上方任一生肖按鈕，即顯示當日合沖吉凶與開運配色建議。
+            </div>
+          )}
+
+          <div style={{ marginTop: '12px', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '7px' }}>
+            <button type="button" className="btn-art-link" style={{ height: '33px' }} onClick={() => setActiveTab('calendar')}>
+              查看今日通書與時辰
+            </button>
+            <a href="/zimo" className="btn-art-link" style={{ height: '33px', textDecoration: 'none', color: '#9A3426', borderColor: 'rgba(154,52,38,0.4)' }}>
+              進階：紫墨河洛演數 →
+            </a>
           </div>
         </div>
       )}
 
       {/* =================================================================
-          分頁二：免費基礎四柱八字排盤
+          分頁：免費八字排盤
          ================================================================= */}
       {activeTab === 'bazi' && (
         <div className="cb-panel" style={{ marginBottom: 0 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
             <h4 style={{ color: '#2B1F17', fontSize: '0.98rem', fontWeight: 800, margin: 0 }}>
-              {activeProfile ? `${activeProfile.name} 的基礎四柱八字` : '免費基礎四柱八字排盤'}
+              {activeProfile ? `${activeProfile.name} 的免費八字排盤` : '免費八字排盤'}
             </h4>
             {profiles.length > 0 && (
               <button type="button" className="cb-cal-btn" onClick={() => { setShowProfileForm(prev => !prev); if (!showProfileForm) setPName(''); }}>
@@ -1458,7 +1657,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             </div>
           )}
 
-          {showProfileForm && renderBirthForm('立即免費排出基礎四柱八字')}
+          {showProfileForm && renderBirthForm('立即免費排出八字命盤')}
 
           {baziResult && (
             <div style={{ marginTop: showProfileForm ? '14px' : '4px' }}>
@@ -1531,7 +1730,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
       )}
 
       {/* =================================================================
-          分頁三：專業八字細盤（四階收費解鎖系統：199 / 499 / 1,280 / 2,980）
+          分頁：專業八字細盤（四階收費解鎖系統：199 / 499 / 1,280 / 2,980）
          ================================================================= */}
       {activeTab === 'pro' && (
         <div>
