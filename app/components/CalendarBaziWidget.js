@@ -1932,49 +1932,90 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 )}
               </div>
 
-              {baziResult && (
-                <div className="cb-panel">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
-                    <h4 style={{ fontSize: '0.92rem', fontWeight: 800, color: '#241810', margin: 0 }}>刑沖會合動態盤點</h4>
-                    <div className="cb-calmode-pills">
-                      <button type="button" className={`cb-calmode-btn${interactionScope === 'natal' ? ' active' : ''}`} onClick={() => setInteractionScope('natal')}>
-                        僅看原局
-                      </button>
-                      <button type="button" className={`cb-calmode-btn${interactionScope === 'dynamic' ? ' active' : ''}`} onClick={() => setInteractionScope('dynamic')}>
-                        原局×大運×流年
-                      </button>
+              {baziResult && (() => {
+                const toneOrder = { good: 0, caution: 1, warn: 2 };
+                const toneStyle = {
+                  good: { bg: '#F1F7F2', border: '#9BC4A6', badgeBg: '#24613B', badgeColor: '#FCF9F3', text: '#1D4D2E' },
+                  caution: { bg: '#FCF7EA', border: '#D8BC82', badgeBg: '#8C621E', badgeColor: '#FCF9F3', text: '#6B4812' },
+                  warn: { bg: '#FDF1F0', border: '#DFACA6', badgeBg: '#9A3426', badgeColor: '#FCF9F3', text: '#80251A' },
+                };
+                const renderGroup = (title, items, emptyText) => {
+                  const sorted = [...items].sort((a, b) => (toneOrder[a.tone] ?? 9) - (toneOrder[b.tone] ?? 9));
+                  return (
+                    <div style={{ marginTop: '10px' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
+                        <span style={{ fontSize: '0.78rem', fontWeight: 800, color: '#4A3528' }}>{title}</span>
+                        <span style={{ fontSize: '0.7rem', color: '#855E1E', fontWeight: 700 }}>共 {sorted.length} 項</span>
+                      </div>
+                      {sorted.length === 0 ? (
+                        <div style={{ fontSize: '0.76rem', color: '#6E6258', background: '#F7F1E6', borderRadius: '7px', padding: '8px 10px' }}>{emptyText}</div>
+                      ) : (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '7px' }}>
+                          {sorted.map((it, i) => {
+                            const st = toneStyle[it.tone] || toneStyle.caution;
+                            const parts = it.text.split('：');
+                            const posLabel = parts.length > 1 ? parts[0].replace('與', ' × ') : '全局成象';
+                            const mainVal = parts.length > 1 ? parts[1] : it.text;
+                            return (
+                              <div
+                                key={i}
+                                style={{
+                                  background: st.bg,
+                                  border: `1px solid ${st.border}`,
+                                  borderRadius: '8px',
+                                  padding: '8px 9px',
+                                  display: 'flex',
+                                  flexDirection: 'column',
+                                  gap: '4px',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '4px' }}>
+                                  <span style={{ fontSize: '0.66rem', fontWeight: 700, padding: '1px 6px', borderRadius: '10px', background: st.badgeBg, color: st.badgeColor, whiteSpace: 'nowrap' }}>
+                                    {it.tag}
+                                  </span>
+                                  <span style={{ fontSize: '0.67rem', color: '#6E6258', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                                    {posLabel}
+                                  </span>
+                                </div>
+                                <div style={{ fontSize: '0.84rem', fontWeight: 800, color: st.text, lineHeight: 1.3 }}>
+                                  {mainVal}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                };
+
+                return (
+                  <div className="cb-panel">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                      <h4 style={{ fontSize: '0.94rem', fontWeight: 800, color: '#241810', margin: 0 }}>刑沖會合動態盤點</h4>
+                      <div className="cb-calmode-pills">
+                        <button type="button" className={`cb-calmode-btn${interactionScope === 'natal' ? ' active' : ''}`} onClick={() => setInteractionScope('natal')}>
+                          僅看原局
+                        </button>
+                        <button type="button" className={`cb-calmode-btn${interactionScope === 'dynamic' ? ' active' : ''}`} onClick={() => setInteractionScope('dynamic')}>
+                          原局×大運×流年
+                        </button>
+                      </div>
+                    </div>
+
+                    {interactionScope === 'dynamic' && activeDayun && activeLiunian && (
+                      <div style={{ fontSize: '0.75rem', color: '#855E1E', fontWeight: 700, background: '#F7F1E6', borderRadius: '7px', padding: '6px 9px', textAlign: 'center' }}>
+                        目前合參：大運【{activeDayun.pillar}】× 流年【{activeLiunian.year} {activeLiunian.stem}{activeLiunian.branch}】
+                      </div>
+                    )}
+
+                    {renderGroup('天干合沖', dynamicInteractions.stemItems, '無明顯天干五合或相沖')}
+                    <div style={{ borderTop: '1px dashed rgba(140, 106, 62, 0.28)', marginTop: '12px', paddingTop: '2px' }}>
+                      {renderGroup('地支刑沖會合害破', dynamicInteractions.branchItems, '地支結構平和，無明顯刑沖合害')}
                     </div>
                   </div>
-
-                  {interactionScope === 'dynamic' && activeDayun && activeLiunian && (
-                    <div style={{ fontSize: '0.73rem', color: '#855E1E', fontWeight: 700, marginBottom: '8px' }}>
-                      目前合參：大運【{activeDayun.pillar}】× 流年【{activeLiunian.year} {activeLiunian.stem}{activeLiunian.branch}】
-                    </div>
-                  )}
-
-                  <div style={{ marginBottom: '8px' }}>
-                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#4A3528', marginBottom: '3px' }}>天干合沖：</div>
-                    {dynamicInteractions.stemItems.length === 0 ? (
-                      <span style={{ fontSize: '0.76rem', color: '#6E6258' }}>無明顯天干五合或相沖</span>
-                    ) : (
-                      dynamicInteractions.stemItems.map((it, i) => (
-                        <span key={i} className={`ix-chip ${it.tone}`}>[{it.tag}] {it.text}</span>
-                      ))
-                    )}
-                  </div>
-
-                  <div>
-                    <div style={{ fontSize: '0.75rem', fontWeight: 700, color: '#4A3528', marginBottom: '3px' }}>地支刑沖會合害破：</div>
-                    {dynamicInteractions.branchItems.length === 0 ? (
-                      <span style={{ fontSize: '0.76rem', color: '#6E6258' }}>地支結構平和，無明顯刑沖合害</span>
-                    ) : (
-                      dynamicInteractions.branchItems.map((it, i) => (
-                        <span key={i} className={`ix-chip ${it.tone}`}>[{it.tag}] {it.text}</span>
-                      ))
-                    )}
-                  </div>
-                </div>
-              )}
+                );
+              })()}
 
               {baziResult && (
                 <div className="cb-panel" style={{ marginBottom: 0 }}>
