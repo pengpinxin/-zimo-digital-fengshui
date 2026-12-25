@@ -83,7 +83,7 @@ function AntiqueGoldDivider({ id }) {
 
 function ServiceIcon({ type }) {
   const props = {
-    width: 16, height: 16, viewBox="0 0 24 24', fill: 'none', stroke: '#8C621E',
+  width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: '#8C621E',
     strokeWidth: '1.9', strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0 },
   };
   if (type === 'divination') return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1-1.3 1.9" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>;
