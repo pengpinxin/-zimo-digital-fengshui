@@ -15,6 +15,16 @@ const PRO_PLANS = {
   lifetime: { name: '品心專業八字細盤（終身永久授權）', price: 2980, days: 0 },
 };
 
+// 紫墨河洛演數四階官方定價（後端鎖定金額，防止前端竄改）
+const ZIMO_PLANS = {
+  single: { code: 's', name: '紫墨河洛演數（單組深度報告永久保存）', price: 199, days: -1 },
+  month: { code: 'm', name: '紫墨河洛演數（30天不限次通行）', price: 499, days: 30 },
+  year: { code: 'y', name: '紫墨河洛演數（年度 365天通行）', price: 1280, days: 365 },
+  lifetime: { code: 'l', name: '紫墨河洛演數（終身永久授權）', price: 2580, days: 0 },
+};
+
+const ZIMO_CAT_CODE = { choice: '0', career: '1', wealth: '2', love: '3' };
+
 function generateCheckMacValue(params, hashKey, hashIV) {
   const sortedKeys = Object.keys(params).sort((a, b) =>
     a.toLowerCase().localeCompare(b.toLowerCase())
@@ -59,6 +69,8 @@ export async function POST(request) {
     const body = await request.json();
     const {
       proPlan,
+      zimoPlan,
+      zimoCase,
       itemName,
       totalAmount,
       customerName,
@@ -70,7 +82,26 @@ export async function POST(request) {
     } = body;
 
     const selectedPro = proPlan && PRO_PLANS[proPlan] ? PRO_PLANS[proPlan] : null;
-    const amount = selectedPro ? selectedPro.price : Math.round(Number(totalAmount) || 0);
+    const selectedZimo = !selectedPro && zimoPlan && ZIMO_PLANS[zimoPlan] ? ZIMO_PLANS[zimoPlan] : null;
+
+    // 單組紫墨報告必須帶入有效起卦參數（數字＋10碼時間戳記＋類別）
+    let zimoDigits = '';
+    let zimoStamp = '';
+    let zimoCat = 'choice';
+    if (selectedZimo && zimoPlan === 'single') {
+      zimoDigits = String(zimoCase?.digits || '').replace(/[^0-9]/g, '').slice(0, 24);
+      zimoStamp = String(zimoCase?.stamp || '').replace(/[^0-9]/g, '');
+      zimoCat = ZIMO_CAT_CODE[zimoCase?.category] ? zimoCase.category : 'choice';
+      if (!zimoDigits || zimoStamp.length !== 10) {
+        return NextResponse.json({ success: false, error: '單組報告缺少有效的起數資料，請先起局再結帳' }, { status: 400 });
+      }
+    }
+
+    const amount = selectedPro
+      ? selectedPro.price
+      : selectedZimo
+        ? selectedZimo.price
+        : Math.round(Number(totalAmount) || 0);
 
     if (amount <= 0) {
       return NextResponse.json({ success: false, error: '訂單金額無效' }, { status: 400 });
@@ -78,7 +109,9 @@ export async function POST(request) {
 
     const rawItemName = selectedPro
       ? selectedPro.name
-      : cleanText(itemName || '品心美學服務與書籍', 200);
+      : selectedZimo
+        ? selectedZimo.name
+        : cleanText(itemName || '品心美學服務與書籍', 200);
     const rawRemark = String(remark || note || '').trim();
     const safeRemark = cleanText(rawRemark, 100);
     const ecpayItemName = safeRemark
@@ -86,10 +119,10 @@ export async function POST(request) {
       : rawItemName;
 
     const { tradeDate, compactDate } = getTaiwanDateParts();
-    const prefix = selectedPro ? 'PB' : 'PX';
+    const prefix = selectedPro ? 'PB' : selectedZimo ? 'ZM' : 'PX';
     const MerchantTradeNo = prefix + compactDate + Math.floor(100 + Math.random() * 900);
 
-    // 1. 寄待付款明細給老師信箱
+    // 1. 寄待付款明細給老師信箱（含完整地址與單組起數資訊）
     const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
     if (gmailPass) {
       try {
@@ -125,10 +158,18 @@ export async function POST(request) {
       }
     }
 
-    // 2. 組裝綠界參數（專業細盤自動帶入 PRO 標記與即時跳轉解鎖網址）
-    const customField3 = selectedPro
-      ? `PRO:${proPlan}|${cleanText(shippingAddress, 34)}`
-      : cleanText(shippingAddress, 50);
+    // 2. 編碼 CustomField3（嚴格控制在綠界 50 字元限制內）
+    let customField3 = cleanText(shippingAddress, 50);
+    if (selectedPro) {
+      customField3 = `PRO:${proPlan}|${cleanText(shippingAddress, 34)}`;
+    } else if (selectedZimo) {
+      if (zimoPlan === 'single') {
+        // 最長：ZM:s|24位數|10位時間|1位類別 = 43 字元
+        customField3 = `ZM:s|${zimoDigits}|${zimoStamp}|${ZIMO_CAT_CODE[zimoCat]}`;
+      } else {
+        customField3 = `ZM:${selectedZimo.code}|${cleanText(shippingAddress, 44)}`;
+      }
+    }
 
     const baseParams = {
       MerchantID,
@@ -136,12 +177,14 @@ export async function POST(request) {
       MerchantTradeDate: tradeDate,
       PaymentType: 'aio',
       TotalAmount: String(amount),
-      TradeDesc: selectedPro ? 'PinXinProBazi' : 'PinXinMeixueOrder',
+      TradeDesc: selectedPro ? 'PinXinProBazi' : selectedZimo ? 'PinXinZimoHeluo' : 'PinXinMeixueOrder',
       ItemName: ecpayItemName,
       ReturnURL: `${baseUrl}/api/ecpay/callback`,
       ClientBackURL: selectedPro
         ? `${baseUrl}/calendar?tab=pro`
-        : `${baseUrl}/order-success?orderno=${MerchantTradeNo}&amount=${amount}`,
+        : selectedZimo
+          ? `${baseUrl}/zimo`
+          : `${baseUrl}/order-success?orderno=${MerchantTradeNo}&amount=${amount}`,
       ChoosePayment: 'Credit',
       EncryptType: '1',
       CustomField1: cleanText(customerName, 50),
@@ -152,6 +195,8 @@ export async function POST(request) {
 
     if (selectedPro) {
       baseParams.OrderResultURL = `${baseUrl}/api/bazi-license`;
+    } else if (selectedZimo) {
+      baseParams.OrderResultURL = `${baseUrl}/api/zimo-license`;
     }
 
     if (safeRemark) {
