@@ -594,6 +594,62 @@ export default function Home() {
           padding: 9px 2px;
           border-bottom: 1px solid rgba(140, 106, 62, 0.22);
         }
+
+        /* ☯ 紫墨河洛演數・首頁旗艦入口卡片 */
+        .zimo-portal-card {
+          background: linear-gradient(180deg, #FFFDF8 0%, #F7EFE2 100%);
+          border: 1.4px solid #B68A3E;
+          box-shadow: 0 4px 14px rgba(58, 40, 29, 0.1);
+          border-radius: 11px;
+          padding: 16px 14px;
+        }
+        .zimo-portal-badge {
+          display: inline-block;
+          padding: 2px 10px;
+          border-radius: 12px;
+          background: #9A3426;
+          color: #FCF9F3;
+          font-size: 0.71rem;
+          font-weight: 700;
+          letter-spacing: 0.5px;
+          margin-bottom: 8px;
+        }
+        .zimo-feature-grid {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 7px;
+          margin: 11px 0 13px 0;
+        }
+        .zimo-feature-item {
+          background: #FCF9F3;
+          border: 1px solid rgba(140, 106, 62, 0.34);
+          border-radius: 8px;
+          padding: 9px 5px;
+          text-align: center;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 3px;
+        }
+        .zimo-feature-title {
+          font-size: clamp(11.5px, 3vw, 13px);
+          font-weight: 800;
+          color: #241810;
+          line-height: 1.25;
+        }
+        .zimo-feature-sub {
+          font-size: clamp(10px, 2.5vw, 11.5px);
+          color: #6E6258;
+          line-height: 1.35;
+        }
+        .zimo-portal-note {
+          font-size: 0.74rem;
+          color: #5C534B;
+          text-align: center;
+          margin-top: 8px;
+          line-height: 1.55;
+        }
+
         @keyframes cartBump {
           0% { transform: scale(1); }
           40% { transform: scale(1.14); box-shadow: 0 0 10px rgba(168, 124, 50, 0.45); }
@@ -626,6 +682,7 @@ export default function Home() {
           white-space: nowrap;
           line-height: 1;
           cursor: pointer;
+          text-decoration: none;
           transition: transform 0.12s ease, background 0.18s ease;
         }
         .btn-art-buy:active {
@@ -648,6 +705,7 @@ export default function Home() {
           white-space: nowrap;
           line-height: 1;
           cursor: pointer;
+          text-decoration: none;
         }
 
         /* 🎨 畫作卡片四檔規格切換鈕與尺寸提示 */
@@ -1081,6 +1139,7 @@ export default function Home() {
         </div>
         <div>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
+          <a href="/zimo" onClick={closeMenu} className="nav-link" style={{ color: '#9A3426' }}>☯ 紫墨河洛演數（新上線）</a>
           <a href="#calendar-bazi" onClick={closeMenu} className="nav-link">📅 萬年曆與免費排盤</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
@@ -1124,6 +1183,66 @@ export default function Home() {
                   <strong style={{ color: '#4A3528' }}>科學和數合五行・全面磁場調頻：</strong>跳脫民間表面僅看手機尾數的做法，完整融合整串數字和數、自身五行與色彩頻率配置，透過科學邏輯溫和調和日常與空間磁場，輔助您穩步提升生活品質與發展格局。
                 </p>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ☯ 第一順位旗艦入口：紫墨河洛演數（獨立互動系統 /zimo） */}
+        <section id="zimo-portal" className="section-block">
+          <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
+            <h3 className="banner-title">紫墨河洛演數</h3>
+            <GoldDivider id="div-zimo-portal" />
+            <p className="banner-sub">河圖為體 ・ 洛書為用 ・ 數理推演</p>
+          </div>
+          <div className="zimo-portal-card">
+            <div style={{ textAlign: 'center' }}>
+              <span className="zimo-portal-badge">✦ 旗艦原創・零隨機數理推演儀</span>
+            </div>
+            <p style={{ fontSize: '0.84rem', color: '#2B1F17', lineHeight: 1.82, textAlign: 'center', margin: '0 2px' }}>
+              跳脫隨機抽牌的占卜，嚴格以<strong style={{ color: '#9A3426' }}>「天文立春換年 ＋ 農曆時辰 ＋ 人念數理分半」</strong>確定性演算法排局，公開四則運算可供驗算，並由精準向量程式即時繪製<strong style={{ color: '#2B1F17' }}>河圖 55 點、洛書九宮與六爻卦象</strong>。
+            </p>
+
+            <div className="zimo-feature-grid">
+              <div className="zimo-feature-item">
+                <span style={{ fontSize: '1.08rem' }}>📐</span>
+                <span className="zimo-feature-title">零隨機可驗算</span>
+                <span className="zimo-feature-sub">同數同時結果一致</span>
+              </div>
+              <div className="zimo-feature-item">
+                <span style={{ fontSize: '1.08rem' }}>🧭</span>
+                <span className="zimo-feature-title">正統河洛雙表</span>
+                <span className="zimo-feature-sub">先天後天嚴格分離</span>
+              </div>
+              <div className="zimo-feature-item">
+                <span style={{ fontSize: '1.08rem' }}>🖼️</span>
+                <span className="zimo-feature-title">自動分享圖卡</span>
+                <span className="zimo-feature-sub">專屬網址與 9:16 圖</span>
+              </div>
+            </div>
+
+            <div className="art-btn-group" style={{ marginTop: 0 }}>
+              <a
+                href="/zimo"
+                className="btn-art-buy"
+                style={{ height: '42px', fontSize: '0.89rem' }}
+              >
+                進入「紫墨河洛演數」免費起局 →
+              </a>
+              <button
+                type="button"
+                className="btn-art-link"
+                style={{ height: '33px', fontSize: '0.77rem' }}
+                onClick={() => {
+                  const url = window.location.origin + '/zimo';
+                  navigator.clipboard.writeText(url);
+                  alert('已複製「紫墨河洛演數」專屬連結！');
+                }}
+              >
+                🔗 複製紫墨河洛演數分享連結
+              </button>
+            </div>
+            <div className="zimo-portal-note">
+              免費起局檢視完整河洛圖表、本／互／變卦象與公開算式；四階深度報告 NT$ 199 起，刷卡即自動解鎖。
             </div>
           </div>
         </section>
@@ -1346,6 +1465,12 @@ export default function Home() {
                 <p className="ref-chart-desc">{chart.desc}</p>
               </div>
             ))}
+          </div>
+
+          <div style={{ marginTop: '12px', textAlign: 'center' }}>
+            <a href="/zimo" className="btn btn-o" style={{ textDecoration: 'none', padding: '8px 18px', fontSize: '0.8rem' }}>
+              ☯ 前往體驗互動版「紫墨河洛演數」河圖洛書盤 →
+            </a>
           </div>
         </section>
 
@@ -1603,10 +1728,10 @@ export default function Home() {
           </div>
           <div className="notice-box">
             <ul>
-              <li><strong style={{ color: '#4A3528' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、八字批算與擇日報告、數字占卜問事及紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
+              <li><strong style={{ color: '#4A3528' }}>不適用 7 天鑑賞期宣告（例外商品類別）：</strong>本站原創數位畫作原檔、紫墨河洛演數報告、專業八字細盤、八字批算與擇日報告、數字占卜問事及紫墨科學數字美學客製化配置服務，均屬《消費者保護法》通訊交易解除權合理例外情事之「例外商品類別」，不適用 7 天鑑賞期法規（非以有形媒介提供之數位內容或一經提供即為完成之線上服務，及依消費者要求所為之客製化給付，經消費者事先同意始提供）。檔案寄出或服務啟動後恕不退費。</li>
               <li><strong style={{ color: '#4A3528' }}>數位圖檔使用規範：</strong>官網選購之 4K／8K／12K／16K 數位圖檔僅限購買者本人自用印製與空間佈置，嚴禁大量印製、轉售、轉傳他人或作為商業商品開發。</li>
               <li><strong style={{ color: '#4A3528' }}>著作權保護與禁止盜用：</strong>本站所有學術文學著作（《生命的出口》、《進階思維的後裔》）、原創五行五方圖表、原創藝術畫作及影音內容，均受中華民國著作權法與國際公約保護。未經書面授權，任何人不得擅自重製、轉載、散布或作商業營利使用，違者必究，將依法追究民刑事法律責任。</li>
-              <li><strong style={{ color: '#4A3528' }}>免責聲明：</strong>本站提供的科學數字配置、八字批算擇日、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
+              <li><strong style={{ color: '#4A3528' }}>免責聲明：</strong>本站提供的科學數字配置、紫墨河洛演數、八字批算擇日、五行色彩搭配與學術文學內容，均屬數理邏輯研究、美學調頻與人文哲學探討範疇，不構成任何具體投資、法律或醫療保證。</li>
             </ul>
           </div>
         </section>
