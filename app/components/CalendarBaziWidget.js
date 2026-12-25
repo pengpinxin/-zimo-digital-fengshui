@@ -30,10 +30,8 @@ const STORAGE_PROFILES_KEY = 'px_bazi_profiles_v1';
 const STORAGE_ACTIVE_ID_KEY = 'px_bazi_active_id_v1';
 const STORAGE_LICENSE_KEY = 'px_bazi_pro_license_v1';
 
-// 紫墨四大方向單字圓印（風格對齊官網「品」印）
 const ZIMO_SEAL = { choice: '決', career: '業', wealth: '財', love: '緣' };
 
-// 專業八字細盤四階門檻（與後端 app/api/ecpay/route.js 鎖定價同步）
 const PRO_PLANS = [
   { key: 'month', title: '月度體驗', duration: '30 天全功能', price: 199, badge: '入門試用' },
   { key: 'quarter', title: '季度進階', duration: '90 天全功能', price: 499, badge: '約 83 折' },
@@ -41,7 +39,6 @@ const PRO_PLANS = [
   { key: 'lifetime', title: '終身永久', duration: '永久免續費', price: 2980, badge: '一次買斷' },
 ];
 
-// 八大付費測算與擇日服務（維持原介面與購物車串接）
 const PAID_SERVICES = [
   { id: 'service-divination', slug: 'divination', name: '數字占卜問事', price: 680, desc: '單一事項起數推演，備註問題與數字。', isDivination: true, icon: 'divination' },
   { id: 'service-annual', slug: 'annual', name: '流年大運詳批', price: 1280, desc: '大運流年刑沖會合，掌握近三年節奏。', icon: 'annual' },
@@ -83,8 +80,15 @@ function AntiqueGoldDivider({ id }) {
 
 function ServiceIcon({ type }) {
   const props = {
-  width: 16, height: 16, viewBox: '0 0 24 24', fill: 'none', stroke: '#8C621E',
-    strokeWidth: '1.9', strokeLinecap: 'round', strokeLinejoin: 'round', style: { flexShrink: 0 },
+    width: 16,
+    height: 16,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: '#8C621E',
+    strokeWidth: '1.9',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    style: { flexShrink: 0 },
   };
   if (type === 'divination') return <svg {...props}><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 3.8 2.1c-.8.5-1.3 1-1.3 1.9" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>;
   if (type === 'annual') return <svg {...props}><circle cx="12" cy="12" r="9" /><polyline points="12 7 12 12 15.5 14" /></svg>;
@@ -96,33 +100,23 @@ function ServiceIcon({ type }) {
   return <svg {...props}><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" /><line x1="12" y1="2" x2="12" y2="22" /></svg>;
 }
 
-// =====================================================================
-// 元件一：雙區獨立完整呈現工作台
-//   上區（#zimo-portal）：核心數理命學（☯ 紫墨河洛 | ✦ 紫微斗數 | 專業細盤）
-//   下區（#calendar-bazi）：每日免費查詢（萬年曆・時辰 | 12 生肖運勢 | 免費八字排盤）
-// 註：未來要各加 1 格變成兩排各四格時，只需將 .cb-tabs-3 改為 repeat(4, minmax(0, 1fr))
-// =====================================================================
 export default function CalendarBaziWidget({ onBaziCalculated, standalone = false }) {
   const [mounted, setMounted] = useState(false);
 
-  // 上區與下區各自獨立控制，互不覆蓋、兩區同時完整呈現
-  const [coreTab, setCoreTab] = useState('zimo');       // 'zimo' | 'ziwei' | 'pro'
-  const [freeTab, setFreeTab] = useState('calendar');   // 'calendar' | 'zodiac' | 'bazi'
+  const [coreTab, setCoreTab] = useState('zimo');
+  const [freeTab, setFreeTab] = useState('calendar');
 
-  // 上區「紫墨河洛」直接平鋪選擇與起數狀態
   const [zimoCat, setZimoCat] = useState('choice');
   const [zimoDigits, setZimoDigits] = useState('');
 
-  // 下區萬年曆與生肖日期狀態（月曆預設展開，免費福利一目了然）
-  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 1 });
+  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 2 });
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth, setViewMonth] = useState(12);
   const [selectedDay, setSelectedDay] = useState(26);
-  const [showFullMonth, setShowFullMonth] = useState(true);
+  const [showFullMonth, setShowFullMonth] = useState(false);
   const [selectedHourIdx, setSelectedHourIdx] = useState(null);
   const [selectedZodiac, setSelectedZodiac] = useState(null);
 
-  // 生辰檔案與陰陽曆雙向表單狀態（下區免費盤與上區專業細盤共用）
   const [profiles, setProfiles] = useState([]);
   const [activeProfileId, setActiveProfileId] = useState('');
   const [showProfileForm, setShowProfileForm] = useState(true);
@@ -137,14 +131,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   const [bShichen, setBShichen] = useState(6);
   const [bGender, setBGender] = useState('female');
 
-  // 專業細盤互動狀態
   const [selectedDayunIdx, setSelectedDayunIdx] = useState(0);
   const [selectedLiunianIdx, setSelectedLiunianIdx] = useState(0);
   const [interactionScope, setInteractionScope] = useState('dynamic');
   const [energyMode, setEnergyMode] = useState('energy');
   const [activeShensha, setActiveShensha] = useState(null);
 
-  // 專業版授權與四階綠界結帳狀態
   const [proLicense, setProLicense] = useState(null);
   const [proNotice, setProNotice] = useState('');
   const [selectedPlan, setSelectedPlan] = useState('year');
@@ -885,7 +877,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           min-height: 48px !important;
         }
 
-        /* 傳統通書權威日曆樣式（置中對稱徽牌排版） */
+        /* 傳統通書權威日曆（紅字日期置左、左高右低青龍高白虎低） */
         #cb-suite .ts-header {
           display: flex;
           justify-content: space-between;
@@ -901,56 +893,67 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin-bottom: 10px;
         }
         #cb-suite .ts-hero {
-          display: grid;
-          grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-          gap: 8px;
-          align-items: center;
-          padding: 6px 0 13px 0;
+          display: flex;
+          justify-content: space-between;
+          align-items: flex-end;
+          gap: 10px;
+          padding: 6px 2px 13px 2px;
           border-bottom: 1.2px dashed rgba(140, 106, 62, 0.36);
           margin-bottom: 10px;
         }
-        #cb-suite .ts-hero-side {
+        #cb-suite .ts-hero-left {
           display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          text-align: center;
-          gap: 3px;
+          align-items: flex-start;
+          gap: 10px;
+          align-self: flex-start;
+          padding-bottom: 10px;
           min-width: 0;
-        }
-        #cb-suite .ts-hero-side.left {
-          border-right: 1px dashed rgba(140, 106, 62, 0.32);
-          padding-right: 6px;
-        }
-        #cb-suite .ts-hero-side.right {
-          border-left: 1px dashed rgba(140, 106, 62, 0.32);
-          padding-left: 6px;
         }
         #cb-suite .ts-big-day {
           box-sizing: border-box;
-          justify-self: center;
-          min-width: 76px;
-          height: 76px;
-          padding: 0 10px;
+          flex-shrink: 0;
+          min-width: 74px;
+          height: 82px;
+          padding: 0 8px;
           display: flex;
           align-items: center;
           justify-content: center;
           background: linear-gradient(180deg, #FFFDF9 0%, #F4E9D6 100%);
-          border: 1.6px solid rgba(154, 52, 38, 0.44);
+          border: 1.6px solid rgba(154, 52, 38, 0.48);
           box-shadow:
             inset 0 0 0 2.5px rgba(255, 253, 249, 0.9),
             inset 0 0 0 3.5px rgba(182, 138, 62, 0.36),
-            0 4px 10px rgba(58, 40, 29, 0.1);
+            0 4px 10px rgba(58, 40, 29, 0.12);
           border-radius: 14px;
-          font-size: 2.65rem;
+          font-size: 2.7rem;
           font-weight: 900;
           color: #9A3426;
           line-height: 1;
           font-variant-numeric: tabular-nums;
           text-align: center;
         }
-        #cb-suite .ts-lunar-main { font-size: 1.04rem; font-weight: 800; color: #241810; line-height: 1.25; }
-        #cb-suite .ts-badge-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin-bottom: 10px; }
+        #cb-suite .ts-weekday-box {
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          text-align: left;
+          padding-top: 4px;
+          gap: 3px;
+          min-width: 0;
+        }
+        #cb-suite .ts-hero-right {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          justify-content: flex-end;
+          align-self: flex-end;
+          text-align: right;
+          padding-top: 16px;
+          gap: 2px;
+          min-width: 0;
+        }
+        #cb-suite .ts-lunar-main { font-size: 1.02rem; font-weight: 800; color: #241810; line-height: 1.25; }
+        #cb-suite .ts-badge-row { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; margin-bottom: 10px; }
         #cb-suite .ts-tag {
           font-size: 0.71rem;
           font-weight: 700;
@@ -1319,10 +1322,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         #cb-suite .cb-share-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
       `}</style>
 
-      {/* =================================================================
-          上區：核心數理命學（紫墨河洛 | 紫微斗數 | 專業細盤）
-          預設完整展開「紫墨河洛」，不隱藏方向選擇與輸入框
-         ================================================================= */}
+      {/* 上區：核心數理命學 */}
       <section id="zimo-portal" className="section-block" style={{ scrollMarginTop: '72px', marginTop: standalone ? '0' : '28px' }}>
         <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
           <h3 className="banner-title">紫墨河洛演數</h3>
@@ -1354,7 +1354,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           </button>
         </div>
 
-        {/* 上區分頁一：紫墨河洛（完整平鋪，不隱藏內容） */}
         {coreTab === 'zimo' && (
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div style={{ textAlign: 'center' }}>
@@ -1364,7 +1363,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               遇事猶豫不決，往往不是缺乏答案，而是還沒看清眼前的局勢與自身節奏。承襲正統<strong style={{ color: '#9A3426' }}>河圖洛書數理智慧</strong>，協助您從混亂中釐清重點、掌握進退分寸；直接點選您現在最在意的主題，輸入一組數字就能開始推演。
             </p>
 
-            {/* 四大方向長條選擇按鈕，完整平鋪在表面 */}
             <div className="zm-bar-list" role="radiogroup" aria-label="選擇紫墨河洛推演方向">
               {ZIMO_CATEGORIES.map(item => {
                 const isActive = zimoCat === item.key;
@@ -1427,7 +1425,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           </div>
         )}
 
-        {/* 上區分頁二：紫微斗數（明日上線預告） */}
         {coreTab === 'ziwei' && (
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div style={{ textAlign: 'center', marginBottom: '12px' }}>
@@ -1470,7 +1467,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           </div>
         )}
 
-        {/* 上區分頁三：專業八字細盤（四階收費解鎖系統） */}
         {coreTab === 'pro' && (
           <div>
             {proNotice && (
@@ -2030,10 +2026,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         )}
       </section>
 
-      {/* =================================================================
-          下區：每日免費查詢（萬年曆・時辰 | 12 生肖運勢 | 免費八字排盤）
-          月曆預設完整展開，讓訪客免費福利一目了然
-         ================================================================= */}
+      {/* 下區：每日免費查詢 */}
       <section id="calendar-bazi" className="section-block" style={{ scrollMarginTop: '72px', marginTop: '28px' }}>
         <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
           <h3 className="banner-title">正統通書萬年曆・免費排盤</h3>
@@ -2042,7 +2035,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         </div>
 
         <p className="section-lead section-lead-center">
-          嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節令交節時刻與正統通書口訣</strong>精算；免費查詢每日通書與完整月曆、十二生肖運勢，以及<strong style={{ color: '#9A3426' }}>免費八字排盤</strong>。
+          嚴格依循<strong style={{ color: '#2B1F17' }}>立春換年、十二節令交節時刻與正統通書口訣</strong>精算；免費查詢每日通書、十二生肖運勢，以及<strong style={{ color: '#9A3426' }}>免費八字排盤</strong>。
         </p>
 
         <div className="cb-tabs-3" role="tablist" aria-label="每日免費查詢">
@@ -2069,7 +2062,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           </button>
         </div>
 
-        {/* 下區分頁一：完整通書萬年曆（含預設展開之整張月曆） */}
         {freeTab === 'calendar' && (
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div className="ts-header">
@@ -2078,23 +2070,24 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             </div>
 
             <div className="ts-hero">
-              <div className="ts-hero-side left">
-                <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#241810', lineHeight: 1.3 }}>
-                  星期{almanac.weekday}
+              <div className="ts-hero-left">
+                <div className="ts-big-day" aria-label={`${selectedDay}日`}>
+                  {selectedDay}
                 </div>
-                <div style={{ fontSize: '0.72rem', color: '#4A3528', fontWeight: 700, lineHeight: 1.35 }}>
-                  日課・{almanac.dayPillar}
-                </div>
-                <div style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 600, lineHeight: 1.3 }}>
-                  （{almanac.dayNayin}）
+                <div className="ts-weekday-box">
+                  <div style={{ fontSize: '0.98rem', fontWeight: 800, color: '#241810', lineHeight: 1.3 }}>
+                    星期{almanac.weekday}
+                  </div>
+                  <div style={{ fontSize: '0.72rem', color: '#4A3528', fontWeight: 700, lineHeight: 1.35 }}>
+                    日課・{almanac.dayPillar}
+                  </div>
+                  <div style={{ fontSize: '0.68rem', color: '#855E1E', fontWeight: 600, lineHeight: 1.3 }}>
+                    （{almanac.dayNayin}）
+                  </div>
                 </div>
               </div>
 
-              <div className="ts-big-day" aria-label={`${selectedDay}日`}>
-                {selectedDay}
-              </div>
-
-              <div className="ts-hero-side right">
+              <div className="ts-hero-right">
                 <div style={{ fontSize: '0.72rem', color: '#4A3528', fontWeight: 700, lineHeight: 1.35 }}>
                   農曆 {almanac.lunar.monthStr}({almanac.lunar.monthSize})
                 </div>
@@ -2168,7 +2161,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </div>
 
-            {/* 每日十二時辰吉凶條 */}
             <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '8px', padding: '9px 8px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '6px', fontSize: '0.76rem' }}>
                 <strong style={{ color: '#241810', whiteSpace: 'nowrap' }}>🕒 十二時辰吉凶（點擊看詳解）</strong>
@@ -2209,7 +2201,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               )}
             </div>
 
-            {/* 完整月曆資訊：預設展開，一目了然 */}
             <div className="cb-cal-toolbar" style={{ paddingTop: '10px', borderTop: '1px dashed rgba(140, 106, 62, 0.3)', marginTop: '12px' }}>
               <button type="button" className="cb-cal-btn" onClick={() => setShowFullMonth(prev => !prev)}>
                 {showFullMonth ? '收合完整月曆 ▴' : '展開完整月曆 ▾'}
@@ -2256,7 +2247,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           </div>
         )}
 
-        {/* 下區分頁二：12 生肖每日運勢 */}
         {freeTab === 'zodiac' && (
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
@@ -2337,7 +2327,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           </div>
         )}
 
-        {/* 下區分頁三：免費八字排盤 */}
         {freeTab === 'bazi' && (
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px', gap: '6px' }}>
@@ -2451,9 +2440,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   );
 }
 
-// =====================================================================
-// 元件二：八大付費測算、數字占卜與正統擇日（維持原介面與購物車串接）
-// =====================================================================
 export function PaidMetaphysicsSection({ onAddService, baziSummary = '', standalone = false }) {
   const [showPaidGuide, setShowPaidGuide] = useState(false);
 
