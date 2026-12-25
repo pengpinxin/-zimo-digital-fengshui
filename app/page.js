@@ -5,7 +5,7 @@ import CalendarBaziWidget, { PaidMetaphysicsSection } from './components/Calenda
 const ART_CATEGORIES = ['全部畫作', '五行山水', '五行聖像', '開運牡丹', '實境展示'];
 const ITEMS_PER_PAGE = 24;
 
-// 🎨 數位圖檔四檔學術定價與 300 DPI 標準輸出公分（純電子檔）
+// 數位圖檔四檔學術定價與 300 DPI 標準輸出公分（純電子檔）
 const ART_SPECS = [
   {
     key: '4K',
@@ -37,7 +37,7 @@ const ART_SPECS = [
   },
 ];
 
-// 📜 五行五方學習參考圖表（品心美學現代完整正確版，僅供學習參考，禁止盜用）
+// 五行五方學習參考圖表（品心美學現代完整正確版，僅供學習參考，禁止盜用）
 const REFERENCE_CHARTS = [
   {
     id: 'academic-hetu',
@@ -65,7 +65,6 @@ const REFERENCE_CHARTS = [
   },
 ];
 
-// ✨ 共用對稱古銅金雕花線
 function GoldDivider({ id }) {
   return (
     <svg
@@ -139,7 +138,6 @@ export default function Home() {
       }, 260);
     }
 
-    // 精準處理從其他分頁點回官網各區塊（?go=xxx 或 #xxx），等待圖片載入後對齊主標題匾額
     const scrollToSectionExact = (sectionId) => {
       const el = document.getElementById(sectionId);
       if (!el) return;
@@ -328,7 +326,7 @@ export default function Home() {
         remark: cRemark,
         items: cart,
         total: total,
-        isVip: isFullDiscount // 保留欄位名稱以相容既有後端 API
+        isVip: isFullDiscount
       };
 
       const res = await fetch('/api/ecpay', {
@@ -414,7 +412,6 @@ export default function Home() {
     <div style={{ minHeight: '100vh', background: '#F5EFE6', color: '#1A1816' }} onContextMenu={(e) => e.preventDefault()}>
       <style jsx global>{`
         :root {
-          /* 溫潤宣紙米白 × 胡桃沉木 × 松煙墨黑 × 立體浮雕陰影 */
           --bg: #F5EFE6;
           --card: #FCF9F3;
           --card-soft: #F7F1E6;
@@ -479,8 +476,6 @@ export default function Home() {
           -webkit-transform: translateZ(0);
           transform: translateZ(0);
         }
-
-        /* 官網統一立體宣紙米白結帳主按鈕 */
         .btn {
           background: linear-gradient(180deg, #FFFDF9 0%, #F2E7D5 100%) !important;
           color: #241810 !important;
@@ -522,8 +517,6 @@ export default function Home() {
           letter-spacing: 0.3px;
           border-width: 1.2px !important;
         }
-
-        /* 🏛️ 全站統一規格：純粹立體主標題匾額（只留主標、雕花線、副標） */
         .theme-gold-banner {
           position: relative;
           background: linear-gradient(180deg, #FFFDF9 0%, #F5EEE2 100%);
@@ -565,8 +558,6 @@ export default function Home() {
           line-height: 1.45;
           margin: 0;
         }
-
-        /* 匾額下方柔和導讀文字 */
         .section-lead {
           font-size: 0.84rem;
           color: #4A443F;
@@ -579,7 +570,6 @@ export default function Home() {
           text-align: center;
           text-wrap: balance;
         }
-
         .section-block {
           scroll-margin-top: 72px;
           margin-top: 28px;
@@ -594,70 +584,12 @@ export default function Home() {
           padding: 9px 2px;
           border-bottom: 1px solid rgba(140, 106, 62, 0.22);
         }
-
-        /* ☯ 紫墨河洛演數・首頁旗艦入口卡片 */
-        .zimo-portal-card {
-          background: linear-gradient(180deg, #FFFDF8 0%, #F7EFE2 100%);
-          border: 1.4px solid #B68A3E;
-          box-shadow: 0 4px 14px rgba(58, 40, 29, 0.1);
-          border-radius: 11px;
-          padding: 16px 14px;
-        }
-        .zimo-portal-badge {
-          display: inline-block;
-          padding: 2px 10px;
-          border-radius: 12px;
-          background: #9A3426;
-          color: #FCF9F3;
-          font-size: 0.71rem;
-          font-weight: 700;
-          letter-spacing: 0.5px;
-          margin-bottom: 8px;
-        }
-        .zimo-feature-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 7px;
-          margin: 11px 0 13px 0;
-        }
-        .zimo-feature-item {
-          background: #FCF9F3;
-          border: 1px solid rgba(140, 106, 62, 0.34);
-          border-radius: 8px;
-          padding: 9px 5px;
-          text-align: center;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 3px;
-        }
-        .zimo-feature-title {
-          font-size: clamp(11.5px, 3vw, 13px);
-          font-weight: 800;
-          color: #241810;
-          line-height: 1.25;
-        }
-        .zimo-feature-sub {
-          font-size: clamp(10px, 2.5vw, 11.5px);
-          color: #6E6258;
-          line-height: 1.35;
-        }
-        .zimo-portal-note {
-          font-size: 0.74rem;
-          color: #5C534B;
-          text-align: center;
-          margin-top: 8px;
-          line-height: 1.55;
-        }
-
         @keyframes cartBump {
           0% { transform: scale(1); }
           40% { transform: scale(1.14); box-shadow: 0 0 10px rgba(168, 124, 50, 0.45); }
           100% { transform: scale(1); }
         }
         .cart-bump { animation: cartBump 0.35s ease; }
-
-        /* 🛒 卡片選購按鈕 */
         .art-btn-group {
           display: flex;
           flex-direction: column;
@@ -707,8 +639,6 @@ export default function Home() {
           cursor: pointer;
           text-decoration: none;
         }
-
-        /* 🎨 畫作卡片四檔規格切換鈕與尺寸提示 */
         .art-spec-pills {
           display: grid;
           grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -749,8 +679,6 @@ export default function Home() {
           font-weight: 700;
           margin-top: 2px;
         }
-
-        /* 規格說明表格 */
         .spec-table-wrap {
           width: 100%;
           overflow-x: auto;
@@ -783,8 +711,6 @@ export default function Home() {
           color: #855E1E;
           font-weight: 700;
         }
-
-        /* 展開收合鈕 */
         .art-guide-toggle {
           width: 100%;
           background: #FCF9F3 !important;
@@ -803,8 +729,6 @@ export default function Home() {
           text-align: left;
           cursor: pointer;
         }
-
-        /* 五行五方 2×2 純淨圖鑑牆 */
         .ref-chart-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -857,8 +781,6 @@ export default function Home() {
           text-wrap: balance;
           margin: 0;
         }
-
-        /* 畫區頁籤與分頁 */
         .art-tabs {
           display: grid;
           grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -901,7 +823,6 @@ export default function Home() {
           cursor: pointer;
         }
         .art-page-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-
         .wrap {
           max-width: 780px;
           margin: 0 auto;
@@ -910,8 +831,6 @@ export default function Home() {
         @media (min-width: 600px) {
           .wrap { padding: 16px; }
         }
-
-        /* 📚 書籍卡片 */
         .book-card {
           background: #FCF9F3;
           border: 1px solid var(--border);
@@ -979,16 +898,12 @@ export default function Home() {
         }
         .book-right .btn-art-buy { height: 36px; font-size: clamp(12px, 3vw, 13.5px); padding: 0 6px; }
         .book-right .btn-art-link { height: 30px; font-size: clamp(11px, 2.7vw, 12.5px); padding: 0 6px; }
-
-        /* 2x2 服務網格 */
         .grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
           gap: 10px;
           margin-bottom: 4px;
         }
-
-        /* 🎨 24 畫作：手機 2 欄、電腦 3 欄 */
         .art-grid {
           display: grid;
           grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1000,7 +915,6 @@ export default function Home() {
             grid-template-columns: repeat(3, minmax(0, 1fr));
           }
         }
-
         .s-card {
           background: var(--card);
           border: 1px solid var(--border);
@@ -1013,8 +927,6 @@ export default function Home() {
           min-width: 0;
           overflow: hidden;
         }
-
-        /* 側邊欄：整體順暢滾動，商品明細清楚不消失 */
         .drawer {
           position: fixed;
           top: 0;
@@ -1139,8 +1051,8 @@ export default function Home() {
         </div>
         <div>
           <a href="#intro" onClick={closeMenu} className="nav-link">📖 創立初衷</a>
-          <a href="/zimo" onClick={closeMenu} className="nav-link" style={{ color: '#9A3426' }}>☯ 紫墨河洛演數（新上線）</a>
-          <a href="#calendar-bazi" onClick={closeMenu} className="nav-link">📅 萬年曆與免費排盤</a>
+          <a href="#zimo-portal" onClick={closeMenu} className="nav-link" style={{ color: '#9A3426' }}>☯ 紫墨河洛・紫微・細盤</a>
+          <a href="#calendar-bazi" onClick={closeMenu} className="nav-link">📅 萬年曆・生肖・免費八字</a>
           <a href="#books" onClick={closeMenu} className="nav-link">📚 學術文學著作</a>
           <a href="#services" onClick={closeMenu} className="nav-link">💠 紫墨科學數字美學</a>
           <a href="#metaphysics-services" onClick={closeMenu} className="nav-link">🧭 八字批算・占卜與擇日</a>
@@ -1187,67 +1099,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ☯ 第一順位旗艦入口：紫墨河洛演數（獨立互動系統 /zimo） */}
-        <section id="zimo-portal" className="section-block">
-          <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
-            <h3 className="banner-title">紫墨河洛演數</h3>
-            <GoldDivider id="div-zimo-portal" />
-            <p className="banner-sub">河圖為體 ・ 洛書為用 ・ 數理推演</p>
-          </div>
-          <div className="zimo-portal-card">
-            <div style={{ textAlign: 'center' }}>
-              <span className="zimo-portal-badge">✦ 旗艦原創・零隨機數理推演儀</span>
-            </div>
-            <p style={{ fontSize: '0.84rem', color: '#2B1F17', lineHeight: 1.82, textAlign: 'center', margin: '0 2px' }}>
-              跳脫隨機抽牌的占卜，嚴格以<strong style={{ color: '#9A3426' }}>「天文立春換年 ＋ 農曆時辰 ＋ 人念數理分半」</strong>確定性演算法排局，公開四則運算可供驗算，並由精準向量程式即時繪製<strong style={{ color: '#2B1F17' }}>河圖 55 點、洛書九宮與六爻卦象</strong>。
-            </p>
-
-            <div className="zimo-feature-grid">
-              <div className="zimo-feature-item">
-                <span style={{ fontSize: '1.08rem' }}>📐</span>
-                <span className="zimo-feature-title">零隨機可驗算</span>
-                <span className="zimo-feature-sub">同數同時結果一致</span>
-              </div>
-              <div className="zimo-feature-item">
-                <span style={{ fontSize: '1.08rem' }}>🧭</span>
-                <span className="zimo-feature-title">正統河洛雙表</span>
-                <span className="zimo-feature-sub">先天後天嚴格分離</span>
-              </div>
-              <div className="zimo-feature-item">
-                <span style={{ fontSize: '1.08rem' }}>🖼️</span>
-                <span className="zimo-feature-title">自動分享圖卡</span>
-                <span className="zimo-feature-sub">專屬網址與 9:16 圖</span>
-              </div>
-            </div>
-
-            <div className="art-btn-group" style={{ marginTop: 0 }}>
-              <a
-                href="/zimo"
-                className="btn-art-buy"
-                style={{ height: '42px', fontSize: '0.89rem' }}
-              >
-                進入「紫墨河洛演數」免費起局 →
-              </a>
-              <button
-                type="button"
-                className="btn-art-link"
-                style={{ height: '33px', fontSize: '0.77rem' }}
-                onClick={() => {
-                  const url = window.location.origin + '/zimo';
-                  navigator.clipboard.writeText(url);
-                  alert('已複製「紫墨河洛演數」專屬連結！');
-                }}
-              >
-                🔗 複製紫墨河洛演數分享連結
-              </button>
-            </div>
-            <div className="zimo-portal-note">
-              免費起局檢視完整河洛圖表、本／互／變卦象與公開算式；四階深度報告 NT$ 199 起，刷卡即自動解鎖。
-            </div>
-          </div>
-        </section>
-
-        {/* 📅 正統萬年曆、每日生肖運勢與免費四柱排盤 */}
+        {/* 上區（紫墨河洛・紫微斗數・專業細盤）＋ 下區（萬年曆・12生肖・免費八字排盤） */}
         <CalendarBaziWidget onBaziCalculated={(res) => setLatestBaziSummary(res?.summaryLine || '')} />
 
         {/* 以文養心：學術文學著作 */}
@@ -1432,13 +1284,13 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 🧭 八大付費服務：八字批算、數字占卜與正統擇日 */}
+        {/* 八大付費服務：八字批算、數字占卜與正統擇日 */}
         <PaidMetaphysicsSection
           onAddService={handleAddBaziService}
           baziSummary={latestBaziSummary}
         />
 
-        {/* 📜 五行五方圖解參考區 */}
+        {/* 五行五方圖解參考區 */}
         <section id="academic" className="section-block">
           <div className="theme-gold-banner" style={{ marginBottom: '12px' }}>
             <h3 className="banner-title">五行五方圖解</h3>
@@ -1469,12 +1321,12 @@ export default function Home() {
 
           <div style={{ marginTop: '12px', textAlign: 'center' }}>
             <a href="/zimo" className="btn btn-o" style={{ textDecoration: 'none', padding: '8px 18px', fontSize: '0.8rem' }}>
-              ☯ 前往體驗互動版「紫墨河洛演數」河圖洛書盤 →
+              ☯ 前往體驗「紫墨河洛演數」→
             </a>
           </div>
         </section>
 
-        {/* 📞 聯絡方式區塊 */}
+        {/* 聯絡方式區塊 */}
         <section id="contact" className="section-block">
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title">生命值得更好的待遇</h3>
@@ -1719,7 +1571,7 @@ export default function Home() {
           )}
         </section>
 
-        {/* ⚖️ 法律責任與聲明 */}
+        {/* 法律責任與聲明 */}
         <section id="legal" className="section-block">
           <div className="theme-gold-banner" style={{ marginBottom: '14px' }}>
             <h3 className="banner-title">法律責任與聲明</h3>
@@ -1767,7 +1619,6 @@ export default function Home() {
           <button onClick={closeCart} style={{ background: 'none', border: 'none', color: '#241A14', fontSize: '1.25rem', fontWeight: 700, cursor: 'pointer' }}>✕</button>
         </div>
 
-        {/* 獨立固定顯示的已選購商品明細區 */}
         <div className="cart-items-box">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.82rem', fontWeight: '700', color: '#4A3528', marginBottom: '6px', paddingBottom: '6px', borderBottom: '1px dashed rgba(140, 106, 62, 0.35)' }}>
             <span>已選購商品明細</span>
