@@ -17,15 +17,36 @@ function drawRoundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// 宣紙淡雅品牌浮水印（裁切於內框之中，不干擾主圖閱讀）
+function drawBrandWatermark(ctx, W, H, fontFam, alpha = 0.045) {
+  ctx.save();
+  drawRoundRect(ctx, 64, 64, W - 128, H - 128, 20);
+  ctx.clip();
+  ctx.translate(W / 2, H / 2);
+  ctx.rotate((-26 * Math.PI) / 180);
+  ctx.fillStyle = `rgba(122, 84, 28, ${alpha})`;
+  ctx.font = `700 32px ${fontFam}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const stepX = 390;
+  const stepY = 230;
+  for (let y = -H; y <= H; y += stepY) {
+    const offset = Math.round(y / stepY) % 2 === 0 ? 0 : stepX / 2;
+    for (let x = -W; x <= W; x += stepX) {
+      ctx.fillText('品心美學・紫墨老師', x + offset, y);
+    }
+  }
+  ctx.restore();
+}
+
 // =====================================================================
-// 一、正統河圖（為體・五行相生）純程式 SVG 向量圖
+// 一、正統河圖（為體・五行相生）SVG 圖盤
 // 嚴格依《易學啟蒙》：上南下北、左東右西｜白點奇陽 25、黑點偶陰 30（合 55）
 // =====================================================================
 export function HetuSvg({ hetuCounts = {} }) {
   const isActive = (el) => (hetuCounts[el] || 0) > 0;
   const dotR = 4.6;
 
-  // 各組精準座標（中心 190, 185）
   const south2 = [{ x: 182, y: 78 }, { x: 198, y: 78 }];
   const south7 = [148, 162, 176, 190, 204, 218, 232].map((x) => ({ x, y: 46 }));
 
@@ -74,32 +95,28 @@ export function HetuSvg({ hetuCounts = {} }) {
 
   return (
     <div style={{ width: '100%' }}>
-      <svg viewBox="0 0 380 364" style={{ width: '100%', maxWidth: '380px', height: 'auto', display: 'block', margin: '0 auto' }} role="img" aria-label="正統河圖五行相生向量圖">
+      <svg viewBox="0 0 380 364" style={{ width: '100%', maxWidth: '380px', height: 'auto', display: 'block', margin: '0 auto' }} role="img" aria-label="正統河圖五行相生圖盤">
         <defs>
           <marker id="hetu-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse">
             <path d="M 0 1 L 10 5 L 0 9 z" fill="#9A7234" />
           </marker>
         </defs>
 
-        {/* 宣紙外框底盤 */}
         <rect x="4" y="4" width="372" height="356" rx="14" fill="#FFFDF8" stroke="#C7AC7E" strokeWidth="1.2" />
         <rect x="10" y="10" width="360" height="344" rx="11" fill="none" stroke="rgba(140,106,62,0.22)" strokeDasharray="4 3" strokeWidth="1" />
 
-        {/* 高亮區背景（依輸入數字對應河圖五行自動發亮） */}
         {isActive('火') && <rect x="132" y="34" width="116" height="58" rx="10" fill={ELEMENT_BG['火']} stroke={ELEMENT_COLOR['火']} strokeOpacity="0.45" strokeWidth="1.2" />}
         {isActive('水') && <rect x="138" y="264" width="104" height="60" rx="10" fill={ELEMENT_BG['水']} stroke={ELEMENT_COLOR['水']} strokeOpacity="0.45" strokeWidth="1.2" />}
         {isActive('木') && <rect x="48" y="122" width="62" height="126" rx="10" fill={ELEMENT_BG['木']} stroke={ELEMENT_COLOR['木']} strokeOpacity="0.45" strokeWidth="1.2" />}
         {isActive('金') && <rect x="270" y="116" width="62" height="138" rx="10" fill={ELEMENT_BG['金']} stroke={ELEMENT_COLOR['金']} strokeOpacity="0.45" strokeWidth="1.2" />}
         {isActive('土') && <rect x="148" y="133" width="84" height="104" rx="10" fill={ELEMENT_BG['土']} stroke={ELEMENT_COLOR['土']} strokeOpacity="0.45" strokeWidth="1.2" />}
 
-        {/* 順時針五行相生箭頭：北水 → 東木 → 南火 → 中土 → 西金 → 北水 */}
         <path d="M 172 272 Q 118 258 106 218" fill="none" stroke="#9A7234" strokeWidth="1.35" strokeOpacity="0.72" markerEnd="url(#hetu-arrow)" />
         <path d="M 106 152 Q 118 108 164 88" fill="none" stroke="#9A7234" strokeWidth="1.35" strokeOpacity="0.72" markerEnd="url(#hetu-arrow)" />
         <path d="M 190 94 L 190 127" fill="none" stroke="#9A7234" strokeWidth="1.35" strokeOpacity="0.72" markerEnd="url(#hetu-arrow)" />
         <path d="M 234 185 L 266 185" fill="none" stroke="#9A7234" strokeWidth="1.35" strokeOpacity="0.72" markerEnd="url(#hetu-arrow)" />
         <path d="M 274 220 Q 258 258 208 272" fill="none" stroke="#9A7234" strokeWidth="1.35" strokeOpacity="0.72" markerEnd="url(#hetu-arrow)" />
 
-        {/* 連線（仿宋代古籍河圖連珠） */}
         <line x1="148" y1="46" x2="232" y2="46" stroke="rgba(140,106,62,0.4)" strokeWidth="1" />
         <line x1="182" y1="78" x2="198" y2="78" stroke="rgba(140,106,62,0.4)" strokeWidth="1" />
         <line x1="155" y1="310" x2="225" y2="310" stroke="rgba(140,106,62,0.4)" strokeWidth="1" />
@@ -112,35 +129,30 @@ export function HetuSvg({ hetuCounts = {} }) {
         <line x1="190" y1="171" x2="190" y2="199" stroke="rgba(140,106,62,0.4)" strokeWidth="1" />
         <line x1="176" y1="185" x2="204" y2="185" stroke="rgba(140,106,62,0.4)" strokeWidth="1" />
 
-        {/* 南方火（二陰七陽） */}
         {south7.map((p, i) => renderYang(p, `s7-${i}`, '火'))}
         {south2.map((p, i) => renderYin(p, `s2-${i}`, '火'))}
         <text x="190" y="25" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={isActive('火') ? ELEMENT_COLOR['火'] : '#4A3528'}>
           南・火（地二生，天七成）
         </text>
 
-        {/* 北方水（一陽六陰） */}
         {north1.map((p, i) => renderYang(p, `n1-${i}`, '水'))}
         {north6.map((p, i) => renderYin(p, `n6-${i}`, '水'))}
         <text x="190" y="340" textAnchor="middle" fontSize="11.5" fontWeight="800" fill={isActive('水') ? ELEMENT_COLOR['水'] : '#4A3528'}>
           北・水（天一生，地六成）
         </text>
 
-        {/* 東方木（三陽八陰） */}
         {east8.map((p, i) => renderYin(p, `e8-${i}`, '木'))}
         {east3.map((p, i) => renderYang(p, `e3-${i}`, '木'))}
         <text x="29" y="177" textAnchor="middle" fontSize="11" fontWeight="800" fill={isActive('木') ? ELEMENT_COLOR['木'] : '#4A3528'}>東</text>
         <text x="29" y="192" textAnchor="middle" fontSize="11" fontWeight="800" fill={isActive('木') ? ELEMENT_COLOR['木'] : '#4A3528'}>木</text>
         <text x="29" y="207" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#6E6258">三八</text>
 
-        {/* 西方金（四陰九陽） */}
         {west4.map((p, i) => renderYin(p, `w4-${i}`, '金'))}
         {west9.map((p, i) => renderYang(p, `w9-${i}`, '金'))}
         <text x="351" y="177" textAnchor="middle" fontSize="11" fontWeight="800" fill={isActive('金') ? ELEMENT_COLOR['金'] : '#4A3528'}>西</text>
         <text x="351" y="192" textAnchor="middle" fontSize="11" fontWeight="800" fill={isActive('金') ? ELEMENT_COLOR['金'] : '#4A3528'}>金</text>
         <text x="351" y="207" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#6E6258">四九</text>
 
-        {/* 中央土（五陽十陰） */}
         {center10Top.map((p, i) => renderYin(p, `ct-${i}`, '土'))}
         {center5.map((p, i) => renderYang(p, `c5-${i}`, '土'))}
         {center10Bot.map((p, i) => renderYin(p, `cb-${i}`, '土'))}
@@ -149,7 +161,6 @@ export function HetuSvg({ hetuCounts = {} }) {
         </text>
       </svg>
 
-      {/* 圖例與輸入數字河圖計數 */}
       <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', fontSize: '0.73rem', color: '#4A3528', marginTop: '8px' }}>
         <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
           <span style={{ width: '9px', height: '9px', borderRadius: '50%', background: '#FFFDF8', border: '1.6px solid #8C6A3E', display: 'inline-block' }} />
@@ -194,7 +205,7 @@ export function HetuSvg({ hetuCounts = {} }) {
 }
 
 // =====================================================================
-// 二、正統洛書九宮（為用・後天方位）矩陣
+// 二、正統洛書九宮（為用・後天方位）
 // 戴九履一、左三右七、二四為肩、六八為足、五居中宮（橫豎斜相加皆為 15）
 // =====================================================================
 export function LuoshuMatrix({ luoshuCounts = {}, benUpperNum, benLowerNum }) {
@@ -275,7 +286,7 @@ export function LuoshuMatrix({ luoshuCounts = {}, benUpperNum, benLowerNum }) {
 }
 
 // =====================================================================
-// 三、精準六爻卦象 SVG 元件（由上爻往下繪至初爻，絕不顛倒）
+// 三、六爻卦象 SVG 元件（由上爻往下繪至初爻，絕不顛倒）
 // =====================================================================
 export function HexagramSvg({ hexInfo, movingYao = 0, tiIsUpper = null, width = 104, compact = false }) {
   if (!hexInfo || !Array.isArray(hexInfo.lines)) return null;
@@ -288,14 +299,12 @@ export function HexagramSvg({ hexInfo, movingYao = 0, tiIsUpper = null, width = 
 
   return (
     <svg viewBox={`0 0 112 ${height}`} width={width} height={Math.round((width * height) / 112)} style={{ display: 'block', margin: '0 auto' }} aria-label={`${hexInfo.name}六爻卦象`}>
-      {/* 體用分隔虛線 */}
       {tiIsUpper !== null && (
         <line x1="8" y1={startY + gapY * 2 + barH + (gapY - barH) / 2} x2="90" y2={startY + gapY * 2 + barH + (gapY - barH) / 2} stroke="rgba(140,106,62,0.4)" strokeDasharray="3 2" strokeWidth="1" />
       )}
 
-      {/* 由上爻(index 5)到初爻(index 0)繪製 */}
       {[5, 4, 3, 2, 1, 0].map((lineIdx, drawOrder) => {
-        const val = hexInfo.lines[lineIdx]; // 1 = 陽實線, 0 = 陰斷線
+        const val = hexInfo.lines[lineIdx];
         const y = startY + drawOrder * gapY;
         const isMoving = movingYao > 0 && lineIdx === movingYao - 1;
         const fill = isMoving ? '#9A3426' : '#241810';
@@ -319,7 +328,6 @@ export function HexagramSvg({ hexInfo, movingYao = 0, tiIsUpper = null, width = 
         );
       })}
 
-      {/* 上下卦「體／用」標記 */}
       {tiIsUpper !== null && (
         <>
           <text x="102" y={startY + gapY * 1.45} fontSize="10" fontWeight="800" fill={tiIsUpper ? '#24613B' : '#855E1E'} textAnchor="middle">
@@ -335,9 +343,9 @@ export function HexagramSvg({ hexInfo, movingYao = 0, tiIsUpper = null, width = 
 }
 
 // =====================================================================
-// 四、純前端 1080×1920 宣紙卦象分享圖卡下載（僅含公開卦象，不含付費正文）
+// 四、1080×1920 宣紙卦象分享圖卡下載（含品牌浮水印與正式官網落款）
 // =====================================================================
-export async function downloadZimoShareCard(result, shareUrl) {
+export async function downloadZimoShareCard(result, _shareUrl) {
   if (typeof document === 'undefined' || !result) return false;
   const W = 1080;
   const H = 1920;
@@ -367,6 +375,9 @@ export async function downloadZimoShareCard(result, shareUrl) {
   drawRoundRect(ctx, 64, 64, W - 128, H - 128, 20);
   ctx.stroke();
 
+  // 底層宣紙淡雅品牌浮水印
+  drawBrandWatermark(ctx, W, H, fontFam, 0.055);
+
   // 品牌朱紅圓印「品」
   ctx.fillStyle = '#9A3426';
   ctx.beginPath();
@@ -381,28 +392,28 @@ export async function downloadZimoShareCard(result, shareUrl) {
   ctx.textBaseline = 'middle';
   ctx.fillText('品', W / 2, 167);
 
-  // 標題
+  // 標題與正統副標
   ctx.fillStyle = '#241810';
   ctx.font = `800 58px ${fontFam}`;
   ctx.fillText('紫墨河洛演數', W / 2, 275);
   ctx.fillStyle = '#855E1E';
   ctx.font = `700 28px ${fontFam}`;
-  ctx.fillText('河圖為體 ・ 洛書為用 ・ 零隨機數理推演', W / 2, 330);
+  ctx.fillText('河圖為體 ・ 洛書為用 ・ 指引方向', W / 2, 330);
 
   // 起卦資訊卡片
   ctx.fillStyle = '#FFFDF9';
   ctx.strokeStyle = 'rgba(140, 106, 62, 0.45)';
   ctx.lineWidth = 2.5;
-  drawRoundRect(ctx, 110, 390, W - 220, 165, 22);
+  drawRoundRect(ctx, 110, 388, W - 220, 162, 22);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#9A3426';
   ctx.font = `700 28px ${fontFam}`;
-  ctx.fillText(`問事類別：${result.narrative.catLabel} ｜ 起數：${result.digits.cleanDigits}`, W / 2, 448);
+  ctx.fillText(`問事類別：${result.narrative.catLabel} ｜ 起數：${result.digits.cleanDigits}`, W / 2, 445);
   ctx.fillStyle = '#4A3528';
   ctx.font = `600 24px ${fontFam}`;
-  ctx.fillText(`國曆 ${result.time.solarText}（農曆 ${result.time.lunarText}）`, W / 2, 504);
+  ctx.fillText(`國曆 ${result.time.solarText}（農曆 ${result.time.lunarText}）`, W / 2, 500);
 
   // 繪製六爻 Canvas 輔助函式
   const drawCanvasHex = (hex, cx, topY, mov) => {
@@ -432,7 +443,7 @@ export async function downloadZimoShareCard(result, shareUrl) {
 
   // 本卦 → 變卦展示框
   ctx.fillStyle = '#FFFDF9';
-  drawRoundRect(ctx, 110, 595, W - 220, 420, 24);
+  drawRoundRect(ctx, 110, 588, W - 220, 432, 24);
   ctx.fill();
   ctx.strokeStyle = 'rgba(140, 106, 62, 0.45)';
   ctx.lineWidth = 2.5;
@@ -440,35 +451,35 @@ export async function downloadZimoShareCard(result, shareUrl) {
 
   ctx.fillStyle = '#6E6258';
   ctx.font = `700 24px ${fontFam}`;
-  ctx.fillText('本卦（起始現況）', 310, 650);
-  ctx.fillText('變卦（演進趨勢）', 770, 650);
+  ctx.fillText('本卦（起始現況）', 310, 640);
+  ctx.fillText('變卦（演進趨勢）', 770, 640);
 
-  drawCanvasHex(result.ben, 310, 695, result.movingYao);
-  drawCanvasHex(result.bian, 770, 695, 0);
+  drawCanvasHex(result.ben, 310, 682, result.movingYao);
+  drawCanvasHex(result.bian, 770, 682, 0);
 
   ctx.fillStyle = '#9A7234';
   ctx.font = `800 50px ${fontFam}`;
-  ctx.fillText('→', W / 2, 795);
+  ctx.fillText('→', W / 2, 782);
 
   ctx.fillStyle = '#241810';
   ctx.font = `800 42px ${fontFam}`;
-  ctx.fillText(result.ben.name, 310, 955);
-  ctx.fillText(result.bian.name, 770, 955);
+  ctx.fillText(result.ben.name, 310, 942);
+  ctx.fillText(result.bian.name, 770, 942);
 
   ctx.fillStyle = '#855E1E';
   ctx.font = `700 24px ${fontFam}`;
-  ctx.fillText(`第 ${result.movingYao} 爻動（${result.yaoInfo.name}）｜體卦${result.tiTrigram.el}・${result.relBen.label}`, W / 2, 1000);
+  ctx.fillText(`第 ${result.movingYao} 爻動（${result.yaoInfo.name}）｜體卦${result.tiTrigram.el}・${result.relBen.label}`, W / 2, 990);
 
-  // 洛書九宮高亮矩陣
+  // 洛書九宮盤
   ctx.fillStyle = '#241810';
   ctx.font = `800 32px ${fontFam}`;
-  ctx.fillText('洛書九宮數理矩陣（橫豎斜和皆為 15）', W / 2, 1090);
+  ctx.fillText('洛書九宮盤（橫豎斜三數和皆為 15）', W / 2, 1082);
 
   const cellSize = 132;
   const gap = 14;
   const gridW = cellSize * 3 + gap * 2;
   const gx0 = (W - gridW) / 2;
-  const gy0 = 1135;
+  const gy0 = 1124;
 
   LUOSHU_GRID.forEach((cell) => {
     const x = gx0 + cell.col * (cellSize + gap);
@@ -497,22 +508,32 @@ export async function downloadZimoShareCard(result, shareUrl) {
 
   // 核心箴言總評
   ctx.fillStyle = '#4A3528';
-  drawRoundRect(ctx, 130, 1605, W - 260, 128, 22);
+  drawRoundRect(ctx, 130, 1595, W - 260, 124, 22);
   ctx.fill();
   ctx.fillStyle = '#F6E6C2';
   ctx.font = `800 32px ${fontFam}`;
-  ctx.fillText(`節奏總評：${result.narrative.posture}`, W / 2, 1652);
+  ctx.fillText(`節奏總評：${result.narrative.posture}`, W / 2, 1640);
   ctx.fillStyle = '#FCF7EE';
   ctx.font = `600 24px ${fontFam}`;
-  ctx.fillText(`本卦箴言：「${result.ben.motto}」→ 轉向「${result.bian.motto}」`, W / 2, 1700);
+  ctx.fillText(`本卦「${result.ben.motto}」・變卦「${result.bian.motto}」`, W / 2, 1688);
 
-  // 底部落款與網址
+  // 底部正式官網落款（不含電話與 LINE）
+  ctx.strokeStyle = 'rgba(140, 106, 62, 0.38)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(260, 1748);
+  ctx.lineTo(W - 260, 1748);
+  ctx.stroke();
+
   ctx.fillStyle = '#241810';
   ctx.font = `800 28px ${fontFam}`;
-  ctx.fillText('品心美學・彭品心老師官方系統', W / 2, 1795);
+  ctx.fillText('品心美學・彭品心老師官方網站', W / 2, 1786);
   ctx.fillStyle = '#855E1E';
-  ctx.font = `700 22px ${fontFam}`;
-  ctx.fillText(shareUrl.replace(/^https?:\/\//, ''), W / 2, 1838);
+  ctx.font = `700 25px ${fontFam}`;
+  ctx.fillText('www.pengpinxin.com', W / 2, 1828);
+
+  // 表層極淡保護浮水印（即使局部裁切亦保有品牌標記）
+  drawBrandWatermark(ctx, W, H, fontFam, 0.032);
 
   const link = document.createElement('a');
   link.download = `品心美學-紫墨河洛演數-${result.digits.cleanDigits}.png`;
