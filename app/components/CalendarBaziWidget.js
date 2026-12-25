@@ -314,7 +314,7 @@ const STORAGE_PROFILES_KEY = 'px_bazi_profiles_v1';
 const STORAGE_ACTIVE_ID_KEY = 'px_bazi_active_id_v1';
 
 // =====================================================================
-// 天文曆法與正統子平演算法（Jean Meeus 太陽視黃經）
+// 天文曆法、陰陽曆雙向精準換算與正統子平演算法
 // =====================================================================
 function getSunLongitude(jd) {
   const T = (jd - 2451545.0) / 36525.0;
@@ -387,35 +387,134 @@ const LUNAR_DAYS_CN = [
   '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十',
 ];
 const LUNAR_MONTHS_CN = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '臘月'];
+const CN_MONTH_MAP = {
+  正: 1, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6,
+  七: 7, 八: 8, 九: 9, 十: 10, 十一: 11, 冬: 11, 十二: 12, 臘: 12, 腊: 12,
+};
 
-function getLunarText(year, month, day) {
+let cachedChineseEnFmt = null;
+const LUNAR_YEAR_CACHE = new Map();
+
+function getRawLunarParts(gy, gm, gd) {
   try {
-    const d = new Date(Date.UTC(year, month - 1, day, 4, 0, 0));
-    const fmt = new Intl.DateTimeFormat('zh-TW-u-ca-chinese', {
-      month: 'numeric',
-      day: 'numeric',
-      timeZone: 'Asia/Taipei',
-    });
-    const parts = fmt.formatToParts(d);
+    if (!cachedChineseEnFmt) {
+      cachedChineseEnFmt = new Intl.DateTimeFormat('en-US-u-ca-chinese', {
+        month: 'numeric',
+        day: 'numeric',
+        timeZone: 'Asia/Taipei',
+      });
+    }
+    const d = new Date(Date.UTC(gy, gm - 1, gd, 4, 0, 0));
+    const parts = cachedChineseEnFmt.formatToParts(d);
     const rawMonth = parts.find(p => p.type === 'month')?.value || '';
     const rawDay = parts.find(p => p.type === 'day')?.value || '';
+    const fullStr = parts.map(p => p.value).join('');
 
-    let monthStr = rawMonth;
-    const isLeap = /閏|bis/i.test(rawMonth);
-    const mNum = parseInt(rawMonth.replace(/[^0-9]/g, ''), 10);
-    if (!isNaN(mNum) && mNum >= 1 && mNum <= 12) {
-      monthStr = (isLeap ? '閏' : '') + LUNAR_MONTHS_CN[mNum - 1];
+    const isLeapHint = /bis|leap|閏|闰/i.test(rawMonth) || /bis|leap|閏|闰/i.test(fullStr);
+    let mNum = parseInt(rawMonth.replace(/[^0-9]/g, ''), 10);
+    if (isNaN(mNum)) {
+      const cleaned = rawMonth.replace(/[閏闰月\s]/g, '');
+      mNum = CN_MONTH_MAP[cleaned] || 1;
     }
-
-    let dayStr = rawDay;
-    const dNum = parseInt(rawDay.replace(/[^0-9]/g, ''), 10);
-    if (!isNaN(dNum) && dNum >= 1 && dNum <= 30) {
-      dayStr = LUNAR_DAYS_CN[dNum - 1];
-    }
-    return { monthStr, dayStr, full: `${monthStr}${dayStr}` };
+    const dNum = parseInt(rawDay.replace(/[^0-9]/g, ''), 10) || 1;
+    const lunarYear = (gm <= 2 && mNum >= 11) ? gy - 1 : gy;
+    return { lunarYear, month: mNum, day: dNum, isLeapHint };
   } catch (e) {
-    return { monthStr: '', dayStr: '', full: '農曆計算中' };
+    return { lunarYear: gy, month: gm, day: gd, isLeapHint: false };
   }
+}
+
+// 精準建構單一農曆年的完整月份（自動偵測閏月與大小月天數）與陰陽曆雙向查表
+function buildLunarYearData(targetLunarYear) {
+  if (LUNAR_YEAR_CACHE.has(targetLunarYear)) {
+    return LUNAR_YEAR_CACHE.get(targetLunarYear);
+  }
+  const months = [];
+  const lunarToSolar = {};
+  const solarToLunar = {};
+  const seenMonthNums = new Set();
+
+  const startMs = Date.UTC(targetLunarYear, 0, 18);
+  const endMs = Date.UTC(targetLunarYear + 1, 1, 23);
+  let currentMonthObj = null;
+
+  for (let ms = startMs; ms <= endMs; ms += 86400000) {
+    const dt = new Date(ms);
+    const gy = dt.getUTCFullYear();
+    const gm = dt.getUTCMonth() + 1;
+    const gd = dt.getUTCDate();
+    const info = getRawLunarParts(gy, gm, gd);
+
+    if (info.lunarYear !== targetLunarYear) continue;
+
+    if (!currentMonthObj || info.day === 1) {
+      const isLeap = info.isLeapHint || seenMonthNums.has(info.month);
+      seenMonthNums.add(info.month);
+      const key = `${info.month}-${isLeap ? 1 : 0}`;
+      const label = `${isLeap ? '閏' : ''}${LUNAR_MONTHS_CN[info.month - 1] || `${info.month}月`}`;
+      currentMonthObj = {
+        key,
+        month: info.month,
+        isLeap,
+        label,
+        days: 0,
+      };
+      months.push(currentMonthObj);
+    }
+
+    currentMonthObj.days = Math.max(currentMonthObj.days, info.day);
+    lunarToSolar[`${currentMonthObj.key}-${info.day}`] = { year: gy, month: gm, day: gd };
+    solarToLunar[`${gy}-${gm}-${gd}`] = {
+      lunarYear: targetLunarYear,
+      monthKey: currentMonthObj.key,
+      month: currentMonthObj.month,
+      isLeap: currentMonthObj.isLeap,
+      monthLabel: currentMonthObj.label,
+      day: info.day,
+      dayLabel: LUNAR_DAYS_CN[info.day - 1] || `${info.day}日`,
+    };
+  }
+
+  const result = { months, lunarToSolar, solarToLunar };
+  LUNAR_YEAR_CACHE.set(targetLunarYear, result);
+  return result;
+}
+
+function solarToLunarExact(gy, gm, gd) {
+  const rough = getRawLunarParts(gy, gm, gd);
+  const yData = buildLunarYearData(rough.lunarYear);
+  return yData.solarToLunar[`${gy}-${gm}-${gd}`] || {
+    lunarYear: rough.lunarYear,
+    monthKey: `${rough.month}-${rough.isLeapHint ? 1 : 0}`,
+    month: rough.month,
+    isLeap: rough.isLeapHint,
+    monthLabel: `${rough.isLeapHint ? '閏' : ''}${LUNAR_MONTHS_CN[rough.month - 1] || `${rough.month}月`}`,
+    day: rough.day,
+    dayLabel: LUNAR_DAYS_CN[rough.day - 1] || `${rough.day}日`,
+  };
+}
+
+function lunarToSolarExact(lunarYear, monthKey, lunarDay) {
+  const yData = buildLunarYearData(lunarYear);
+  const exact = yData.lunarToSolar[`${monthKey}-${lunarDay}`];
+  if (exact) return exact;
+  const mInfo = yData.months.find(m => m.key === monthKey) || yData.months[0];
+  if (mInfo) {
+    const clampedDay = Math.min(Math.max(1, lunarDay), mInfo.days);
+    const fallback = yData.lunarToSolar[`${mInfo.key}-${clampedDay}`];
+    if (fallback) return fallback;
+  }
+  return { year: lunarYear, month: 6, day: 15 };
+}
+
+function getLunarText(year, month, day) {
+  const info = solarToLunarExact(year, month, day);
+  return {
+    lunarYear: info.lunarYear,
+    monthStr: info.monthLabel,
+    dayStr: info.dayLabel,
+    full: `${info.monthLabel}${info.dayLabel}`,
+  };
 }
 
 function getGanzhiInfo(year, month, day, hour = 12, minute = 0, advanceDayForLateZi = false) {
@@ -521,11 +620,10 @@ function getSeasonStates(monthBranchIdx) {
 
 // 黃道六吉時（青龍、明堂、金匱、天德、玉堂、司命）
 function getAuspiciousHours(dayBranchIdx) {
-  const startMap = [8, 10, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6]; // 子午起申(8), 丑未起戌(10)...
+  const startMap = [8, 10, 0, 2, 4, 6, 8, 10, 0, 2, 4, 6];
   const start = startMap[dayBranchIdx];
   const auspiciousOffsets = [0, 1, 4, 5, 7, 10];
   const branches = auspiciousOffsets.map(o => (start + o) % 12);
-  // 優先挑出日間方便行動的兩個吉時（辰07-09至戌19-21）
   const daytime = branches.filter(b => b >= 4 && b <= 10);
   const picks = (daytime.length >= 2 ? daytime : branches).slice(0, 2);
   return {
@@ -552,10 +650,10 @@ function computePillarShensha(pillars) {
   const tianChuMap = [5, 6, 5, 6, 8, 9, 11, 0, 2, 3];
 
   const sanHeGroup = (b) => {
-    if ([8, 0, 4].includes(b)) return 'water'; // 申子辰
-    if ([2, 6, 10].includes(b)) return 'fire'; // 寅午戌
-    if ([5, 9, 1].includes(b)) return 'metal'; // 巳酉丑
-    return 'wood';                             // 亥卯未
+    if ([8, 0, 4].includes(b)) return 'water';
+    if ([2, 6, 10].includes(b)) return 'fire';
+    if ([5, 9, 1].includes(b)) return 'metal';
+    return 'wood';
   };
   const yiMaTarget = { water: 2, fire: 8, metal: 11, wood: 5 };
   const taoHuaTarget = { water: 9, fire: 3, metal: 6, wood: 0 };
@@ -665,11 +763,8 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   const shenshaPerPillar = computePillarShensha(basePillars);
   const pillars = basePillars.map((p, i) => ({ ...p, shensha: shenshaPerPillar[i] }));
 
-  // 統計 1：表面五行個數（8字）
   const surfaceCounts = { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 };
-  // 統計 2：含藏干數
   const hiddenCounts = { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 };
-  // 統計 3：五行能量權重（天干+地支藏干+月令得令加權）
   const energyRaw = { 金: 0, 木: 0, 水: 0, 火: 0, 土: 0 };
 
   const seasonStates = getSeasonStates(gz.monthBranchIdx);
@@ -701,14 +796,13 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
     energyPct[el] = Math.round((energyRaw[el] / totalEnergy) * 1000) / 10;
   });
 
-  // 同黨 vs 異黨（日主＋印星 vs 食傷＋財＋官殺）
   const dmEl = STEM_ELEMENTS[gz.dayStemIdx];
   const cycleOrder = ['木', '火', '土', '金', '水'];
   const dmCycleIdx = cycleOrder.indexOf(dmEl);
-  const resourceEl = cycleOrder[(dmCycleIdx + 4) % 5]; // 生我（印綬）
-  const outputEl = cycleOrder[(dmCycleIdx + 1) % 5];   // 我生（食傷）
-  const wealthEl = cycleOrder[(dmCycleIdx + 2) % 5];   // 我剋（財才）
-  const officerEl = cycleOrder[(dmCycleIdx + 3) % 5];  // 剋我（官殺）
+  const resourceEl = cycleOrder[(dmCycleIdx + 4) % 5];
+  const outputEl = cycleOrder[(dmCycleIdx + 1) % 5];
+  const wealthEl = cycleOrder[(dmCycleIdx + 2) % 5];
+  const officerEl = cycleOrder[(dmCycleIdx + 3) % 5];
 
   const elementRoleLabel = {
     [dmEl]: '比劫',
@@ -722,7 +816,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   const otherPartyPct = Math.max(0, 100 - samePartyPct);
   const strengthRef = samePartyPct >= 54 ? '偏旺（身強參考）' : samePartyPct <= 44 ? '偏弱（身弱參考）' : '中和平衡參考';
 
-  // 陰陽比例
   let yangCount = 0;
   pillars.forEach(p => {
     if (p.stemIdx % 2 === 0) yangCount += 1;
@@ -730,7 +823,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   });
   const yinYangRef = yangCount >= 5 ? `偏陽（${yangCount}陽 ${8 - yangCount}陰）` : yangCount <= 3 ? `偏陰（${yangCount}陽 ${8 - yangCount}陰）` : '陰陽均衡（4陽 4陰）';
 
-  // 子平正格格局參考（月令藏干透出優先，否則取月令本氣）
   const visibleStems = [pillars[0].stem, pillars[1].stem, pillars[3].stem];
   const monthHidden = pillars[1].hidden;
   let patternTarget = monthHidden[0];
@@ -744,7 +836,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   if (patternTarget.tenGod === '比肩') patternRef = '建祿格';
   if (patternTarget.tenGod === '劫財') patternRef = '月刃格（陽刃）';
 
-  // 命格主要十神（天干透出＋月令主氣）
   const majorTenGods = [];
   const seenTG = new Set();
   const addTG = (tg, source) => {
@@ -757,7 +848,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   addTG(pillars[3].tenGod, '時干透出' + pillars[3].tenGod);
   addTG(monthHidden[0].tenGod, monthHidden[0].tenGod + '正值月令');
 
-  // 月令氣候初判
   const monthBranch = BRANCHES[gz.monthBranchIdx];
   let seasonClimate = '';
   if (['寅', '卯', '辰'].includes(monthBranch)) {
@@ -770,7 +860,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
     seasonClimate = '生於冬季水冷金寒之令，氣機偏寒濕，重暖局調候與氣脈流通。';
   }
 
-  // 精確節令時刻：前一個節令（算月令司令）與起運目標節令
   const isYangYear = gz.yearStemIdx % 2 === 0;
   const isForward = (gender === 'male' && isYangYear) || (gender === 'female' && !isYangYear);
   const jieTerms = SOLAR_TERMS.filter(t => t.isJie);
@@ -785,7 +874,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   const prevJieJD = [...candidateJDs].reverse().find(j => j <= gz.jd) || gz.jd;
   const nextJieJD = candidateJDs.find(j => j > gz.jd) || gz.jd + 15;
 
-  // 月令司令（人元用事）
   const daysIntoMonth = Math.max(0, Math.floor(gz.jd - prevJieJD));
   const silingEntries = SILING_TABLE[gz.monthBranchIdx];
   let accDays = 0;
@@ -798,7 +886,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
     }
   }
 
-  // 精確起運歲月日與交運西元日期
   const targetJieJD = isForward ? nextJieJD : prevJieJD;
   const diffDays = Math.abs(targetJieJD - gz.jd);
   let startYears = Math.floor(diffDays / 3);
@@ -820,7 +907,6 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
   const jiaoDay = jiaoDate.getUTCDate();
   const jiaoLunar = getLunarText(jiaoYear, jiaoMonth, jiaoDay);
 
-  // 八步大運＋連動十年流年
   const dayunList = [];
   for (let i = 1; i <= 8; i++) {
     const step = isForward ? i : -i;
@@ -865,13 +951,12 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
     });
   }
 
-  // 預設選中當前大運
   const currentDayunIdx = Math.max(
     0,
     dayunList.findIndex(d => nowYear >= d.startYear && nowYear <= d.endYear)
   );
   const currentXuAge = Math.max(1, nowYear - year + 1);
-  const lunarBirth = getLunarText(year, month, day);
+  const lunarBirth = solarToLunarExact(year, month, day);
 
   return {
     pillars,
@@ -892,7 +977,7 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
     dayBranchIdx: gz.dayBranchIdx,
     yearBranchIdx: gz.yearBranchIdx,
     zodiac: ZODIACS[gz.yearBranchIdx],
-    lunarBirthFull: `${lunarBirth.full} ${sc.short}`,
+    lunarBirthFull: `${lunarBirth.lunarYear}年 ${lunarBirth.monthLabel}${lunarBirth.dayLabel} ${sc.short}`,
     solarBirthFull: `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${sc.label.split('（')[1]?.replace('）', '') || sc.short}`,
     seasonClimate,
     silingStem,
@@ -902,7 +987,7 @@ function calculateFullBazi(year, month, day, shichenIdx, gender, nowYear = 2026)
     jiaoDateText: `${jiaoYear}年${jiaoMonth}月${jiaoDay}日`,
     dayunList,
     currentDayunIdx,
-    summaryLine: `國曆 ${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')} ${sc.short}（${gender === 'male' ? '男' : '女'}）｜四柱：${pillars.map(p => p.stem + p.branch).join(' ')}`,
+    summaryLine: `國曆 ${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}（農曆 ${lunarBirth.lunarYear}年${lunarBirth.monthLabel}${lunarBirth.dayLabel}）${sc.short}（${gender === 'male' ? '男' : '女'}）｜四柱：${pillars.map(p => p.stem + p.branch).join(' ')}`,
   };
 }
 
@@ -915,7 +1000,6 @@ function calculatePersonalFortune(bazi, targetYear, targetMonth, targetDay, peri
   const userDayBranch = bazi.dayBranchIdx;
   const userYearBranch = bazi.yearBranchIdx;
 
-  // 依檢視週期取對應流時干支
   let pStemIdx = gz.dayStemIdx;
   let pBranchIdx = gz.dayBranchIdx;
   let periodTitle = `${targetMonth}/${targetDay} 流日 ${gz.dayPillar}`;
@@ -939,14 +1023,12 @@ function calculatePersonalFortune(bazi, targetYear, targetMonth, targetDay, peri
   const branchMainIdx = STEMS.indexOf(BRANCH_HIDDEN[pBranchIdx][0]);
   const branchTG = getTenGod(dmIdx, branchMainIdx);
 
-  // 地支與日支（夫妻宮／自身坐支）的刑沖合害
   const isSixHarmony = (userDayBranch + pBranchIdx) % 12 === 1;
   const isThreeHarmony = userDayBranch !== pBranchIdx && (userDayBranch % 4 === pBranchIdx % 4);
   const isDayClash = (userDayBranch + 6) % 12 === pBranchIdx;
   const isYearClash = (userYearBranch + 6) % 12 === pBranchIdx;
   const isHarm = (userDayBranch + pBranchIdx) % 12 === 7;
 
-  // 基礎五維分數（以十神與地支關係確定性推演，絕不亂數）
   const baseScores = {
     比肩: { love: 72, career: 76, wealth: 70, travel: 76, health: 78 },
     劫財: { love: 68, career: 78, wealth: 64, travel: 72, health: 74 },
@@ -972,7 +1054,6 @@ function calculatePersonalFortune(bazi, targetYear, targetMonth, targetDay, peri
   if (isYearClash) { travel -= 8; career -= 4; }
   if (isHarm) { love -= 8; career -= 4; health -= 4; }
 
-  // 依據地支本氣十神微調
   if (['正財', '偏財'].includes(branchTG)) wealth += 5;
   if (['正官', '七殺'].includes(branchTG)) career += 4;
   if (['正印', '食神'].includes(branchTG)) health += 5;
@@ -988,15 +1069,14 @@ function calculatePersonalFortune(bazi, targetYear, targetMonth, targetDay, peri
   ];
   const overall = Math.round(dims.reduce((s, d) => s + d.score, 0) / dims.length);
 
-  // 五行調和吉色（依日主與當日五行通關）
   const cycleOrder = ['木', '火', '土', '金', '水'];
   const dmCycle = cycleOrder.indexOf(bazi.dayMasterEl);
   const pCycle = cycleOrder.indexOf(STEM_ELEMENTS[pStemIdx]);
   const elDiff = (pCycle - dmCycle + 5) % 5;
   let luckyEl = bazi.dayMasterEl;
-  if (elDiff === 3) luckyEl = cycleOrder[(dmCycle + 4) % 5]; // 官殺來剋 -> 印星通關
-  else if (elDiff === 2) luckyEl = cycleOrder[(dmCycle + 1) % 5]; // 財星耗氣 -> 食傷生財
-  else if (elDiff === 1) luckyEl = cycleOrder[(dmCycle + 4) % 5]; // 食傷洩氣 -> 印星護身
+  if (elDiff === 3) luckyEl = cycleOrder[(dmCycle + 4) % 5];
+  else if (elDiff === 2) luckyEl = cycleOrder[(dmCycle + 1) % 5];
+  else if (elDiff === 1) luckyEl = cycleOrder[(dmCycle + 4) % 5];
   else if (elDiff === 4) luckyEl = bazi.dayMasterEl;
   else luckyEl = cycleOrder[(dmCycle + 1) % 5];
 
@@ -1005,7 +1085,6 @@ function calculatePersonalFortune(bazi, targetYear, targetMonth, targetDay, peri
   const hours = getAuspiciousHours(gz.dayBranchIdx);
   const organTarget = FIVE_COLOR_INFO[BRANCH_ELEMENTS[pBranchIdx]].organ;
 
-  // 雅緻解讀文案
   const toneSummary = {
     比肩: `今日流氣臨「比肩」，主觀節奏清晰，適合獨立專注完成核心進度。人際互動宜保留各自空間，少比較、多專注自身手邊事，反而收穫更踏實。`,
     劫財: `今日流氣臨「劫財」，行動力與社交熱度提升，容易遇到需要協作或臨時變動的事務。重要開支與合夥決定建議多停頓三分鐘再拍板，守穩節奏即為上策。`,
@@ -1069,7 +1148,7 @@ function calculatePersonalFortune(bazi, targetYear, targetMonth, targetDay, peri
   };
 }
 
-// 十二生肖每日運勢（未建立生辰檔案之訪客亦可使用）
+// 十二生肖每日運勢
 function getZodiacDailyFortune(zodiacIdx, dayStemIdx, dayBranchIdx) {
   const zEl = BRANCH_ELEMENTS[zodiacIdx];
   const dEl = BRANCH_ELEMENTS[dayBranchIdx];
@@ -1287,7 +1366,7 @@ function EnergyGauge({ score }) {
 // =====================================================================
 export default function CalendarBaziWidget({ onBaziCalculated, standalone = false }) {
   const [mounted, setMounted] = useState(false);
-  const [activeTab, setActiveTab] = useState('calendar'); // 'calendar' | 'bazi' | 'fortune'
+  const [activeTab, setActiveTab] = useState('calendar');
 
   // 萬年曆與日期狀態
   const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 25 });
@@ -1298,25 +1377,36 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   const [selectedZodiac, setSelectedZodiac] = useState(null);
 
   // 個人化運勢分頁狀態
-  const [fortunePeriod, setFortunePeriod] = useState('day'); // 'day' | 'week' | 'month' | 'year'
-  const [fortuneDayOffset, setFortuneDayOffset] = useState(0); // -1 昨天, 0 今天, +1..+3
+  const [fortunePeriod, setFortunePeriod] = useState('day');
+  const [fortuneDayOffset, setFortuneDayOffset] = useState(0);
 
-  // 八字表單與多檔案暫存
+  // 八字表單與陰陽曆雙向切換狀態
   const [profiles, setProfiles] = useState([]);
   const [activeProfileId, setActiveProfileId] = useState('');
   const [showProfileForm, setShowProfileForm] = useState(true);
+  const [calInputMode, setCalInputMode] = useState('solar'); // 'solar' | 'lunar'
   const [pName, setPName] = useState('');
   const [bYear, setBYear] = useState(1990);
   const [bMonth, setBMonth] = useState(6);
   const [bDay, setBDay] = useState(15);
+  const [lYear, setLYear] = useState(1990);
+  const [lMonthKey, setLMonthKey] = useState('5-0');
+  const [lDay, setLDay] = useState(23);
   const [bShichen, setBShichen] = useState(6);
   const [bGender, setBGender] = useState('female');
 
   // 排盤結果互動狀態
   const [selectedDayunIdx, setSelectedDayunIdx] = useState(0);
-  const [energyMode, setEnergyMode] = useState('energy'); // 'energy' | 'count' | 'hidden'
+  const [energyMode, setEnergyMode] = useState('energy');
   const [activeShensha, setActiveShensha] = useState(null);
   const [activePalaceTip, setActivePalaceTip] = useState(null);
+
+  const syncLunarFromSolar = (sy, sm, sd) => {
+    const lv = solarToLunarExact(sy, sm, sd);
+    setLYear(lv.lunarYear);
+    setLMonthKey(lv.monthKey);
+    setLDay(lv.day);
+  };
 
   useEffect(() => {
     const now = new Date();
@@ -1327,6 +1417,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     setViewYear(y);
     setViewMonth(m);
     setSelectedDay(d);
+
+    let initY = 1990;
+    let initM = 6;
+    let initD = 15;
 
     try {
       const savedProfiles = JSON.parse(localStorage.getItem(STORAGE_PROFILES_KEY) || '[]');
@@ -1342,10 +1436,15 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         setBShichen(match.shichen);
         setBGender(match.gender);
         setShowProfileForm(false);
+        initY = match.year;
+        initM = match.month;
+        initD = match.day;
       }
     } catch (e) {
       // 忽略本機存取限制
     }
+
+    syncLunarFromSolar(initY, initM, initD);
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -1414,7 +1513,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     return getZodiacDailyFortune(selectedZodiac, dayInfo.dayStemIdx, dayInfo.dayBranchIdx);
   }, [selectedZodiac, dayInfo.dayStemIdx, dayInfo.dayBranchIdx]);
 
-  // 個人化運勢日期列（昨天、今天、後三天）
   const fortuneDateStrip = useMemo(() => {
     return [-1, 0, 1, 2, 3].map(offset => {
       const dt = shiftGregorianDate(todayDate.year, todayDate.month, todayDate.day, offset);
@@ -1439,35 +1537,103 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     );
   }, [baziResult, activeFortuneDate, fortunePeriod]);
 
+  // 陰曆下拉選單所需當年度資料（含該年閏月與精準大小月天數）
+  const lunarYearData = useMemo(() => buildLunarYearData(lYear), [lYear]);
+  const activeLunarMonthObj = useMemo(
+    () => lunarYearData.months.find(m => m.key === lMonthKey) || lunarYearData.months[0] || { key: '1-0', label: '正月', days: 30 },
+    [lunarYearData, lMonthKey]
+  );
+
+  // 即時陰陽曆換算預覽
+  const daysInBirthMonth = new Date(bYear, bMonth, 0).getDate();
+  const safeSolarDay = Math.min(bDay, daysInBirthMonth);
+  const liveLunarPreview = useMemo(
+    () => solarToLunarExact(bYear, bMonth, safeSolarDay),
+    [bYear, bMonth, safeSolarDay]
+  );
+
+  // 陽曆變更 -> 自動同步陰曆
+  const handleSolarChange = (nextY, nextM, nextD) => {
+    const maxD = new Date(nextY, nextM, 0).getDate();
+    const clampedD = Math.min(Math.max(1, nextD), maxD);
+    setBYear(nextY);
+    setBMonth(nextM);
+    setBDay(clampedD);
+    syncLunarFromSolar(nextY, nextM, clampedD);
+  };
+
+  // 陰曆變更 -> 自動同步陽曆
+  const handleLunarChange = (nextLY, nextMKey, nextLD) => {
+    const yData = buildLunarYearData(nextLY);
+    const mNumFallback = `${String(nextMKey).split('-')[0]}-0`;
+    const mObj =
+      yData.months.find(m => m.key === nextMKey) ||
+      yData.months.find(m => m.key === mNumFallback) ||
+      yData.months[0];
+    const resolvedKey = mObj ? mObj.key : '1-0';
+    const maxLD = mObj ? mObj.days : 29;
+    const clampedLD = Math.min(Math.max(1, nextLD), maxLD);
+
+    setLYear(nextLY);
+    setLMonthKey(resolvedKey);
+    setLDay(clampedLD);
+
+    const sv = lunarToSolarExact(nextLY, resolvedKey, clampedLD);
+    setBYear(sv.year);
+    setBMonth(sv.month);
+    setBDay(sv.day);
+  };
+
+  // 切換陽曆／陰曆模式並即時轉換
+  const handleSwitchInputMode = (mode) => {
+    if (mode === calInputMode) return;
+    if (mode === 'lunar') {
+      syncLunarFromSolar(bYear, bMonth, safeSolarDay);
+    } else {
+      const sv = lunarToSolarExact(lYear, activeLunarMonthObj.key, Math.min(lDay, activeLunarMonthObj.days));
+      setBYear(sv.year);
+      setBMonth(sv.month);
+      setBDay(sv.day);
+    }
+    setCalInputMode(mode);
+  };
+
   const persistProfiles = (nextList, nextActiveId) => {
     setProfiles(nextList);
     setActiveProfileId(nextActiveId);
     try {
       localStorage.setItem(STORAGE_PROFILES_KEY, JSON.stringify(nextList));
       localStorage.setItem(STORAGE_ACTIVE_ID_KEY, nextActiveId);
-    } catch (e) {
-      // 忽略本機寫入限制
-    }
+    } catch (e) {}
   };
 
   const handleSaveAndRunBazi = (e) => {
     e.preventDefault();
-    const maxDay = new Date(bYear, bMonth, 0).getDate();
-    const safeDay = Math.min(Math.max(1, Number(bDay) || 1), maxDay);
-    setBDay(safeDay);
+    let finalY = Number(bYear);
+    let finalM = Number(bMonth);
+    let finalD = safeSolarDay;
+
+    if (calInputMode === 'lunar') {
+      const sv = lunarToSolarExact(lYear, activeLunarMonthObj.key, Math.min(lDay, activeLunarMonthObj.days));
+      finalY = sv.year;
+      finalM = sv.month;
+      finalD = sv.day;
+      setBYear(finalY);
+      setBMonth(finalM);
+      setBDay(finalD);
+    }
 
     const cleanName = pName.trim() || `命盤${profiles.length + 1}`;
     const newProfile = {
       id: `pf-${Date.now()}`,
       name: cleanName,
-      year: Number(bYear),
-      month: Number(bMonth),
-      day: safeDay,
+      year: finalY,
+      month: finalM,
+      day: finalD,
       shichen: Number(bShichen),
       gender: bGender,
     };
 
-    // 若同姓名與生辰已存在則直接切換，否則新增（最多存 12 筆）
     const duplicate = profiles.find(
       p => p.year === newProfile.year && p.month === newProfile.month && p.day === newProfile.day && p.shichen === newProfile.shichen && p.gender === newProfile.gender
     );
@@ -1488,6 +1654,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     setBYear(pf.year);
     setBMonth(pf.month);
     setBDay(pf.day);
+    syncLunarFromSolar(pf.year, pf.month, pf.day);
     setBShichen(pf.shichen);
     setBGender(pf.gender);
     setShowProfileForm(false);
@@ -1543,7 +1710,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     alert('已複製「品心美學・正統萬年曆與四柱排盤」專屬分享連結！');
   };
 
-  const daysInBirthMonth = new Date(bYear, bMonth, 0).getDate();
   const activeDayun = baziResult?.dayunList[selectedDayunIdx] || baziResult?.dayunList[0];
 
   return (
@@ -1591,17 +1757,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           padding-bottom: 12px;
           border-bottom: 1px dashed rgba(140, 106, 62, 0.32);
         }
-        .cb-solar-big {
-          font-size: 1.12rem;
-          font-weight: 700;
-          color: #1A1816;
-          letter-spacing: 0.6px;
-        }
-        .cb-lunar-line {
-          font-size: 0.88rem;
-          color: #4A3528;
-          font-weight: 700;
-        }
+        .cb-solar-big { font-size: 1.12rem; font-weight: 700; color: #1A1816; letter-spacing: 0.6px; }
+        .cb-lunar-line { font-size: 0.88rem; color: #4A3528; font-weight: 700; }
         .cb-term-badge {
           display: inline-block;
           margin-left: 7px;
@@ -1613,12 +1770,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
           vertical-align: middle;
         }
-        .cb-pillar-row {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 7px;
-          margin: 12px 0;
-        }
+        .cb-pillar-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 12px 0; }
         .cb-pillar-box {
           background: #F7F1E6;
           border: 1px solid rgba(140, 106, 62, 0.3);
@@ -1728,7 +1880,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           color: #2B1F17;
           font-weight: 700;
         }
-        .cb-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 8px; }
+        .cb-form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-bottom: 7px; }
         .cb-select, .cb-input {
           width: 100%;
           padding: 9px 8px;
@@ -1739,6 +1891,52 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-size: 0.84rem;
           font-weight: 600;
           margin-bottom: 0;
+        }
+
+        /* 陰陽曆自動轉換列 */
+        .cb-calmode-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 6px;
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.28);
+          border-radius: 8px;
+          padding: 7px 9px;
+          margin-bottom: 8px;
+        }
+        .cb-calmode-pills {
+          display: inline-flex;
+          background: #EAE0CF;
+          border-radius: 16px;
+          padding: 2px;
+          gap: 2px;
+        }
+        .cb-calmode-btn {
+          padding: 4px 10px;
+          border-radius: 14px;
+          border: none !important;
+          background: transparent !important;
+          color: #4A3528 !important;
+          font-size: 0.74rem;
+          font-weight: 700;
+          cursor: pointer;
+          white-space: nowrap;
+        }
+        .cb-calmode-btn.active {
+          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
+          color: #FCF7EE !important;
+        }
+        .cb-conv-hint {
+          background: #FFFDF7;
+          border: 1px dashed rgba(168, 124, 50, 0.58);
+          border-radius: 7px;
+          padding: 6px 10px;
+          margin-bottom: 8px;
+          font-size: 0.76rem;
+          color: #241810;
+          text-align: center;
         }
 
         /* 檔案切換列 */
@@ -1771,7 +1969,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border-color: #B68A3E !important;
         }
 
-        /* 專業四柱排盤表（手機 360px 零跑版） */
+        /* 專業四柱排盤表 */
         .bz-table {
           width: 100%;
           border: 1px solid rgba(140, 106, 62, 0.4);
@@ -1814,14 +2012,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-size: 0.71rem;
         }
         .bz-row.head .bz-cell.lbl { background: transparent; color: #F2DFB8; }
-        .bz-char {
-          font-size: 1.38rem;
-          font-weight: 800;
-          line-height: 1.25;
-        }
-        .bz-dm-mark {
-          background: #FFF8EB;
-        }
+        .bz-char { font-size: 1.38rem; font-weight: 800; line-height: 1.25; }
+        .bz-dm-mark { background: #FFF8EB; }
         .bz-ss-btn {
           background: #F4ECE0 !important;
           border: 1px solid rgba(140, 106, 62, 0.32) !important;
@@ -1839,15 +2031,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         .bz-ss-btn:active { background: #E9DEC9 !important; }
 
         /* 大運與流年連動列 */
-        .dy-strip {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 5px;
-          margin-top: 8px;
-        }
-        @media (min-width: 560px) {
-          .dy-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); }
-        }
+        .dy-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        @media (min-width: 560px) { .dy-strip { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
         .dy-card {
           background: #F7F1E6 !important;
           border: 1.2px solid rgba(140, 106, 62, 0.3) !important;
@@ -1862,15 +2047,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border: 1.8px solid #A87C32 !important;
           box-shadow: 0 2px 8px rgba(168, 124, 50, 0.25);
         }
-        .ln-strip {
-          display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 5px;
-          margin-top: 8px;
-        }
-        @media (min-width: 560px) {
-          .ln-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-        }
+        .ln-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin-top: 8px; }
+        @media (min-width: 560px) { .ln-strip { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
         .ln-card {
           background: #FFFDF9;
           border: 1px solid rgba(140, 106, 62, 0.28);
@@ -1878,18 +2056,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           padding: 5px 2px;
           text-align: center;
         }
-        .ln-card.now {
-          border: 1.6px solid #9A3426;
-          background: #FFF8F2;
-        }
+        .ln-card.now { border: 1.6px solid #9A3426; background: #FFF8F2; }
 
         /* 五行能量區塊 */
-        .en-tabs {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
-          margin-bottom: 12px;
-        }
+        .en-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 12px; }
         .en-tab {
           padding: 7px 4px;
           border-radius: 7px;
@@ -1905,19 +2075,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border: 1.5px solid #3A281D !important;
           color: #1A1816 !important;
         }
-        .en-grid {
-          display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 6px;
-          margin-bottom: 10px;
-        }
-        .en-item {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 4px;
-          text-align: center;
-        }
+        .en-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+        .en-item { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
         .en-circle {
           width: 38px;
           height: 38px;
@@ -1970,16 +2129,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           font-weight: 700;
           cursor: pointer;
         }
-        .ft-period-btn.active {
-          background: #3A281D !important;
-          color: #FCF7EE !important;
-        }
-        .ft-date-strip {
-          display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 5px;
-          margin: 10px 0 12px 0;
-        }
+        .ft-period-btn.active { background: #3A281D !important; color: #FCF7EE !important; }
+        .ft-date-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; margin: 10px 0 12px 0; }
         .ft-date-chip {
           background: #F7F1E6 !important;
           border: 1px solid rgba(140, 106, 62, 0.25) !important;
@@ -2001,19 +2152,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           padding: 14px 12px;
           margin-bottom: 12px;
         }
-        .ft-dims {
-          flex: 1;
-          display: grid;
-          grid-template-columns: repeat(5, minmax(0, 1fr));
-          gap: 4px;
-          align-items: end;
-        }
-        .ft-dim-col {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 3px;
-        }
+        .ft-dims { flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: end; }
+        .ft-dim-col { display: flex; flex-direction: column; align-items: center; gap: 3px; }
         .ft-bar-track {
           width: 9px;
           height: 46px;
@@ -2023,17 +2163,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           align-items: flex-end;
           overflow: hidden;
         }
-        .ft-bar-fill {
-          width: 100%;
-          border-radius: 6px;
-          background: linear-gradient(180deg, #C8973E 0%, #8C621E 100%);
-        }
-        .palace-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 7px;
-          margin-top: 8px;
-        }
+        .ft-bar-fill { width: 100%; border-radius: 6px; background: linear-gradient(180deg, #C8973E 0%, #8C621E 100%); }
+        .palace-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
         .palace-card {
           background: #F7F1E6 !important;
           border: 1px solid rgba(140, 106, 62, 0.28) !important;
@@ -2048,24 +2179,9 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           gap: 3px;
           min-height: 82px;
         }
-        .palace-val {
-          font-size: 0.85rem;
-          font-weight: 800;
-          color: #241810;
-          line-height: 1.28;
-        }
-        .palace-lbl {
-          font-size: 0.69rem;
-          color: #6E6258;
-          font-weight: 600;
-        }
-        .cb-share-bar {
-          margin-top: 12px;
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          justify-content: center;
-        }
+        .palace-val { font-size: 0.85rem; font-weight: 800; color: #241810; line-height: 1.28; }
+        .palace-lbl { font-size: 0.69rem; color: #6E6258; font-weight: 600; }
+        .cb-share-bar { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
       `}</style>
 
       {/* 純粹立體主標題匾額 */}
@@ -2272,11 +2388,10 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
       )}
 
       {/* =================================================================
-          分頁二：旗艦正統四柱八字排盤（含神煞、長生、納音、大運流年、五行能量）
+          分頁二：旗艦正統四柱八字排盤（含陰陽曆自動轉換、神煞、長生、納音、大運流年、五行能量）
          ================================================================= */}
       {activeTab === 'bazi' && (
         <div>
-          {/* 生辰檔案切換與新增區 */}
           <div className="cb-panel">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px', gap: '6px' }}>
               <h4 style={{ color: '#2B1F17', fontSize: '0.94rem', fontWeight: 700, margin: 0 }}>
@@ -2296,7 +2411,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               )}
             </div>
 
-            {/* 已儲存的多組檔案切換列 */}
             {profiles.length > 0 && (
               <div className="pf-bar">
                 {profiles.map(pf => (
@@ -2327,13 +2441,13 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
             {showProfileForm && (
               <form onSubmit={handleSaveAndRunBazi}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: '7px', marginBottom: '8px' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: '7px', marginBottom: '8px' }}>
                   <input
                     type="text"
                     className="cb-input"
                     value={pName}
                     onChange={(e) => setPName(e.target.value)}
-                    placeholder="稱呼（如：自己、家人，選填）"
+                    placeholder="稱呼（選填，如：自己）"
                   />
                   <select className="cb-select" value={bGender} onChange={(e) => setBGender(e.target.value)}>
                     <option value="female">女命（坤造）</option>
@@ -2341,23 +2455,84 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                   </select>
                 </div>
 
-                <div className="cb-form-grid">
-                  <select className="cb-select" value={bYear} onChange={(e) => setBYear(Number(e.target.value))}>
-                    {Array.from({ length: 110 }, (_, i) => 2026 - i).map(y => (
-                      <option key={y} value={y}>{y} 年</option>
-                    ))}
-                  </select>
-                  <select className="cb-select" value={bMonth} onChange={(e) => setBMonth(Number(e.target.value))}>
-                    {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
-                      <option key={m} value={m}>{m} 月</option>
-                    ))}
-                  </select>
-                  <select className="cb-select" value={Math.min(bDay, daysInBirthMonth)} onChange={(e) => setBDay(Number(e.target.value))}>
-                    {Array.from({ length: daysInBirthMonth }, (_, i) => i + 1).map(d => (
-                      <option key={d} value={d}>{d} 日</option>
-                    ))}
-                  </select>
+                {/* 陰陽曆選擇提示與自動轉換切換鈕 */}
+                <div className="cb-calmode-row">
+                  <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#4A3528' }}>
+                    輸入曆法（陰陽曆自動轉換）
+                  </span>
+                  <div className="cb-calmode-pills" role="group" aria-label="切換陽曆或陰曆輸入">
+                    <button
+                      type="button"
+                      className={`cb-calmode-btn${calInputMode === 'solar' ? ' active' : ''}`}
+                      onClick={() => handleSwitchInputMode('solar')}
+                    >
+                      陽曆（國曆）
+                    </button>
+                    <button
+                      type="button"
+                      className={`cb-calmode-btn${calInputMode === 'lunar' ? ' active' : ''}`}
+                      onClick={() => handleSwitchInputMode('lunar')}
+                    >
+                      陰曆（農曆）
+                    </button>
+                  </div>
                 </div>
+
+                {/* 陽曆／陰曆動態日期下拉選單 */}
+                {calInputMode === 'solar' ? (
+                  <div className="cb-form-grid">
+                    <select className="cb-select" value={bYear} onChange={(e) => handleSolarChange(Number(e.target.value), bMonth, safeSolarDay)}>
+                      {Array.from({ length: 110 }, (_, i) => 2026 - i).map(y => (
+                        <option key={y} value={y}>{y} 年</option>
+                      ))}
+                    </select>
+                    <select className="cb-select" value={bMonth} onChange={(e) => handleSolarChange(bYear, Number(e.target.value), safeSolarDay)}>
+                      {Array.from({ length: 12 }, (_, i) => i + 1).map(m => (
+                        <option key={m} value={m}>{m} 月</option>
+                      ))}
+                    </select>
+                    <select className="cb-select" value={safeSolarDay} onChange={(e) => handleSolarChange(bYear, bMonth, Number(e.target.value))}>
+                      {Array.from({ length: daysInBirthMonth }, (_, i) => i + 1).map(d => (
+                        <option key={d} value={d}>{d} 日</option>
+                      ))}
+                    </select>
+                  </div>
+                ) : (
+                  <div className="cb-form-grid">
+                    <select className="cb-select" value={lYear} onChange={(e) => handleLunarChange(Number(e.target.value), activeLunarMonthObj.key, lDay)}>
+                      {Array.from({ length: 110 }, (_, i) => 2026 - i).map(y => (
+                        <option key={y} value={y}>農曆 {y} 年</option>
+                      ))}
+                    </select>
+                    <select className="cb-select" value={activeLunarMonthObj.key} onChange={(e) => handleLunarChange(lYear, e.target.value, lDay)}>
+                      {lunarYearData.months.map(m => (
+                        <option key={m.key} value={m.key}>{m.label}</option>
+                      ))}
+                    </select>
+                    <select className="cb-select" value={Math.min(lDay, activeLunarMonthObj.days)} onChange={(e) => handleLunarChange(lYear, activeLunarMonthObj.key, Number(e.target.value))}>
+                      {Array.from({ length: activeLunarMonthObj.days }, (_, i) => i + 1).map(d => (
+                        <option key={d} value={d}>{LUNAR_DAYS_CN[d - 1]}</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* 即時陰陽曆自動換算確認列 */}
+                {mounted && (
+                  <div className="cb-conv-hint">
+                    {calInputMode === 'solar' ? (
+                      <>
+                        <span style={{ color: '#855E1E', fontWeight: 700 }}>自動換算陰曆（農曆）：</span>
+                        <strong>{liveLunarPreview.lunarYear} 年 {liveLunarPreview.monthLabel}{liveLunarPreview.dayLabel}</strong>
+                      </>
+                    ) : (
+                      <>
+                        <span style={{ color: '#855E1E', fontWeight: 700 }}>自動換算陽曆（國曆）：</span>
+                        <strong>{bYear} 年 {bMonth} 月 {safeSolarDay} 日</strong>
+                      </>
+                    )}
+                  </div>
+                )}
 
                 <div style={{ marginBottom: '10px' }}>
                   <select className="cb-select" value={bShichen} onChange={(e) => setBShichen(Number(e.target.value))}>
@@ -2378,8 +2553,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             {baziResult && (
               <div style={{ marginTop: showProfileForm ? '14px' : '4px' }}>
                 <div style={{ background: '#F7F1E6', border: '1px solid rgba(140, 106, 62, 0.3)', borderRadius: '8px', padding: '9px 11px', fontSize: '0.78rem', color: '#2B1F17', lineHeight: 1.65 }}>
-                  <div><strong>農曆：</strong>{baziResult.lunarBirthFull}（屬{baziResult.zodiac}・{activeProfile.gender === 'male' ? '乾造' : '坤造'}）</div>
-                  <div><strong>國曆：</strong>{baziResult.solarBirthFull}</div>
+                  <div><strong>陰曆（農曆）：</strong>{baziResult.lunarBirthFull}（屬{baziResult.zodiac}・{activeProfile.gender === 'male' ? '乾造' : '坤造'}）</div>
+                  <div><strong>陽曆（國曆）：</strong>{baziResult.solarBirthFull}</div>
                 </div>
 
                 {/* 正統四柱全表 */}
@@ -2566,7 +2741,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             )}
           </div>
 
-          {/* 五行能量與命格結構解析面板（對應參考截圖＋學術零失誤護欄） */}
+          {/* 五行能量與命格結構解析面板 */}
           {baziResult && (
             <div className="cb-panel" style={{ marginBottom: 0 }}>
               <div className="en-tabs">
@@ -2592,14 +2767,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 })}
               </div>
 
-              {/* 旺相休囚死 */}
               <div className="wx-bar">
                 {baziResult.seasonStates.map(s => (
                   <div key={s.el}>{s.el}{s.state}</div>
                 ))}
               </div>
 
-              {/* 命主基本結構與同黨異黨條 */}
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '6px 10px', fontSize: '0.8rem', color: '#1A1816', marginBottom: '6px' }}>
                 <div>命主屬性：<strong style={{ color: ELEMENT_COLOR[baziResult.dayMasterEl] }}>{baziResult.dayMaster}{baziResult.dayMasterEl}</strong></div>
                 <div>陰陽參考：<strong>{baziResult.yinYangRef}</strong></div>
@@ -2616,7 +2789,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 <span>{baziResult.otherPartyPct}% 異黨（食傷＋財＋官殺）</span>
               </div>
 
-              {/* 學術零失誤喜用神聲明卡（取代機械硬判喜用神，自然導流老師親算） */}
               <div style={{ background: '#F7F1E6', border: '1.2px solid rgba(168, 124, 50, 0.5)', borderRadius: '8px', padding: '11px 12px', marginBottom: '14px', fontSize: '0.8rem', lineHeight: 1.75 }}>
                 <div style={{ fontWeight: 800, color: '#855E1E', marginBottom: '4px' }}>
                   正統學術提示｜關於精準喜用神與生旺吉色
@@ -2629,7 +2801,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 </div>
               </div>
 
-              {/* 命格主要十神 */}
               <div style={{ background: '#F4EAE3', borderRadius: '7px', padding: '7px 10px', textAlign: 'center', fontWeight: 800, fontSize: '0.86rem', color: '#9A3426', marginBottom: '10px' }}>
                 命格主要十神特質
               </div>
@@ -2667,7 +2838,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 解鎖您的個人專屬日／週／月／年運勢
               </h4>
               <p style={{ fontSize: '0.82rem', color: '#4A443F', lineHeight: 1.78, marginBottom: '14px' }}>
-                先在「旗艦四柱排盤」輸入一次生辰（僅存於手機瀏覽器、免登入），即可立即開啟依個人八字日主推算的<strong>五維能量儀表板、財福貴喜方位、黃道吉時與每日實用建議</strong>。
+                先在「旗艦四柱排盤」輸入一次生辰（支援陰陽曆自動轉換，僅存於手機瀏覽器、免登入），即可立即開啟依個人八字日主推算的<strong>五維能量儀表板、財福貴喜方位、黃道吉時與每日實用建議</strong>。
               </p>
               <button
                 type="button"
@@ -2683,7 +2854,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           ) : (
             <div>
               <div className="cb-panel">
-                {/* 頂部檔案切換 ＋ 日週月年切換 */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                   <div style={{ fontSize: '0.88rem', fontWeight: 800, color: '#241810' }}>
                     👤 {activeProfile.name}
@@ -2714,7 +2884,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                   </div>
                 </div>
 
-                {/* 日運專屬五日快速切換列 */}
                 {fortunePeriod === 'day' && (
                   <div className="ft-date-strip">
                     {fortuneDateStrip.map(item => (
@@ -2731,7 +2900,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                   </div>
                 )}
 
-                {/* 能量儀表板 */}
                 <div className="ft-hero-box">
                   <div style={{ fontSize: '0.76rem', color: '#855E1E', fontWeight: 700, marginBottom: '10px', textAlign: 'center' }}>
                     {personalFortune.periodTitle} ｜ 日主 {baziResult.dayMaster}{baziResult.dayMasterEl}・逢「{personalFortune.tenGod}」
@@ -2752,7 +2920,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                     </div>
                   </div>
 
-                  {/* 導流占卜橫幅 */}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', background: '#FFFDF9', border: '1px solid rgba(140,106,62,0.32)', borderRadius: '8px', padding: '9px 10px', marginBottom: '10px' }}>
                     <div style={{ fontSize: '0.77rem', color: '#2B1F17', lineHeight: 1.55 }}>
                       遇上具體抉擇或關鍵節點？可用家傳數字起數釐清方向。
@@ -2770,7 +2937,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                   </p>
                 </div>
 
-                {/* 今日實用建議（九宮格） */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
                   <h4 style={{ fontSize: '0.94rem', fontWeight: 800, color: '#241810', margin: 0 }}>今日實用建議</h4>
                   <button
@@ -2886,7 +3052,6 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 )}
               </div>
 
-              {/* 可以試試／稍微緩緩／工作提醒 */}
               <div className="cb-panel" style={{ marginBottom: 0 }}>
                 <div style={{ marginBottom: '10px' }}>
                   <div style={{ fontWeight: 800, color: '#24613B', fontSize: '0.86rem', marginBottom: '3px' }}>可以試試：</div>
