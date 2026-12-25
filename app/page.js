@@ -1139,7 +1139,7 @@ export default function Home() {
             <p className="banner-sub">以文養心 ・ 思維進階</p>
           </div>
           <p className="section-lead section-lead-center">
-            收錄彭品心老師長年思辨與實務觀察之文字整理，期盼以平實嚴謹的論理脈絡，陪伴讀者在日常處境中釐清思緒、拓展思考視角。
+            <strong style={{ color: '#2B1F17' }}>見字如人</strong>，文字是心境最真摯的映照。收錄彭品心老師長年沉澱與思辨之作，字句平實溫潤，願陪讀者安頓身心，共養<strong style={{ color: '#2B1F17' }}>重在以道相交、以德相交</strong>的處世格局。
           </p>
 
           <div className="book-card">
