@@ -14,24 +14,24 @@ import {
   getTongshuAlmanac,
 } from './baziProEngine';
 
-// 紫墨全維萬年曆系統四階方案（價位與後端綠界同步）
+// 紫墨全維萬年曆系統四階方案（尊榮旗艦定價，與後端綠界完全同步）
 export const ZIMO_PERPETUAL_PLANS = [
   {
     key: 'single',
     title: '單盤深度解鎖',
-    duration: '看今年＋過去 1 年（永久保存）',
-    scopeLabel: '今年與過去 1 年（共 2 年）',
-    price: 880,
+    duration: '看當下與前後各 1 年（永久保存）',
+    scopeLabel: '當下與前後各 1 年（共 3 年）',
+    price: 1280,
     badge: '回溯驗證',
     days: -1,
   },
   {
     key: 'month',
     title: '30 天通行',
-    duration: '看前後 2 年・不限組數測算',
+    duration: '看前後 2 年・不限組數比對',
     scopeLabel: '前後 2 年（共 5 年萬年曆）',
-    price: 1580,
-    badge: '多組比對',
+    price: 2280,
+    badge: '多組自測',
     days: 30,
   },
   {
@@ -39,8 +39,8 @@ export const ZIMO_PERPETUAL_PLANS = [
     title: '年度訂閱通行',
     duration: '看前後 3 年・365 天隨時查',
     scopeLabel: '前後 3 年（共 7 年萬年曆）',
-    price: 2880,
-    badge: '推薦・$240/月',
+    price: 3880,
+    badge: '推薦・$323/月',
     days: 365,
   },
   {
@@ -48,7 +48,7 @@ export const ZIMO_PERPETUAL_PLANS = [
     title: '終身全盤萬年曆',
     duration: '一生全盤萬年曆・永久免續費',
     scopeLabel: '一生全盤萬年曆（跨大運無限制）',
-    price: 5880,
+    price: 8880,
     badge: '終身旗艦',
     days: 0,
   },
@@ -164,7 +164,7 @@ function getControllerEl(el) {
 }
 
 // =====================================================================
-// 一、四階萬年曆階梯權限規則（嚴格依老師規定）
+// 一、四階萬年曆階梯權限規則（前後 1 年 → 前後 2 年 → 前後 3 年 → 終身全盤）
 // =====================================================================
 export function getCalendarAccessWindow(planKey, currentYear, birthYear = 1980) {
   const cy = Number(currentYear) || new Date().getFullYear();
@@ -205,9 +205,9 @@ export function getCalendarAccessWindow(planKey, currentYear, birthYear = 1980) 
       planKey,
       isFullPerpetual: false,
       minYear: Math.max(by, cy - 1),
-      maxYear: cy,
-      label: `單次解鎖權限：可查 ${Math.max(by, cy - 1)}–${cy} 年（今年與過去 1 年）`,
-      shortLabel: '今年與過去 1 年',
+      maxYear: cy + 1,
+      label: `單次解鎖權限：可查 ${Math.max(by, cy - 1)}–${cy + 1} 年（當下與前後各 1 年）`,
+      shortLabel: '前後各 1 年（3 年）',
     };
   }
   return {
@@ -437,7 +437,6 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
     // 動態身偏弱 -> 啟動「扶身機制」
     fuyiCode = 'support';
     fuyiMode = '動態扶身（補益印比）';
-    // 若官殺特別重，優先以印星化殺生身（通關兼扶身）
     if ((dynamicPct[powerEl] || 0) >= 24) {
       primaryNeedEl = resourceEl;
       secondaryNeedEl = dmEl;
@@ -456,11 +455,11 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
     fuyiCode = 'restrain';
     fuyiMode = '動態抑身（洩秀生財）';
     if ((dynamicPct[dmEl] || 0) >= 32) {
-      primaryNeedEl = outputEl; // 旺極宜洩秀
+      primaryNeedEl = outputEl;
       secondaryNeedEl = wealthEl;
       cautionEl = resourceEl;
     } else {
-      primaryNeedEl = wealthEl; // 印重宜財破印或食傷吐秀
+      primaryNeedEl = wealthEl;
       secondaryNeedEl = powerEl;
       cautionEl = dmEl;
     }
@@ -473,7 +472,6 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
     cautionEl = heaviestEl;
   }
 
-  // 若調候非常急迫且與主需不同，置於輔助位
   if (climateNeedEl && climateNeedEl !== primaryNeedEl && climateNeedEl !== cautionEl) {
     secondaryNeedEl = climateNeedEl;
   }
@@ -562,7 +560,6 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
     }
   }
 
-  // 檢視數字中是否含有當下喜用五行作為加分
   const needPresence = numberAnalysis.hetuElPct[fuyi.primaryNeedEl] || 0;
   if (needPresence >= 25) score += 4;
   if (numSecondary === fuyi.primaryNeedEl || numSecondary === fuyi.secondaryNeedEl) score += 3;
@@ -575,11 +572,10 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
   else if (score >= 71) grade = '平穩可用';
   else grade = '偏耗宜調';
 
-  // 科學和數合五行通關解法（依主需與忌重精算通關五行）
+  // 科學和數合五行通關解法
   let bridgeEl = fuyi.primaryNeedEl;
   let solutionLogic = '';
   if (numPrimary === fuyi.cautionEl) {
-    // 取「忌重五行所生」作洩化通關橋樑
     bridgeEl = getChildEl(fuyi.cautionEl);
     solutionLogic = `因原數字【${numPrimary}】與當下偏重五行同頻，依五行生剋「貪生忘剋」通關法則，取【${bridgeEl}】作為居中轉化之橋（${numPrimary}生${bridgeEl}），將多餘阻力導流為正向動能。`;
   } else if (score >= 80) {
@@ -593,7 +589,6 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
   const colorInfo = FIVE_COLOR_INFO[bridgeEl] || { name: '大地明黃（土）', hex: '#B68A3E', desc: '厚實穩重' };
   const recommendDir = EL_DIR_MAP[bridgeEl] || '正東';
   const luckyTails = EL_LUCKY_TAILS[bridgeEl] || '3、8';
-
   const needManualUpgrade = score < 72;
 
   return {
@@ -625,7 +620,6 @@ export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear) {
     const stemRel = getElRelation(dmEl, dy.stemEl);
     const branchRel = getElRelation(dmEl, dy.branchEl);
 
-    // 檢視此大運與原局四柱的刑沖會合
     const inter = analyzeInteractions([
       ...bazi.pillars,
       { label: '大運', stemIdx: dy.stemIdx, branchIdx: dy.branchIdx, stem: dy.stem, branch: dy.branch },
@@ -634,7 +628,6 @@ export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear) {
       .filter((it) => it.text.includes('大運'))
       .map((it) => `${it.tag}（${it.text.split('：')[1] || it.text}）`);
 
-    // 評定此十年大運分數（62–95）
     let score = 74;
     const isStemNeed = dy.stemEl === fuyi.primaryNeedEl || dy.stemEl === fuyi.secondaryNeedEl;
     const isBranchNeed = dy.branchEl === fuyi.primaryNeedEl || dy.branchEl === fuyi.secondaryNeedEl;
@@ -665,7 +658,6 @@ export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear) {
 
     const fuyiExplain = `【${fuyi.fuyiMode}】進入「${dy.pillar}」大運後，同黨動態佔比調整為 ${fuyi.samePartyPct}%（異黨 ${fuyi.otherPartyPct}%），氣候偏向「${fuyi.climateLabel}」。此十年最宜以「${fuyi.primaryNeedEl}」行主導平衡、輔以「${fuyi.secondaryNeedEl}」行流通；「${fuyi.cautionEl}」行偏旺，行事須避過度執著與冒進。`;
 
-    // 該大運內 10 個流年的精簡五行生剋與扶抑摘要
     const liunianSummaries = (dy.liunian || []).map((ln) => {
       const lnFuyi = evaluateDynamicFuyi(bazi, { dayun: dy, liunian: ln });
       const lnStemRel = getElRelation(dmEl, ln.stemEl);
@@ -788,12 +780,10 @@ export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear) {
     });
     const synergy = evaluateNumberSynergy(fuyi, numberAnalysis);
 
-    // 檢視該月地支與日支（夫妻宮）之合沖
     const isSpouseChong = (spouseBranchIdx + 6) % 12 === mBranchIdx;
     const liuhePairs = { 0: 1, 1: 0, 2: 11, 11: 2, 3: 10, 10: 3, 4: 9, 9: 4, 5: 8, 8: 5, 6: 7, 7: 6 };
     const isSpouseHe = liuhePairs[spouseBranchIdx] === mBranchIdx;
 
-    // 精算四維獨立評分（抉擇・事業・財運・感情）
     const baseSynDelta = Math.round(((synergy?.score || 75) - 75) * 0.35);
     const hitPrimary = ly.branchEl === fuyi.primaryNeedEl || ly.stemEl === fuyi.primaryNeedEl;
     const hitSecondary = ly.branchEl === fuyi.secondaryNeedEl || ly.stemEl === fuyi.secondaryNeedEl;
@@ -804,7 +794,6 @@ export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear) {
     let wealthScore = 74 + baseSynDelta + (ly.branchEl === wealthEl || ly.branchEl === outputEl ? 7 : 0) + (hitPrimary ? 7 : 0) - (hitCaution ? 7 : 0);
     let loveScore = 75 + Math.round(baseSynDelta * 0.6) + (isSpouseHe ? 10 : 0) - (isSpouseChong ? 9 : 0) + (hitPrimary ? 4 : 0) - (hitCaution ? 4 : 0);
 
-    // 結合切身數字主導五行之精微加乘
     if (numberAnalysis) {
       if (numberAnalysis.primaryEl === wealthEl) wealthScore += 4;
       if (numberAnalysis.primaryEl === powerEl || numberAnalysis.primaryEl === resourceEl) careerScore += 4;
@@ -829,7 +818,6 @@ export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear) {
     else if (overallScore >= 70) { posture = '宜緩・審慎核對'; badge = '平實月'; }
     else { posture = '宜守・固本避鋒'; badge = '留意月'; }
 
-    // 該月最突出的單一維度標籤
     const domainList = [
       { key: 'career', name: '利事業', val: careerScore },
       { key: 'wealth', name: '利財運', val: wealthScore },
@@ -922,7 +910,6 @@ export function analyzePerpetualDate(year, month, day, bazi, numberAnalysis) {
         ? '中性修整日・宜細核條款與柔和溝通'
         : '沖剋留意日・大事緩辦、以靜制動為宜';
 
-  // 篩選當日不沖本命日支的 2 個最佳黃道吉時
   const bestHours = (almanac.twelveHours || [])
     .filter((h) => h.grade === '吉' && (h.branchIdx + 6) % 12 !== natalDayBranch)
     .slice(0, 2)
