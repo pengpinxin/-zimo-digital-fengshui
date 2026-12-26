@@ -666,7 +666,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     ? { title: '品心美學・紫微斗數', sub: '正統正規 ・ 十二宮三方四正 ・ 指引方向' }
     : coreTab === 'pro'
       ? { title: '專業八字細盤系統', sub: '命理三垣 ・ 全套神煞 ・ 歲運聯動' }
-      : { title: '動態萬年曆・八字科學和數', sub: '八字動態扶抑 ・ 切身數字和數 ・ 萬事不求人' };
+      : { title: '動態萬年曆・八字科學和數', sub: '八字扶抑 ・ 科學和數 ・ 指引方向' };
 
   const getScoreBarColor = (val) => {
     if (val >= 84) return 'linear-gradient(90deg, #2D6A44 0%, #3E8B5B 100%)';
@@ -1567,7 +1567,9 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               <div className="hr-grid">
                 {almanac.twelveHours.map((h) => {
                   const isLive = isViewingToday && h.branchIdx === currentLiveHourIdx;
-                  const gradeCls = h.grade === '吉' ? 'good' : h.grade === '凶' ? 'bad' : 'mid';
+                  const isDayClash = (h.branchIdx + 6) % 12 === almanac.dayBranchIdx;
+                  const displayGrade = isDayClash ? '凶' : (h.grade === '吉' ? '吉' : '中');
+                  const gradeCls = displayGrade === '吉' ? 'good' : displayGrade === '凶' ? 'bad' : 'mid';
                   return (
                     <button
                       key={h.branch}
@@ -1579,7 +1581,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                       <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#241810', lineHeight: 1.15 }}>
                         {h.pillar}
                       </span>
-                      <span className={`hr-grade ${gradeCls}`}>{h.grade}</span>
+                      <span className={`hr-grade ${gradeCls}`}>{displayGrade}</span>
                     </button>
                   );
                 })}
