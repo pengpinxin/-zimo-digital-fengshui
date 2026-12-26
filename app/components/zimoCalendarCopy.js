@@ -1,5 +1,10 @@
 // 品心美學・動態萬年曆八字科學和數全維詳批文案引擎（純確定性・無外部依賴）
-// 結合：原局八字動態扶抑 × 切身數字科學和數洛書定位 × 萬年曆流年十二流月四維深度解析
+// 特色：
+// 1. 切身數字長期評估以「本命原局所喜所缺」為唯一大方向，結論穩重一致、不揭露內部合盤公式。
+// 2. 萬年曆流年、流月嚴格依干支五行生剋與動態扶抑即時演算，確保跨年度零漏洞、經得起歲月回溯。
+// 3. 融合客觀科學結構統計數據與溫潤篤定的現代白話，讓使用者一眼看懂、萬事不求人。
+
+import { getElRelation } from './zimoCalendarEngine';
 
 function stableHash(str) {
   let h = 2166136261;
@@ -70,7 +75,7 @@ const NUMBER_TYPE_SCENE = {
   door: {
     field: '居家休養、家庭氛圍與店鋪來客營運',
     goodEffect: '能為居住或營業空間帶來安穩的聚氣支撐，在家睡得更安穩、存得住錢，店面也更容易留住熟客與好口碑。',
-    warnEffect: '代表空間氣場與這段時間的運勢節奏略有拉扯，居家容易覺得瑣事偏多或睡眠偏淺，店面則要多留意固定開銷控管。',
+    warnEffect: '代表空間氣場與您的本命結構略有拉扯，居家容易覺得瑣事偏多或睡眠偏淺，店面則要多留意固定開銷控管。',
     selfTestTip: '門牌屬固定空間磁場，先照下方的「五行通關正色與方位」在玄關或客廳微調即可；若未來搬家或展店，可直接先用本系統試算。',
   },
   plate: {
@@ -82,13 +87,13 @@ const NUMBER_TYPE_SCENE = {
   account: {
     field: '收款結算、存款留存與公司帳務往來',
     goodEffect: '有助於資金流向清楚、利潤留得住，能幫您把辛苦賺進來的錢穩穩存下來，減少莫名的計畫外破費。',
-    warnEffect: '提醒這個帳戶或編碼這段時間較容易「左手進、右手出」，建議把儲蓄與日常花費分開，大筆轉帳前多核對一次。',
+    warnEffect: '提醒這個帳戶或編碼較容易「左手進、右手出」，建議把儲蓄與日常花費分開，大筆轉帳前多核對一次。',
     selfTestTip: '可以把手邊幾個常用帳戶的尾碼輸入系統比對，挑分數最高的那一個當成主力儲蓄專戶。',
   },
   custom: {
     field: '長期陪伴您運作的專屬編號、契約或工作代號',
-    goodEffect: '這組切身數字與您當下的動態五行配合得不錯，能讓相關事務推進得更順手、少走彎路。',
-    warnEffect: '這組數字在這段時間與您的動態氣場略有磨合，處理相關事務放慢半拍、加強細節覆核，並用通關正色柔化即可。',
+    goodEffect: '這組切身數字與您的本命結構配合得不錯，能讓相關事務推進得更順手、少走彎路。',
+    warnEffect: '這組數字與您的本命氣場略有磨合，處理相關事務放慢半拍、加強細節覆核，並用通關正色柔化即可。',
     selfTestTip: '您隨時可以在本系統切換比對其他切身數字，優先讓高分組合承載最重要的事務。',
   },
 };
@@ -180,12 +185,34 @@ const TENGOD_MONTHLY_NARRATIVE = {
 };
 
 // =====================================================================
+// 輔助：動態生成「干支五行生剋對本命日主與當下扶抑」的無漏洞說明
+// =====================================================================
+function describeBranchEffect(dmEl, branchChar, branchEl, fuyi) {
+  const rel = getElRelation(dmEl, branchEl);
+  const hitPrimary = branchEl === fuyi.primaryNeedEl;
+  const hitSecondary = branchEl === fuyi.secondaryNeedEl;
+  const hitCaution = branchEl === fuyi.cautionEl;
+
+  let toneText = '整體呈現平和過渡的節奏';
+  if (hitPrimary) {
+    toneText = `正好補進當下最核心的「${fuyi.primaryNeedEl}」行助力，屬於順風加分的月份`;
+  } else if (hitSecondary) {
+    toneText = `呼應當下所需的「${fuyi.secondaryNeedEl}」行調和氣場，有助於把事情推得更順`;
+  } else if (hitCaution) {
+    toneText = `落在當下偏重的「${fuyi.cautionEl}」行上，提醒您凡事多留三分緩衝、切忌硬撐`;
+  }
+
+  return `地支「${branchChar}（${branchEl}）」為本月大環境底氣，對您的本命「${dmEl}」屬【${rel.label}（${rel.role}）】，${toneText}。`;
+}
+
+// =====================================================================
 // 四、產出完整三維詳批報告（供前端展示與圖卡繪製）
 // =====================================================================
 export function buildPerpetualFullReport(systemData, selectedMonthIdx = null) {
   if (!systemData) return null;
-  const { bazi, numberAnalysis, lifetimeDayun, yearAnalysis } = systemData;
+  const { bazi, natalFuyi, numberAnalysis, lifetimeDayun, yearAnalysis } = systemData;
   const { year, yearObj, activeDayun, yearFuyi, yearSynergy, avgScore, bestMonths, cautionMonths, months } = yearAnalysis;
+  const baseNatal = natalFuyi || yearFuyi;
 
   const safeMonthIdx =
     selectedMonthIdx !== null && months[selectedMonthIdx]
@@ -195,8 +222,9 @@ export function buildPerpetualFullReport(systemData, selectedMonthIdx = null) {
 
   const seed = `${systemData.caseId}|${year}|${activeMonth.monthNum}`;
   const typeScene = NUMBER_TYPE_SCENE[numberAnalysis.numberType] || NUMBER_TYPE_SCENE.custom;
-  const yearNeedGuide = EL_PRACTICAL_GUIDE[yearSynergy.bridgeEl] || EL_PRACTICAL_GUIDE['土'];
-  const monthNeedGuide = EL_PRACTICAL_GUIDE[activeMonth.synergy.bridgeEl] || EL_PRACTICAL_GUIDE['土'];
+  const stats = numberAnalysis.scientificStats;
+  const natalGuide = EL_PRACTICAL_GUIDE[yearSynergy.bridgeEl] || EL_PRACTICAL_GUIDE['土'];
+  const monthGuide = EL_PRACTICAL_GUIDE[activeMonth.fuyi.primaryNeedEl] || EL_PRACTICAL_GUIDE['土'];
 
   // 1. 頂部核心方向定調
   const combinedScore = Math.round(avgScore * 0.6 + yearSynergy.score * 0.4);
@@ -206,51 +234,56 @@ export function buildPerpetualFullReport(systemData, selectedMonthIdx = null) {
   else if (combinedScore >= 71) masterDirection = '動靜兼修・守正避險';
   else masterDirection = '固本調頻・以靜制動';
 
-  const executiveSummary = `結合您的本命「${bazi.dayMaster}${bazi.dayMasterEl}」日主、${year} 年「${yearObj.pillar}（${activeDayun.pillar}大運）」動態五行，以及您的【${numberAnalysis.typeMeta.label}：${numberAnalysis.cleanDigits}】三維精算：這組數字總合數為「${numberAnalysis.totalSum}」、歸一落於洛書【${numberAnalysis.mainPalaceMeta.dir}・${numberAnalysis.mainPalaceMeta.gua}宮（${numberAnalysis.mainPalaceMeta.el}）】，今年與您的契合度為「${yearSynergy.score} 分（${yearSynergy.grade}）」，全年度綜合運勢均分「${avgScore} 分」。`;
+  const executiveSummary = `結合您的本命「${bazi.dayMaster}${bazi.dayMasterEl}」先天所喜所缺、公開萬年曆 ${year} 歲次「${yearObj.pillar}（${activeDayun.pillar}大運）」之五行生剋，以及您的【${numberAnalysis.typeMeta.label}：${numberAnalysis.cleanDigits}】科學結構統計：這組號碼長期本命契合度為「${yearSynergy.score} 分（${yearSynergy.grade}）」，判語為【${yearSynergy.replaceVerdict.badge}】；${year} 全年度萬年曆綜合運勢均分「${avgScore} 分」。`;
 
-  // 2. 八字動態扶抑深度說明
+  // 2. 本命原局 ＋ 當年度動態扶抑深度說明（流年干支與本命生剋一清二楚）
+  const yearStemRel = getElRelation(bazi.dayMasterEl, yearObj.stemEl);
+  const yearBranchRel = getElRelation(bazi.dayMasterEl, yearObj.branchEl);
+
   const baziDynamicOverview = {
     headline: `${year} 年（${yearObj.pillar}）動態扶抑定調：${yearFuyi.fuyiMode}`,
-    natalSummary: `您的本命日主是「${bazi.dayMaster}${bazi.dayMasterEl}」，出生月令氣候偏向「${bazi.seasonClimate}」，原局自身底氣佔 ${bazi.samePartyPct}%（${bazi.strengthRef}）。`,
+    natalSummary: `您的本命日主屬「${bazi.dayMaster}${bazi.dayMasterEl}」，出生月令氣候呈「${bazi.seasonClimate}」，原局自身底氣佔 ${bazi.samePartyPct}%（${bazi.strengthRef}），先天最核心的平衡方向在【${baseNatal.primaryNeedEl}】行。`,
+    yearShengKe: `依公開萬年曆，${year} 年天干「${yearObj.stem}（${yearObj.stemEl}）」對日主形成【${yearStemRel.label}（${yearObj.tenGod}）】，地支「${yearObj.branch}（${yearObj.branchEl}）」形成【${yearBranchRel.label}（${yearBranchRel.role}）】，與【${activeDayun.pillar}大運】交會後，動態底氣調整為 ${yearFuyi.samePartyPct}%。`,
     dynamicExplain: yearFuyi.fuyiReason,
-    actionKey: `今年最省力的順運關鍵：多借重【${yearFuyi.primaryNeedEl}】行（輔以【${yearFuyi.secondaryNeedEl}】行）來帶動氣場，同時避開【${yearFuyi.cautionEl}】行過重帶來的急躁或負擔。`,
+    actionKey: `今年最省力的順運抓手：優先借重【${yearFuyi.primaryNeedEl}】行（輔以【${yearFuyi.secondaryNeedEl}】行）帶動氣場流通，同時避開【${yearFuyi.cautionEl}】行過重帶來的急躁或消耗。`,
   };
 
-  // 3. 切身數字科學和數 × 洛書九宮權威解讀（含「是否更換」與「具體幫助哪一方面」）
+  // 3. 切身數字科學結構統計 × 洛書九宮權威解讀（不揭露合八字公式，只給客觀統計與篤定結論）
   const mainP = numberAnalysis.mainPalaceMeta;
   const frontP = numberAnalysis.frontPalaceMeta;
   const backP = numberAnalysis.backPalaceMeta;
 
   const oddEvenNote = numberAnalysis.oddCount > numberAnalysis.evenCount
-    ? `陽奇數偏多（${numberAnalysis.oddCount} 奇：${numberAnalysis.evenCount} 偶），磁場偏主動果斷，推進事情有效率，提醒自己語氣柔和一點更得人和。`
+    ? `陽奇佔 ${stats.oddPct}%、陰偶佔 ${stats.evenPct}%（陰陽均衡度 ${stats.yinYangBalance}%），磁場偏主動果斷，推進事情有效率，提醒自己語氣放柔三分更得人和。`
     : numberAnalysis.evenCount > numberAnalysis.oddCount
-      ? `陰偶數偏多（${numberAnalysis.oddCount} 奇：${numberAnalysis.evenCount} 偶），磁場偏細膩穩健，長於守成維護，看見明確好機會時可以更果斷出手。`
-      : `奇偶陰陽完全均衡（${numberAnalysis.oddCount} 奇：${numberAnalysis.evenCount} 偶），剛柔並濟、動靜合宜，是相當耐用的數理結構。`;
+      ? `陰偶佔 ${stats.evenPct}%、陽奇佔 ${stats.oddPct}%（陰陽均衡度 ${stats.yinYangBalance}%），磁場偏細膩穩健，長於守成維護，看見明確良機時可以更果斷出手。`
+      : `陽奇與陰偶各佔 50%（陰陽均衡度 100%），剛柔相濟、動靜合宜，是相當耐用的結構分布。`;
 
   const numberStructureReport = {
-    headline: `總合數 ${numberAnalysis.totalSum} → 歸一【${numberAnalysis.digitalRoot}・${mainP.gua}宮（${mainP.dir}・${mainP.el}）】`,
-    synergyVerdict: `${yearSynergy.relationTag}（${yearSynergy.score} 分）：${yearSynergy.relationHeadline}。`,
+    headline: `總和 ${numberAnalysis.totalSum} → 洛書主定位【${numberAnalysis.digitalRoot}・${mainP.gua}宮（${mainP.dir}）】`,
+    synergyVerdict: `${yearSynergy.relationTag}（本命長期評分 ${yearSynergy.score} 分）：${yearSynergy.relationHeadline}。`,
     replaceVerdict: yearSynergy.replaceVerdict,
     helpAreas: yearSynergy.helpAreas,
     watchOutPoint: yearSynergy.watchOutPoint,
-    palaceBody: `這組【${numberAnalysis.typeMeta.label}】的科學總合數為「${numberAnalysis.totalSum}」，尾數「${numberAnalysis.tailDigit}」依河圖歸屬【${numberAnalysis.sumTailEl}】行；歸一落位於洛書【${mainP.num}・${mainP.gua}宮（${mainP.dir}）】，主司「${mainP.domain}」。拆解前後段結構，前段和數 ${numberAnalysis.frontSum}（歸一 ${frontP.num}${frontP.gua}・${frontP.el}）代表起勢印象，後段和數 ${numberAnalysis.backSum}（歸一 ${backP.num}${backP.gua}・${backP.el}）代表最終收尾與成果留存。`,
-    sceneImpact: `落在「${typeScene.field}」的日常場景中，${yearSynergy.score >= 76 ? typeScene.goodEffect : typeScene.warnEffect} ${oddEvenNote}`,
+    scientificStats: stats,
+    palaceBody: `從客觀數列統計來看，這組【${numberAnalysis.typeMeta.label}】共 ${stats.sampleLength} 碼，總和 ${stats.totalSum}、算術平均數 ${stats.meanVal}、離散標準差 ${stats.stdDev}，數列穩定係數達 ${stats.stabilityIndex} 分；五行覆蓋率 ${stats.elCoveragePct}%（涵蓋 ${stats.coveredElCount}/5 行），洛書九宮覆蓋率 ${stats.palaceCoveragePct}%（涵蓋 ${stats.activePalaceCount}/9 宮）。主落位定於【${mainP.num}・${mainP.gua}宮（${mainP.dir}）】，主司「${mainP.domain}」；前段結構落於「${frontP.num}${frontP.gua}」主起勢印象，後段結構落於「${backP.num}${backP.gua}」主最終收尾與成果留存。`,
+    sceneImpact: `落在「${typeScene.field}」的日常場景裡，${yearSynergy.score >= 76 ? typeScene.goodEffect : typeScene.warnEffect} ${oddEvenNote}`,
     missingNote: numberAnalysis.missingPalaces.length > 0
-      ? `原碼在九宮中未出現的宮位為「${numberAnalysis.missingPalaces.slice(0, 5).join('、')}${numberAnalysis.missingPalaces.length > 5 ? ' 等' : ''}」，此屬正常分布，重點只需看您當下最需要的【${yearFuyi.primaryNeedEl}】行是否獲得足夠支撐。`
-      : '原碼涵蓋洛書全部九宮，氣脈周全流通、沒有單一缺口。',
+      ? `原碼在洛書九宮中未出現的宮位為「${numberAnalysis.missingPalaces.slice(0, 5).join('、')}${numberAnalysis.missingPalaces.length > 5 ? ' 等' : ''}」，此屬正常樣本分布，日常只須依下方建議維持本命核心「${baseNatal.primaryNeedEl}」行的平衡即可。`
+      : '原碼涵蓋洛書全部九宮（覆蓋率 100%），氣脈周全流通、沒有單一缺口。',
   };
 
-  // 4. 科學和數合五行通關解法（落地可執行）
+  // 4. 科學和數合五行通關解法（長期本命定調＋落地可執行）
   const scientificSolution = {
     bridgeEl: yearSynergy.bridgeEl,
     logic: yearSynergy.solutionLogic,
     steps: [
-      `【日常正色調頻】在服飾、手機殼、桌面小物或皮夾適量搭配「${yearNeedGuide.colorName}」，用最自然的方式溫和補氣。`,
-      `【空間與方位借力】重要洽談、辦公座位或日常納氣方位，優先選擇「${yearNeedGuide.dir}」方，放大順風助力。`,
-      `【生活輔助尾數】日常設定提醒時間、分批儲蓄金額或挑選臨時編號時，可適量運用河圖「${yearNeedGuide.tails}」尾數強化【${yearSynergy.bridgeEl}】行平衡。`,
-      `【身心日常節律】${yearNeedGuide.habit}`,
+      `【日常正色調頻】在服飾、手機殼、桌面小物或皮夾適量搭配「${natalGuide.colorName}」，用最自然的方式長期溫和補氣。`,
+      `【空間與方位借力】重要洽談、辦公座位或日常納氣方位，優先選擇「${natalGuide.dir}」方，放大順風助力。`,
+      `【生活輔助尾數】日常設定提醒時間、分批儲蓄金額或挑選臨時編號時，可適量運用河圖「${natalGuide.tails}」尾數強化【${yearSynergy.bridgeEl}】行平衡。`,
+      `【身心日常節律】${natalGuide.habit}`,
     ],
-    mindset: yearNeedGuide.mindset,
+    mindset: natalGuide.mindset,
     selfTestTip: typeScene.selfTestTip,
     needManualUpgrade: yearSynergy.needManualUpgrade,
     upgradeNote: yearSynergy.replaceVerdict.desc,
@@ -269,7 +302,7 @@ export function buildPerpetualFullReport(systemData, selectedMonthIdx = null) {
       : '',
   };
 
-  // 6. 年度萬年曆總覽
+  // 6. 年度萬年曆總覽（強調公開天文曆法可回溯查證）
   const yearBranchHits = (yearAnalysis.yearInteractions?.branchItems || [])
     .filter((it) => it.text.includes('流年'))
     .slice(0, 4);
@@ -278,62 +311,57 @@ export function buildPerpetualFullReport(systemData, selectedMonthIdx = null) {
   const isFutureYear = year > systemData.currentYear;
 
   const yearOverview = {
-    title: `${year} 歲次「${yearObj.pillar}（肖${yearObj.zodiac}）」年度萬年曆定位`,
+    title: `${year} 歲次「${yearObj.pillar}（肖${yearObj.zodiac}）」公開萬年曆年度定位`,
     modeHint: isPastYear
-      ? `【歷史回溯驗證】您正回顧 ${year} 年（${yearObj.pillar}），可以對照當年的真實經歷，親自檢驗這套三維系統的準確度。`
+      ? `【歷史回溯驗證】您正回顧 ${year} 年（${yearObj.pillar}），可以對照當年的真實經歷，親自檢驗萬年曆五行生剋與起伏的吻合度。`
       : isFutureYear
         ? `【未來趨勢超前部署】您正前瞻 ${year} 年（${yearObj.pillar}），可以提前把大事排在旺運月、在留意月先做好風險預留。`
         : `【當年度即時推演】您正檢視 ${year} 當年（${yearObj.pillar}），點選上方萬年曆任一月份，就能立即展開該月四維詳解。`,
-    summary: `${year} 年流年天干透出【${yearObj.tenGod}】，承接【${activeDayun.pillar}大運】。全年十二流月平均指數為 ${avgScore} 分，氣場最旺的三個黃金月份是【${bestMonths.map((m) => `${m.monthLabel}${m.pillar}（${m.overallScore}分）`).join('、')}】，最適合安排簽約、擴展、求財與重要決定；節奏偏緊須守成的月份是【${cautionMonths.map((m) => `${m.monthLabel}${m.pillar}（${m.overallScore}分）`).join('、')}】，凡事放慢半拍、避開衝動決策最穩妥。`,
+    summary: `${year} 年流年天干透出【${yearObj.tenGod}（${yearObj.stemEl}）】、地支【${yearObj.branch}（${yearObj.branchEl}）】承接【${activeDayun.pillar}大運】。全年十二流月平均指數為 ${avgScore} 分，氣場最旺的三個黃金月份是【${bestMonths.map((m) => `${m.monthLabel}${m.pillar}（${m.overallScore}分）`).join('、')}】，最適合安排簽約、擴展、求財與重要決定；節奏偏緊須守成的月份是【${cautionMonths.map((m) => `${m.monthLabel}${m.pillar}（${m.overallScore}分）`).join('、')}】，凡事放慢半拍、避開衝動決策最穩妥。`,
     interactionsNote: yearBranchHits.length > 0
       ? `本年度流年與原局大運產生的重點地支牽動：${yearBranchHits.map((x) => `${x.tag}（${x.text}）`).join('；')}。`
       : '本年度流年與原局地支沒有劇烈沖激，屬於可以按部就班、穩穩推進計畫的平穩年份。',
   };
 
-  // 7. 選定流月：四維一體深度拆解（抉擇・事業・財運・感情）
+  // 7. 選定流月：萬年曆無漏洞動態四維深度拆解（天干十神 × 地支生剋 × 當月扶抑 × 夫妻宮合沖）
   const mTG = TENGOD_MONTHLY_NARRATIVE[activeMonth.tenGod] || TENGOD_MONTHLY_NARRATIVE['正印'];
   const mFuyi = activeMonth.fuyi;
-  const mSyn = activeMonth.synergy;
+  const mStemRel = getElRelation(bazi.dayMasterEl, activeMonth.stemEl);
+  const mBranchEffect = describeBranchEffect(bazi.dayMasterEl, activeMonth.branch, activeMonth.branchEl, mFuyi);
 
   const spouseNote = activeMonth.isSpouseHe
     ? `加上本月地支「${activeMonth.branch}」與您的本命夫妻宮形成【地支六合】，情感溫度與人和默契明顯加分，很適合化解誤會或推進關係共識。`
     : activeMonth.isSpouseChong
       ? `惟本月地支「${activeMonth.branch}」與您的本命夫妻宮呈【地支相沖】，情緒張力比平時明顯，多留三分傾聽與包容、切忌一時衝動說重話。`
-      : `本月夫妻宮結構平和沒有劇烈沖激，重在維持日常細水長流的真誠互動。`;
-
-  const monthNumberNote = mSyn.score >= 80
-    ? `您的【${numberAnalysis.typeMeta.label} ${numberAnalysis.cleanDigits}（主${numberAnalysis.primaryEl}）】在本月與流月五行形成「${mSyn.grade}（${mSyn.score}分）」，能為本月事務提供實質加分。`
-    : mSyn.score >= 72
-      ? `您的【${numberAnalysis.typeMeta.label} ${numberAnalysis.cleanDigits}（主${numberAnalysis.primaryEl}）】在本月表現平穩（${mSyn.score}分），搭配「${monthNeedGuide.colorName}」點綴會更順手。`
-      : `您的【${numberAnalysis.typeMeta.label} ${numberAnalysis.cleanDigits}（主${numberAnalysis.primaryEl}）】在本月略與偏重五行「${mFuyi.cautionEl}」重疊（${mSyn.score}分），本月推進要事務必多一道覆核，並以「${monthNeedGuide.colorName}」居中柔化。`;
+      : `本月地支「${activeMonth.branch}」與本命夫妻宮平和無沖，重在維持日常細水長流的真誠互動。`;
 
   const monthlyFourDomains = {
     monthTitle: `${year} 年 ${activeMonth.monthLabel}（${activeMonth.pillar}・約國曆 ${activeMonth.solarHint}）`,
     monthTheme: `${mTG.theme} ｜ ${activeMonth.posture}`,
     overallScore: activeMonth.overallScore,
     badge: activeMonth.badge,
-    fuyiSummary: `本月動態扶抑定調：【${mFuyi.fuyiMode}】（底氣 ${mFuyi.samePartyPct}%／外在 ${mFuyi.otherPartyPct}%），最喜「${mFuyi.primaryNeedEl}」行助力、避「${mFuyi.cautionEl}」行過重。${monthNumberNote}`,
+    fuyiSummary: `依公開萬年曆，本月干支為「${activeMonth.pillar}（天干${activeMonth.stemEl}・${activeMonth.tenGod}／地支${activeMonth.branchEl}）」。天干對本命呈【${mStemRel.label}】，${mBranchEffect} 當月動態扶抑判定為【${mFuyi.fuyiMode}】（底氣 ${mFuyi.samePartyPct}%／外在 ${mFuyi.otherPartyPct}%），最喜「${mFuyi.primaryNeedEl}」行調和、忌「${mFuyi.cautionEl}」行過重。`,
     domains: [
       {
         key: 'choice',
         title: '一、抉擇進退',
         score: activeMonth.choiceScore,
         tag: activeMonth.posture,
-        body: `${mTG.choice} 搭配本月【${mFuyi.fuyiMode}】節奏，面對重要選擇時，請優先挑能讓您「${mFuyi.fuyiCode === 'support' ? '先穩住自身底氣、借力貴人' : mFuyi.fuyiCode === 'restrain' ? '把成果展現出來、順利變現' : '保持平衡、不走極端'}」的選項。`,
+        body: `${mTG.choice} 從本月「${activeMonth.pillar}」的五行生剋來看，${mBranchEffect} 面對重要選擇時，請優先挑能讓您「${mFuyi.fuyiCode === 'support' ? '先穩住自身底氣、借力貴人' : mFuyi.fuyiCode === 'restrain' ? '把成果展現出來、順利變現' : '保持平衡、不走極端'}」的方案。`,
       },
       {
         key: 'career',
         title: '二、事業格局',
         score: activeMonth.careerScore,
         tag: activeMonth.careerScore >= 82 ? '利於開展' : activeMonth.careerScore >= 73 ? '穩健深耕' : '守規避鋒',
-        body: `${mTG.career} 本月工作上可多借重「${monthNeedGuide.dir}」方位資源與【${mFuyi.primaryNeedEl}】行特質；${activeMonth.careerScore >= 80 ? '把握中上旬主動對齊關鍵主管或客戶，最容易看到實質突破。' : '核心任務先確保零失誤與書面留痕，不必勉強接下權責不清的額外工作。'}`,
+        body: `${mTG.career} 本月工作上最宜借重「${monthGuide.dir}」方位資源與【${mFuyi.primaryNeedEl}】行特質；${activeMonth.careerScore >= 80 ? '把握中上旬主動對齊關鍵主管或客戶，最容易看到實質突破。' : '核心任務先確保零失誤與書面留痕，不必勉強接下權責不清的額外工作。'}`,
       },
       {
         key: 'wealth',
         title: '三、財運收支',
         score: activeMonth.wealthScore,
         tag: activeMonth.wealthScore >= 82 ? '聚財順暢' : activeMonth.wealthScore >= 73 ? '平穩控管' : '嚴防漏財',
-        body: `${mTG.wealth} 對照您【${numberAnalysis.typeMeta.label}】的科學和數（${numberAnalysis.totalSum}・歸一${mainP.num}${mainP.gua}），${activeMonth.wealthScore >= 78 ? '本月適合推進報價、回收應收款與檢視穩健理財，並把盈餘留三成以上作長期儲備。' : '本月財務以「守成與核帳」為最高原則，暫緩高風險加碼與人情借貸，把錢留在自己身邊最安心。'}`,
+        body: `${mTG.wealth} 結合本月「${activeMonth.pillar}」五行流轉與您長期使用的【${numberAnalysis.typeMeta.label}】，${activeMonth.wealthScore >= 78 ? '本月適合推進報價、回收應收款與檢視穩健理財，並把盈餘留三成以上作長期儲備。' : '本月財務以「守成與核帳」為最高原則，暫緩高風險加碼與人情借貸，把錢留在自己身邊最安心。'}`,
       },
       {
         key: 'love',
@@ -345,19 +373,19 @@ export function buildPerpetualFullReport(systemData, selectedMonthIdx = null) {
     ],
     monthActionChecklist: [
       `本月主調：${activeMonth.posture}（綜合指數 ${activeMonth.overallScore} 分・重點落在「${activeMonth.monthFocusTag}」）。`,
-      `動態扶抑抓手：本月最喜【${mFuyi.primaryNeedEl}】行，日常善用「${monthNeedGuide.colorName}」與「${monthNeedGuide.dir}」方吉位。`,
-      `切身數字提醒：使用【${numberAnalysis.typeMeta.label} ${numberAnalysis.cleanDigits}】處理本月要事時，${mSyn.score >= 78 ? '氣場順遂，放心推進既定目標即可。' : `多留一道確認緩衝，並以河圖尾數「${monthNeedGuide.tails}」與通關正色柔化張力。`}`,
-      `身心留白建議：${monthNeedGuide.habit}`,
+      `當月扶抑抓手：本月最喜【${mFuyi.primaryNeedEl}】行，日常善用「${monthGuide.colorName}」與「${monthGuide.dir}」方吉位。`,
+      `長期號碼調頻：本組【${numberAnalysis.typeMeta.label}】屬「${yearSynergy.replaceVerdict.badge}」（本命評分 ${yearSynergy.score} 分），本月處理要事時${yearSynergy.score >= 80 ? '放心推進既定目標即可。' : `多留一道確認緩衝，並以「${natalGuide.colorName}」與河圖尾數「${natalGuide.tails}」柔化張力。`}`,
+      `身心留白建議：${monthGuide.habit}`,
     ],
   };
 
   // 8. 分享圖卡精華短句與溫潤定心結語
-  const shareTakeaway = `合數 ${numberAnalysis.totalSum} 歸一【${mainP.num}${mainP.gua}・${mainP.el}】，${yearSynergy.replaceVerdict.badge}；${year} 年喜【${yearSynergy.bridgeEl}】通關，把握${bestMonths.slice(0, 2).map((m) => m.monthLabel).join('、')}順勢成局。`;
+  const shareTakeaway = `合數 ${numberAnalysis.totalSum} 歸一【${mainP.num}${mainP.gua}】，${yearSynergy.replaceVerdict.badge}（本命 ${yearSynergy.score} 分）；${year} 年喜【${yearFuyi.primaryNeedEl}】調和，把握${bestMonths.slice(0, 2).map((m) => m.monthLabel).join('、')}順勢成局。`;
 
   const warmClosing = pickBySeed([
-    '八字看的是天生體質，大運流年看的是四季寒暖，而切身數字則是您日日攜帶的環境調頻器；三者合一、知所扶抑，就能在順境裡擴大福澤，在平緩處安穩守成，真正做到萬事不求人、人生不迷路。',
+    '本命八字看的是天生體質，公開萬年曆看的是四季流轉，而切身數字則是您日日攜帶的長期調頻器；以本命所喜所缺定大方向、以萬年曆看準進退時機，便能真正做到萬事不求人、人生不迷路。',
     '真正的數理智慧從不製造焦慮，而是讓您在每一年、每一個月走進不同節氣之前，先看清腳下的路與手中的籌碼；願這份動態萬年曆全維詳盤，陪您走得篤定、溫潤而長遠。',
-    '歲月流轉本有高低起伏，懂得依循動態五行扶抑與科學和數適時調頻，進則有據、守則有度，日日皆是安穩向前的好光景。',
+    '歲月流轉本有高低起伏，懂得依循本命所喜平衡日常磁場、再配合萬年曆節氣順勢而為，進則有據、守則有度，日日皆是安穩向前的好光景。',
   ], seed);
 
   return {
@@ -388,23 +416,24 @@ export function formatPerpetualTextReport(systemData, report) {
     '【品心美學・動態萬年曆八字科學和數合五行全維詳盤】',
     `陽曆（國曆）：${bazi.solarBirthFull}｜陰曆（農曆）：${bazi.lunarBirthFull}（屬${bazi.zodiac}）`,
     `本命四柱：${bazi.pillars.map((p) => `${p.stem}${p.branch}`).join('  ')}｜日主：${bazi.dayMaster}${bazi.dayMasterEl}`,
-    `切身數字：【${numberAnalysis.typeMeta.label}】${numberAnalysis.cleanDigits}（總合數 ${numberAnalysis.totalSum} → 歸一 ${numberAnalysis.digitalRoot}${numberAnalysis.mainPalaceMeta.gua}宮・主${numberAnalysis.primaryEl}）`,
+    `切身數字：【${numberAnalysis.typeMeta.label}】${numberAnalysis.cleanDigits}（總和 ${numberAnalysis.totalSum} → 洛書 ${numberAnalysis.digitalRoot}${numberAnalysis.mainPalaceMeta.gua}宮）`,
     `檢視年度：${yearAnalysis.year} 年（${yearAnalysis.yearObj.pillar}）｜所屬大運：${yearAnalysis.activeDayun.pillar}（${yearAnalysis.activeDayun.age}）`,
-    `三維總定調：${report.masterDirection}（年度均分 ${yearAnalysis.avgScore} 分｜數字契合度 ${yearAnalysis.yearSynergy.score} 分）`,
+    `三維總定調：${report.masterDirection}（年度均分 ${yearAnalysis.avgScore} 分｜本命契合度 ${yearAnalysis.yearSynergy.score} 分）`,
     `是否需要更換：${rv.badge} — ${rv.title}`,
     '====================================',
-    '【一、切身數字具體助力與更換評估】',
+    '【一、切身數字具體助力與更換評估（本命長期大方向）】',
     rv.desc,
     ...report.numberStructureReport.helpAreas.map((h) => `・${h.title}：${h.desc}`),
     `・特別留意：${report.numberStructureReport.watchOutPoint}`,
     '',
-    '【二、當下八字動態五行扶抑機制】',
+    '【二、公開萬年曆 × 當下八字動態五行扶抑】',
     report.baziDynamicOverview.headline,
     report.baziDynamicOverview.natalSummary,
+    report.baziDynamicOverview.yearShengKe,
     report.baziDynamicOverview.dynamicExplain,
     report.baziDynamicOverview.actionKey,
     '',
-    '【三、切身數字科學和數與洛書九宮定位】',
+    '【三、切身數字科學結構統計與洛書九宮定位】',
     ...numberAnalysis.formulaAudit.map((l) => `・${l}`),
     report.numberStructureReport.palaceBody,
     report.numberStructureReport.sceneImpact,
@@ -420,7 +449,7 @@ export function formatPerpetualTextReport(systemData, report) {
       (d) => `■ ${d.pillar}大運（${d.age}｜${d.yearsRange}｜${d.score}分・${d.decadeTag}）\n  生剋：${d.shengKeLabel}\n  扶抑：${d.fuyiMode}（喜${d.primaryNeedEl}輔${d.secondaryNeedEl}・忌重${d.cautionEl}）\n  詳解：${d.shengKeExplain}${d.fuyiExplain}`
     ),
     '',
-    `【六、${yearAnalysis.year} 年度萬年曆十二流月速覽】`,
+    `【六、${yearAnalysis.year} 年度公開萬年曆十二流月速覽】`,
     report.yearOverview.summary,
     ...yearAnalysis.months.map(
       (m) => `・${m.monthLabel}（${m.pillar}・${m.tenGod}）：總${m.overallScore}分｜抉擇${m.choiceScore} 事業${m.careerScore} 財運${m.wealthScore} 感情${m.loveScore}｜${m.posture}（喜${m.fuyi.primaryNeedEl}）`
