@@ -22,7 +22,7 @@ import {
   getLiuyueForYear,
   formatProTextReport,
 } from './baziProEngine';
-import { ZIMO_CATEGORIES, ZIMO_PLANS, getNowTaipeiStamp } from './zimoEngine';
+import { PERSONAL_NUMBER_TYPES, ZIMO_PERPETUAL_PLANS } from './zimoCalendarEngine';
 import { ZIWEI_PLANS } from './ziweiEngine';
 import { getRichZodiacDailyFortune } from './zodiacDailyEngine';
 
@@ -104,11 +104,11 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   const [coreTab, setCoreTab] = useState('zimo');
   const [freeTab, setFreeTab] = useState('calendar');
 
-  const [zimoCat, setZimoCat] = useState('choice');
+  const [zimoNumType, setZimoNumType] = useState('phone');
   const [zimoDigits, setZimoDigits] = useState('');
   const [showZiweiQuickForm, setShowZiweiQuickForm] = useState(false);
 
-  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 16 });
+  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 20 });
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth, setViewMonth] = useState(12);
   const [selectedDay, setSelectedDay] = useState(26);
@@ -149,8 +149,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   const [proAgreed, setProAgreed] = useState(false);
   const [isPayingPro, setIsPayingPro] = useState(false);
 
-  const zimoMinPrice = ZIMO_PLANS?.[0]?.price || 180;
-  const ziweiMinPrice = ZIWEI_PLANS?.[0]?.price || 380;
+  const zimoMinPrice = ZIMO_PERPETUAL_PLANS?.[0]?.price || 1280;
+  const ziweiMinPrice = ZIWEI_PLANS?.[0]?.price || 880;
 
   const syncLunarFromSolar = (sy, sm, sd) => {
     const lv = solarToLunarExact(sy, sm, sd);
@@ -360,12 +360,16 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     e.preventDefault();
     if (typeof window === 'undefined') return;
     const cleaned = zimoDigits.replace(/[^0-9]/g, '').slice(0, 24);
-    if (cleaned) {
-      const stamp = getNowTaipeiStamp();
-      window.location.href = `/zimo?n=${encodeURIComponent(cleaned)}&t=${encodeURIComponent(stamp)}&cat=${encodeURIComponent(zimoCat)}&from=home`;
-    } else {
-      window.location.href = `/zimo?cat=${encodeURIComponent(zimoCat)}`;
+    const params = new URLSearchParams();
+    params.set('nt', zimoNumType);
+    if (cleaned) params.set('n', cleaned);
+    if (activeProfile) {
+      const stamp10 = `${activeProfile.year}${String(activeProfile.month).padStart(2, '0')}${String(activeProfile.day).padStart(2, '0')}${String(activeProfile.shichen).padStart(2, '0')}`;
+      params.set('t', stamp10);
+      params.set('cat', activeProfile.gender === 'male' ? 'career' : 'choice');
     }
+    params.set('from', 'home');
+    window.location.href = `/zimo?${params.toString()}`;
   };
 
   const goToProTab = () => {
@@ -656,13 +660,13 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     ? (proLicense.isMaster ? '老師永久管理權限' : proLicense.isLifetime ? '終身永久有效' : `效期至 ${new Date(proLicense.expiresAt + 8 * 3600000).toISOString().slice(0, 10)}`)
     : '';
 
-  const selectedZimoCatObj = ZIMO_CATEGORIES.find(c => c.key === zimoCat) || ZIMO_CATEGORIES[0];
+  const selectedNumTypeObj = PERSONAL_NUMBER_TYPES.find(t => t.key === zimoNumType) || PERSONAL_NUMBER_TYPES[0];
 
   const coreBanner = coreTab === 'ziwei'
-    ? { title: '正統正規紫微斗數', sub: '十二宮三方四正 ・ 大限流年 ・ 指引方向' }
+    ? { title: '品心美學・紫微斗數', sub: '正統正規 ・ 十二宮三方四正 ・ 指引方向' }
     : coreTab === 'pro'
       ? { title: '專業八字細盤系統', sub: '命理三垣 ・ 全套神煞 ・ 歲運聯動' }
-      : { title: '紫墨河洛演數', sub: '河圖為體 ・ 洛書為用 ・ 指引方向' };
+      : { title: '動態萬年曆・八字科學和數', sub: '八字動態扶抑 ・ 切身數字和數 ・ 萬事不求人' };
 
   const getScoreBarColor = (val) => {
     if (val >= 84) return 'linear-gradient(90deg, #2D6A44 0%, #3E8B5B 100%)';
@@ -756,7 +760,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
       <button type="submit" className="btn-art-buy" style={{ height: '42px', fontSize: '0.88rem' }}>{buttonLabel}</button>
       <p style={{ fontSize: '0.73rem', color: '#6E6258', textAlign: 'center', marginTop: '8px', marginBottom: 0 }}>
-        生辰僅存於您的手機瀏覽器中，免登入即可切換多組檔案，免費盤、紫微與專業細盤同步共用。
+        生辰僅存於您的手機瀏覽器中，免登入即可切換多組檔案，免費盤、紫墨、紫微與專業細盤同步共用。
       </p>
     </form>
   );
@@ -817,7 +821,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           margin-bottom: 12px;
         }
 
-        /* 紫墨河洛四格分頁按鈕與正統主題說明框 */
+        /* 動態萬年曆科學和數：五大切身數字類型按鈕與說明框 */
         #cb-suite .zm-badge {
           display: inline-block;
           padding: 3px 13px;
@@ -829,22 +833,22 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           letter-spacing: 0.8px;
           margin-bottom: 9px;
         }
-        #cb-suite .zm-cat-tabs {
+        #cb-suite .zm-type-tabs-5 {
           display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 6px;
-          margin: 14px 0 9px 0;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 5px;
+          margin: 12px 0 9px 0;
         }
-        #cb-suite .zm-cat-tab {
-          min-height: 40px;
-          padding: 8px 2px;
-          border-radius: 9px;
+        #cb-suite .zm-type-tab {
+          min-height: 38px;
+          padding: 7px 2px;
+          border-radius: 8px;
           background: #F7F1E6 !important;
-          border: 1.25px solid rgba(140, 106, 62, 0.42) !important;
+          border: 1.2px solid rgba(140, 106, 62, 0.42) !important;
           color: #2B1F17 !important;
-          font-size: clamp(12.5px, 3.2vw, 14px);
+          font-size: clamp(11px, 2.9vw, 13px);
           font-weight: 700;
-          letter-spacing: 1px;
+          letter-spacing: 0.4px;
           text-align: center;
           white-space: nowrap;
           cursor: pointer;
@@ -853,7 +857,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           align-items: center;
           justify-content: center;
         }
-        #cb-suite .zm-cat-tab.active {
+        #cb-suite .zm-type-tab.active {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%) !important;
           color: #FCF7EE !important;
           border: 1.3px solid #A87C32 !important;
@@ -864,27 +868,27 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
           border: 1px solid rgba(140, 106, 62, 0.34);
           border-left: 3.5px solid #9A3426;
           border-radius: 8px;
-          padding: 10px 12px;
-          margin-bottom: 12px;
+          padding: 9px 11px;
+          margin-bottom: 11px;
           text-align: left;
           line-height: 1.55;
         }
         #cb-suite .zm-cat-desc-title {
-          font-size: 0.9rem;
+          font-size: 0.86rem;
           font-weight: 800;
           color: #241810;
-          letter-spacing: 0.6px;
+          letter-spacing: 0.4px;
           margin-bottom: 2px;
         }
         #cb-suite .zm-cat-desc-text {
-          font-size: 0.8rem;
+          font-size: 0.77rem;
           color: #4A443F;
         }
         #cb-suite .zm-home-digits {
           text-align: center;
           font-size: 1.16rem !important;
           font-weight: 800 !important;
-          letter-spacing: 2.5px;
+          letter-spacing: 2.2px;
           min-height: 48px !important;
         }
 
@@ -1797,8 +1801,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               <button type="button" className="btn-art-link" style={{ height: '33px' }} onClick={() => setFreeTab('calendar')}>
                 查看今日通書與月曆
               </button>
-              <a href="/ziwei" className="btn-art-link" style={{ height: '33px', textDecoration: 'none', color: '#9A3426', borderColor: 'rgba(154,52,38,0.4)' }}>
-                進階：紫微斗數測算
+              <a href="/zimo" className="btn-art-link" style={{ height: '33px', textDecoration: 'none', color: '#9A3426', borderColor: 'rgba(154,52,38,0.4)' }}>
+                進階：動態萬年曆測算
               </a>
             </div>
           </div>
@@ -1949,21 +1953,44 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         {coreTab === 'zimo' && (
           <div className="cb-panel" style={{ marginBottom: 0 }}>
             <div style={{ textAlign: 'center' }}>
-              <span className="zm-badge">紫墨老師原創・正統河洛數理指引</span>
+              <span className="zm-badge">旗艦系統・八字動態扶抑 × 科學和數 × 萬年曆</span>
             </div>
-            <p style={{ fontSize: '0.84rem', color: '#2B1F17', lineHeight: 1.82, textAlign: 'center', textWrap: 'balance', margin: '0 2px' }}>
-              遇事猶豫不決，往往不是缺乏答案，而是還沒看清眼前的局勢與自身節奏。承襲正統<strong style={{ color: '#9A3426' }}>河圖洛書數理智慧</strong>，協助您從混亂中釐清重點、掌握進退分寸；點選主題後輸入一組數字，即可開始推演。
+            <p style={{ fontSize: '0.83rem', color: '#2B1F17', lineHeight: 1.82, textAlign: 'center', textWrap: 'balance', margin: '0 2px 11px 2px' }}>
+              將您的<strong style={{ color: '#241810' }}>生辰八字動態扶抑</strong>、<strong style={{ color: '#9A3426' }}>切身真實數字（手機・門牌・車牌・帳務）</strong>與<strong style={{ color: '#241810' }}>萬年曆流年十二流月</strong>三維合一；一次完整拆解抉擇、事業、財運與感情走向，並附一生大運五行扶抑與通關解法，經得起歲月回溯驗證。
             </p>
 
-            <div className="zm-cat-tabs" role="tablist" aria-label="選擇紫墨河洛推演方向">
-              {ZIMO_CATEGORIES.map(item => (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '7px', marginBottom: '10px' }}>
+              {[
+                { title: '科學和數・九宮定位', desc: '精算總合數與洛書落位，直觀對照動態喜忌' },
+                { title: '一生大運・動態扶抑', desc: '完整拆解八步大運五行生剋與扶抑策略' },
+                { title: '萬年曆・四維逐月查', desc: '抉擇、事業、財運、愛情一次全解不拆頁' },
+                { title: '自測比對・萬事不求人', desc: '多組號碼自測比較、歷史驗證與日課擇日' },
+              ].map(item => (
+                <div key={item.title} style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '8px', padding: '9px 9px' }}>
+                  <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#241810', marginBottom: '2px' }}>{item.title}</div>
+                  <div style={{ fontSize: '0.71rem', color: '#4A443F', lineHeight: 1.48 }}>{item.desc}</div>
+                </div>
+              ))}
+            </div>
+
+            {activeProfile && (
+              <div style={{ background: '#FFFDF7', border: '1.2px dashed #B68A3E', borderRadius: '8px', padding: '7px 10px', marginBottom: '8px', fontSize: '0.75rem', color: '#241810', textAlign: 'center', lineHeight: 1.55 }}>
+                已自動連結本命生辰：<strong>{activeProfile.name}</strong>（國曆 {activeProfile.year}/{activeProfile.month}/{activeProfile.day}・{activeProfile.gender === 'male' ? '乾造' : '坤造'}）
+              </div>
+            )}
+
+            <div style={{ fontSize: '0.77rem', fontWeight: 800, color: '#4A3528', textAlign: 'center', marginTop: '6px' }}>
+              選擇與您切身相關的真實數字類別
+            </div>
+            <div className="zm-type-tabs-5" role="tablist" aria-label="選擇切身數字類別">
+              {PERSONAL_NUMBER_TYPES.map(item => (
                 <button
                   key={item.key}
                   type="button"
                   role="tab"
-                  aria-selected={zimoCat === item.key}
-                  className={`zm-cat-tab${zimoCat === item.key ? ' active' : ''}`}
-                  onClick={() => setZimoCat(item.key)}
+                  aria-selected={zimoNumType === item.key}
+                  className={`zm-type-tab${zimoNumType === item.key ? ' active' : ''}`}
+                  onClick={() => setZimoNumType(item.key)}
                 >
                   {item.short}
                 </button>
@@ -1971,16 +1998,16 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
             </div>
 
             <div className="zm-cat-desc-box">
-              <div className="zm-cat-desc-title">{selectedZimoCatObj.label}</div>
-              <div className="zm-cat-desc-text">{selectedZimoCatObj.desc}</div>
+              <div className="zm-cat-desc-title">{selectedNumTypeObj.label}</div>
+              <div className="zm-cat-desc-text">{selectedNumTypeObj.desc}</div>
             </div>
 
             <form onSubmit={handleStartZimo} style={{ paddingTop: '10px', borderTop: '1px dashed rgba(140, 106, 62, 0.34)' }}>
               <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#4A3528', marginBottom: '2px', textAlign: 'center', lineHeight: 1.45 }}>
-                輸入一組當下浮現的數字（1 至 24 位）
+                輸入與您切身有關的真實數字（1 至 24 位）
               </div>
-              <div style={{ fontSize: '0.73rem', color: '#6E6258', marginBottom: '8px', textAlign: 'center', lineHeight: 1.45 }}>
-                金額、門牌、序號或直覺數字皆可
+              <div style={{ fontSize: '0.72rem', color: '#6E6258', marginBottom: '8px', textAlign: 'center', lineHeight: 1.45 }}>
+                輸入後立即結合您的生辰八字與動態萬年曆啟動三維排盤
               </div>
               <input
                 type="text"
@@ -1988,29 +2015,29 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 className="cb-input zm-home-digits"
                 value={zimoDigits}
                 onChange={(e) => setZimoDigits(e.target.value.replace(/[^0-9]/g, '').slice(0, 24))}
-                placeholder="例如：368 或 5289"
+                placeholder={selectedNumTypeObj.placeholder}
               />
               <div className="art-btn-group" style={{ marginTop: '10px' }}>
                 <button type="submit" className="btn-art-buy" style={{ height: '43px', fontSize: '0.9rem' }}>
-                  依「{selectedZimoCatObj.label}」開始推演
+                  啟動「{selectedNumTypeObj.label}」萬年曆三維解盤
                 </button>
                 <button
                   type="button"
                   className="btn-art-link"
                   style={{ height: '33px', fontSize: '0.77rem' }}
                   onClick={() => {
-                    const url = `${window.location.origin}/zimo?cat=${encodeURIComponent(zimoCat)}`;
+                    const url = `${window.location.origin}/zimo?nt=${encodeURIComponent(zimoNumType)}`;
                     navigator.clipboard.writeText(url);
-                    alert('已複製「紫墨河洛測算」專屬分享連結！');
+                    alert('已複製「動態萬年曆・八字科學和數系統」專屬分享連結！');
                   }}
                 >
-                  複製紫墨河洛測算分享連結
+                  複製動態萬年曆測算分享連結
                 </button>
               </div>
             </form>
 
-            <div style={{ fontSize: '0.73rem', color: '#5C534B', textAlign: 'center', textWrap: 'balance', marginTop: '9px', lineHeight: 1.6 }}>
-              免費起局即可查看完整局勢概覽與圖盤對照；深度報告方案 <span style={{ whiteSpace: 'nowrap' }}>NT$ {zimoMinPrice.toLocaleString()} 起</span>，付款立即自動解鎖。
+            <div style={{ fontSize: '0.73rem', color: '#5C534B', textAlign: 'center', textWrap: 'balance', marginTop: '9px', lineHeight: 1.62 }}>
+              免費排盤即可檢視科學和數九宮定位與全年走勢；深度解鎖 <span style={{ whiteSpace: 'nowrap' }}>NT$ {zimoMinPrice.toLocaleString()} 起</span>（單次看前後各 1 年，終身解鎖全盤萬年曆），付款立即自動開啟。
             </div>
           </div>
         )}
@@ -2022,7 +2049,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                 正統正規・《紫微斗數全書》十二宮安星
               </span>
               <h4 style={{ fontSize: '1.08rem', fontWeight: 800, color: '#241810', margin: '0 0 6px 0' }}>
-                正統正規紫微斗數・十二宮與流年詳批
+                品心美學・紫微斗數與流年詳批
               </h4>
               <p style={{ fontSize: '0.82rem', color: '#2B1F17', margin: '0 2px', lineHeight: 1.8, textWrap: 'balance' }}>
                 嚴格依循<strong style={{ color: '#9A3426' }}>正統正規紫微安星法則</strong>，精算命身十二宮、五行局、十四主星廟旺、生年四化與十年大限流年；以溫潤平實的深度白話，為您看清格局底蘊與人生進退節奏。
@@ -2083,7 +2110,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               onClick={() => {
                 const url = `${window.location.origin}/ziwei`;
                 navigator.clipboard.writeText(url);
-                alert('已複製「正統正規紫微斗數測算」專屬分享連結！');
+                alert('已複製「品心美學・紫微斗數測算」專屬分享連結！');
               }}
             >
               複製紫微斗數測算分享連結
