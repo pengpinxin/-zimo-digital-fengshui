@@ -9,7 +9,6 @@ import {
   ELEMENT_COLOR,
   ELEMENT_BG,
   SHENSHA_DESC,
-  FIVE_COLOR_INFO,
   SHICHEN_OPTIONS,
   LUNAR_DAYS_CN,
   getYearSolarTermsMap,
@@ -18,13 +17,13 @@ import {
   lunarToSolarExact,
   getLunarText,
   getTongshuAlmanac,
-  getZodiacDailyFortune,
   calculateFullBazi,
   analyzeInteractions,
   getLiuyueForYear,
   formatProTextReport,
 } from './baziProEngine';
 import { ZIMO_CATEGORIES, ZIMO_PLANS, getNowTaipeiStamp } from './zimoEngine';
+import { getRichZodiacDailyFortune } from './zodiacDailyEngine';
 
 const STORAGE_PROFILES_KEY = 'px_bazi_profiles_v1';
 const STORAGE_ACTIVE_ID_KEY = 'px_bazi_active_id_v1';
@@ -107,7 +106,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
   const [zimoCat, setZimoCat] = useState('choice');
   const [zimoDigits, setZimoDigits] = useState('');
 
-  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 14 });
+  const [todayDate, setTodayDate] = useState({ year: 2026, month: 12, day: 26, hour: 15 });
   const [viewYear, setViewYear] = useState(2026);
   const [viewMonth, setViewMonth] = useState(12);
   const [selectedDay, setSelectedDay] = useState(26);
@@ -262,7 +261,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
       if (payStatus === 'fail') {
         setCoreTab('pro');
-        setProNotice('綠界付款未完成或已取消，若已扣款請聯繫官方 LINE：0987955906 為您查詢。');
+        setProNotice('綠界付款未完成或已取消，若已扣款請至官網聯繫頁面或來信洽詢查詢。');
       }
 
       if (unlockParam) {
@@ -339,8 +338,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
   const selectedZodiacFortune = useMemo(() => {
     if (selectedZodiac === null) return null;
-    return getZodiacDailyFortune(selectedZodiac, almanac.dayStemIdx, almanac.dayBranchIdx);
-  }, [selectedZodiac, almanac.dayStemIdx, almanac.dayBranchIdx]);
+    return getRichZodiacDailyFortune(selectedZodiac, almanac);
+  }, [selectedZodiac, almanac]);
 
   const lunarYearData = useMemo(() => buildLunarYearData(lYear), [lYear]);
   const activeLunarMonthObj = useMemo(
@@ -622,7 +621,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     if (!baziResult || !activeProfile) return;
     const text = formatProTextReport(activeProfile.name, activeProfile.gender, baziResult, activeDayun, activeLiunian);
     navigator.clipboard.writeText(text);
-    alert('已複製完整專業八字細盤底稿，可直接貼至備忘錄或 LINE！');
+    alert('已複製完整專業八字細盤底稿，可直接貼至備忘錄保存！');
   };
 
   const expiresDisplay = proLicense
@@ -630,6 +629,12 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
     : '';
 
   const selectedZimoCatObj = ZIMO_CATEGORIES.find(c => c.key === zimoCat) || ZIMO_CATEGORIES[0];
+
+  const getScoreBarColor = (val) => {
+    if (val >= 84) return 'linear-gradient(90deg, #2D6A44 0%, #3E8B5B 100%)';
+    if (val >= 74) return 'linear-gradient(90deg, #9A7234 0%, #C29543 100%)';
+    return 'linear-gradient(90deg, #9A3426 0%, #C15948 100%)';
+  };
 
   const renderBirthForm = (buttonLabel) => (
     <form onSubmit={handleSaveAndRunBazi} className="cb-birth-form">
@@ -1004,7 +1009,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         #cb-suite .hr-grade.mid { background: #F2EBE0; color: #7C5C2E; }
         #cb-suite .hr-grade.bad { background: #FBE9E7; color: #A62C22; }
 
-        /* 共用月曆、生肖、大器表單 */
+        /* 共用月曆、升級版十二生肖深度運勢卡、大器表單 */
         #cb-suite .cb-cal-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 12px 0 4px 0; flex-wrap: wrap; }
         #cb-suite .cb-cal-btn {
           padding: 6px 12px;
@@ -1063,13 +1068,93 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
         }
         #cb-suite .cb-fortune-card {
           margin-top: 12px;
-          background: #F7F1E6;
-          border: 1.25px solid rgba(168, 124, 50, 0.56);
-          border-radius: 10px;
+          background: #FFFDF9;
+          border: 1.4px solid rgba(168, 124, 50, 0.62);
+          box-shadow: 0 3px 12px rgba(74, 53, 40, 0.08);
+          border-radius: 11px;
           padding: 13px 12px;
-          font-size: 0.83rem;
+          font-size: 0.82rem;
           line-height: 1.76;
           color: #1A1816;
+        }
+        #cb-suite .zd-top-banner {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 10px;
+          padding-bottom: 11px;
+          margin-bottom: 11px;
+          border-bottom: 1.2px dashed rgba(140, 106, 62, 0.36);
+        }
+        #cb-suite .zd-score-box {
+          flex-shrink: 0;
+          min-width: 78px;
+          padding: 7px 9px;
+          border-radius: 10px;
+          background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%);
+          border: 1.4px solid #C29543;
+          text-align: center;
+          color: #FCF7EE;
+        }
+        #cb-suite .zd-score-num {
+          font-size: 1.55rem;
+          font-weight: 900;
+          line-height: 1.05;
+          color: #FCE6A6;
+          font-variant-numeric: tabular-nums;
+        }
+        #cb-suite .zd-tags {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+          margin-top: 5px;
+        }
+        #cb-suite .zd-tag {
+          font-size: 0.68rem;
+          font-weight: 700;
+          padding: 1px 7px;
+          border-radius: 10px;
+          background: #F4ECE0;
+          border: 1px solid rgba(140, 106, 62, 0.35);
+          color: #4A3528;
+        }
+        #cb-suite .zd-tag.accent {
+          background: #9A3426;
+          border-color: #9A3426;
+          color: #FCF9F3;
+        }
+        #cb-suite .zd-meter-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 8px;
+          margin-bottom: 11px;
+        }
+        #cb-suite .zd-meter-item {
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.26);
+          border-radius: 8px;
+          padding: 7px 9px;
+        }
+        #cb-suite .zd-meter-track {
+          width: 100%;
+          height: 6px;
+          border-radius: 4px;
+          background: #E6DAC6;
+          overflow: hidden;
+          margin-top: 5px;
+        }
+        #cb-suite .zd-info-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 7px;
+          margin: 10px 0;
+        }
+        #cb-suite .zd-info-tile {
+          background: #F7F1E6;
+          border: 1px solid rgba(140, 106, 62, 0.26);
+          border-radius: 8px;
+          padding: 7px 8px;
+          line-height: 1.5;
         }
         #cb-suite .cb-color-pill {
           display: inline-flex;
@@ -1529,7 +1614,7 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
                   十二生肖每日運勢
                 </h4>
                 <div style={{ fontSize: '0.74rem', color: '#855E1E', fontWeight: 700, marginTop: '2px' }}>
-                  {viewYear}/{viewMonth}/{selectedDay}（星期{almanac.weekday}）｜日課：{almanac.dayPillar}日
+                  {viewYear}/{viewMonth}/{selectedDay}（星期{almanac.weekday}）｜{almanac.monthPillar}月・{almanac.dayPillar}日
                 </div>
               </div>
               <div style={{ display: 'flex', gap: '5px' }}>
@@ -1539,8 +1624,8 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
               </div>
             </div>
 
-            <p style={{ fontSize: '0.77rem', color: '#4A443F', marginBottom: '6px' }}>
-              依當日「{almanac.dayPillar}日」地支六合、三合、刑沖害與五行通關邏輯即時推演，請點選您的生肖：
+            <p style={{ fontSize: '0.77rem', color: '#4A443F', marginBottom: '6px', lineHeight: 1.65 }}>
+              合參當日「{almanac.dayPillar}日」地支刑沖會合、日干十神引動與月令氣機精算，點選您的生肖查看今日總分與指引：
             </p>
 
             <div className="cb-zodiac-grid">
@@ -1559,34 +1644,125 @@ export default function CalendarBaziWidget({ onBaziCalculated, standalone = fals
 
             {selectedZodiac !== null && selectedZodiacFortune ? (
               <div className="cb-fortune-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '6px' }}>
-                  <strong style={{ color: '#2B1F17', fontSize: '0.94rem' }}>
-                    生肖{ZODIACS[selectedZodiac]}｜{selectedZodiacFortune.relation}
-                  </strong>
-                  <span style={{ color: '#9A3426', fontSize: '0.83rem', fontWeight: 700 }}>
-                    {selectedZodiacFortune.stars}（{selectedZodiacFortune.level}）
-                  </span>
+                {/* 頂部總分與干支雙重標籤 */}
+                <div className="zd-top-banner">
+                  <div style={{ minWidth: 0, flex: 1 }}>
+                    <div style={{ fontSize: '0.73rem', color: '#855E1E', fontWeight: 700 }}>
+                      生肖{selectedZodiacFortune.zodiacName}（{selectedZodiacFortune.zodiacBranch}・{selectedZodiacFortune.zodiacEl}）今日氣場
+                    </div>
+                    <div style={{ fontSize: '1.02rem', fontWeight: 800, color: '#241810', lineHeight: 1.3, marginTop: '2px' }}>
+                      {selectedZodiacFortune.relationHeadline}
+                    </div>
+                    <div className="zd-tags">
+                      <span className="zd-tag accent">{selectedZodiacFortune.branchTag}</span>
+                      <span className="zd-tag">{selectedZodiacFortune.tenGodTag}</span>
+                      <span className="zd-tag">月令{selectedZodiacFortune.seasonState}</span>
+                    </div>
+                  </div>
+                  <div className="zd-score-box">
+                    <div style={{ fontSize: '0.63rem', color: '#E5C686', letterSpacing: '0.5px' }}>今日總分</div>
+                    <div className="zd-score-num">
+                      {selectedZodiacFortune.overallScore}
+                      <span style={{ fontSize: '0.72rem', fontWeight: 700, marginLeft: '2px' }}>分</span>
+                    </div>
+                    <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#FCF7EE', marginTop: '2px' }}>
+                      {selectedZodiacFortune.level}・{selectedZodiacFortune.stars}
+                    </div>
+                  </div>
                 </div>
-                <p style={{ margin: '0 0 6px 0', color: '#1A1816' }}>{selectedZodiacFortune.summary}</p>
-                <p style={{ margin: '0 0 9px 0', color: '#2B1F17', fontSize: '0.81rem' }}>
-                  <strong style={{ color: '#855E1E' }}>行動建議：</strong>{selectedZodiacFortune.tip}
-                </p>
-                <div style={{ borderTop: '1px dashed rgba(140, 106, 62, 0.32)', paddingTop: '8px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
+
+                {/* 四維量化分數條 */}
+                <div className="zd-meter-grid">
+                  {selectedZodiacFortune.scores.map((s) => (
+                    <div key={s.key} className="zd-meter-item">
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.75rem' }}>
+                        <span style={{ fontWeight: 700, color: '#4A3528' }}>{s.label}</span>
+                        <strong style={{ color: s.value >= 84 ? '#24613B' : s.value >= 74 ? '#855E1E' : '#9A3426' }}>
+                          {s.value} 分
+                        </strong>
+                      </div>
+                      <div className="zd-meter-track">
+                        <div style={{ width: `${s.value}%`, height: '100%', background: getScoreBarColor(s.value), borderRadius: '4px' }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* 正統干支運勢詳解與行動指引 */}
+                <div style={{ marginBottom: '9px' }}>
+                  <div style={{ fontSize: '0.77rem', fontWeight: 800, color: '#855E1E', marginBottom: '2px' }}>
+                    【干支氣機詳解】
+                  </div>
+                  <p style={{ margin: '0 0 8px 0', color: '#1A1816', fontSize: '0.81rem', lineHeight: 1.78 }}>
+                    {selectedZodiacFortune.summary}
+                  </p>
+                  <div style={{ fontSize: '0.77rem', fontWeight: 800, color: '#9A3426', marginBottom: '2px' }}>
+                    【紫墨行動指引】
+                  </div>
+                  <p style={{ margin: 0, color: '#2B1F17', fontSize: '0.81rem', lineHeight: 1.75 }}>
+                    {selectedZodiacFortune.tip}
+                  </p>
+                </div>
+
+                {/* 今日專屬宜忌 */}
+                <div style={{ background: '#F7F1E6', border: '1px solid rgba(140, 106, 62, 0.28)', borderRadius: '8px', padding: '8px 10px', fontSize: '0.77rem', lineHeight: 1.68 }}>
+                  <div><strong style={{ color: '#24613B' }}>【今日宜】</strong>{selectedZodiacFortune.dailyYi}</div>
+                  <div style={{ marginTop: '2px' }}><strong style={{ color: '#9A3426' }}>【今日忌】</strong>{selectedZodiacFortune.dailyJi}</div>
+                </div>
+
+                {/* 每日實用開運四格：專屬吉時、貴人生肖、喜財方位、月令狀態 */}
+                <div className="zd-info-grid">
+                  <div className="zd-info-tile">
+                    <div style={{ fontSize: '0.67rem', color: '#6E6258', fontWeight: 700 }}>今日專屬吉時</div>
+                    <div style={{ fontSize: '0.76rem', color: '#241810', fontWeight: 800, marginTop: '2px' }}>
+                      {selectedZodiacFortune.luckyHours.join('、') || '辰時・巳時'}
+                    </div>
+                  </div>
+                  <div className="zd-info-tile">
+                    <div style={{ fontSize: '0.67rem', color: '#6E6258', fontWeight: 700 }}>貴人與留意對象</div>
+                    <div style={{ fontSize: '0.75rem', color: '#241810', fontWeight: 700, marginTop: '2px' }}>
+                      <span style={{ color: '#24613B', fontWeight: 800 }}>貴人：</span>{selectedZodiacFortune.nobleZodiacs.join('、')}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: '#9A3426', fontWeight: 700 }}>
+                      留意：{selectedZodiacFortune.cautionZodiac}
+                    </div>
+                  </div>
+                  <div className="zd-info-tile">
+                    <div style={{ fontSize: '0.67rem', color: '#6E6258', fontWeight: 700 }}>當日喜財吉方</div>
+                    <div style={{ fontSize: '0.75rem', color: '#241810', fontWeight: 700, marginTop: '2px' }}>
+                      喜神{selectedZodiacFortune.luckyDirs.joy}・財神{selectedZodiacFortune.luckyDirs.wealth}
+                    </div>
+                  </div>
+                  <div className="zd-info-tile">
+                    <div style={{ fontSize: '0.67rem', color: '#6E6258', fontWeight: 700 }}>月令氣機狀態</div>
+                    <div style={{ fontSize: '0.74rem', color: '#4A3528', fontWeight: 700, marginTop: '2px' }}>
+                      {selectedZodiacFortune.seasonNote}
+                    </div>
+                  </div>
+                </div>
+
+                {/* 五行通關正色 */}
+                <div style={{ borderTop: '1px dashed rgba(140, 106, 62, 0.34)', paddingTop: '9px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-                    <span style={{ fontSize: '0.78rem', color: '#4A443F', fontWeight: 600 }}>今日五行通關吉色：</span>
+                    <span style={{ fontSize: '0.77rem', color: '#4A443F', fontWeight: 700 }}>今日五行通關正色：</span>
                     <span className="cb-color-pill">
-                      <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].hex, border: '1px solid rgba(0,0,0,0.22)' }} />
-                      {FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].name}
+                      <span style={{ width: '11px', height: '11px', borderRadius: '50%', background: selectedZodiacFortune.luckyColor.hex, border: '1px solid rgba(0,0,0,0.22)' }} />
+                      {selectedZodiacFortune.luckyColor.name}（{selectedZodiacFortune.luckyEl}）
                     </span>
                   </div>
-                  <div style={{ fontSize: '0.76rem', color: '#4A443F' }}>
-                    {selectedZodiacFortune.colorReason}（{FIVE_COLOR_INFO[selectedZodiacFortune.luckyEl].desc}）。
+                  <div style={{ fontSize: '0.75rem', color: '#4A443F', lineHeight: 1.62 }}>
+                    {selectedZodiacFortune.colorReason}（{selectedZodiacFortune.luckyColor.desc}）。
                   </div>
+                </div>
+
+                {/* 溫潤定心箴言 */}
+                <div style={{ marginTop: '10px', background: '#4A3528', color: '#FCE6A6', borderRadius: '8px', padding: '9px 11px', fontSize: '0.78rem', fontWeight: 700, textAlign: 'center', lineHeight: 1.6, textWrap: 'balance' }}>
+                  今日定心語：{selectedZodiacFortune.dailyMaxim}
                 </div>
               </div>
             ) : (
-              <div style={{ marginTop: '10px', background: '#F7F1E6', borderRadius: '8px', padding: '10px', textAlign: 'center', fontSize: '0.76rem', color: '#6E6258' }}>
-                點擊上方任一生肖按鈕，即顯示當日合沖吉凶與開運配色建議。
+              <div style={{ marginTop: '10px', background: '#F7F1E6', borderRadius: '8px', padding: '11px 10px', textAlign: 'center', fontSize: '0.76rem', color: '#6E6258', lineHeight: 1.65, textWrap: 'balance' }}>
+                點選上方生肖，即可查看今日運勢總分、四維評析、專屬吉時與五行開運正色。
               </div>
             )}
 
