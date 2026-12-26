@@ -26,7 +26,7 @@ const STORAGE_ZIMO_CASES_KEY = 'px_zimo_cases_v1';
 const STORAGE_BAZI_PROFILES_KEY = 'px_bazi_profiles_v1';
 const STORAGE_BAZI_ACTIVE_KEY = 'px_bazi_active_id_v1';
 
-// 品心美學已核定正確版五行五方參考圖表（與首頁同步）
+// 品心美學已核定正規版五行五方參考圖表（與首頁同步）
 const REF_CHARTS = [
   { title: '壹・河圖為體', img: '/1797041677387.jpg' },
   { title: '貳・洛書為用', img: '/1797441025812.jpg' },
