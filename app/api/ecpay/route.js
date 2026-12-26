@@ -17,10 +17,10 @@ const PRO_PLANS = {
 
 // 紫墨河洛演數四階官方定價（後端鎖定金額，防止前端竄改）
 const ZIMO_PLANS = {
-  single: { code: 's', name: '紫墨河洛演數（單組深度報告永久保存）', price: 199, days: -1 },
-  month: { code: 'm', name: '紫墨河洛演數（30天不限次通行）', price: 499, days: 30 },
-  year: { code: 'y', name: '紫墨河洛演數（年度 365天通行）', price: 1280, days: 365 },
-  lifetime: { code: 'l', name: '紫墨河洛演數（終身永久授權）', price: 2580, days: 0 },
+  single: { code: 's', name: '紫墨河洛演數（單組深度報告永久保存）', price: 99, days: -1 },
+  month: { code: 'm', name: '紫墨河洛演數（30天不限次通行）', price: 299, days: 30 },
+  year: { code: 'y', name: '紫墨河洛演數（年度 365天通行）', price: 999, days: 365 },
+  lifetime: { code: 'l', name: '紫墨河洛演數（終身永久授權）', price: 1880, days: 0 },
 };
 
 const ZIMO_CAT_CODE = { choice: '0', career: '1', wealth: '2', love: '3' };
