@@ -54,9 +54,9 @@ export const ZIMO_PERPETUAL_PLANS = [
   },
 ];
 
-// 切身數字類型選項（寫實具說服力）
+// 切身數字類型選項
 export const PERSONAL_NUMBER_TYPES = [
-  { key: 'phone', label: '手機號碼', short: '手機', desc: '日常高頻通話與人脈財流磁場，直接牽動事業溝通與現金進帳節奏。', placeholder: '例如：0912345678 或後四碼' },
+  { key: 'phone', label: '手機號碼', short: '手機', desc: '日常高頻聯絡與人脈財流磁場，直接牽動事業溝通、貴人連結與現金進帳節奏。', placeholder: '例如：0912345678 或後四碼' },
   { key: 'door', label: '住家／店鋪門牌', short: '門牌', desc: '長期居住或營業空間的固定聚氣數字，牽動家運安穩、來客與守財底蘊。', placeholder: '例如：168 或 52之3輸入523' },
   { key: 'plate', label: '常用車牌數字', short: '車牌', desc: '日常通勤、拜訪客戶與出外拓展的動態氣場，牽動行旅順遂與外緣機會。', placeholder: '例如：8868 或 3592' },
   { key: 'account', label: '帳號／統編／卡號', short: '帳務', desc: '財務往來、收款結算與公司行號的專屬編碼，牽動資金周轉與利潤留存。', placeholder: '例如：00704948 或常用尾碼' },
@@ -146,21 +146,20 @@ function getTenGodName(dayMasterIdx, stemIdx) {
   return same ? '偏印' : '正印';
 }
 
-// 取得某五行相生／通關五行
 function getGeneratingEl(el) {
-  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 4) % 5]; // 生我者
+  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 4) % 5];
 }
 
 function getChildEl(el) {
-  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 1) % 5]; // 我生者
+  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 1) % 5];
 }
 
 function getControlledEl(el) {
-  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 2) % 5]; // 我剋者
+  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 2) % 5];
 }
 
 function getControllerEl(el) {
-  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 3) % 5]; // 剋我者
+  return EL_CYCLE[(EL_CYCLE.indexOf(el) + 3) % 5];
 }
 
 // =====================================================================
@@ -239,11 +238,9 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
   const len = arr.length;
   const totalSum = arr.reduce((a, b) => a + b, 0);
 
-  // 數位歸一合數（1..9；全0則歸5中宮）
   const digitalRoot = totalSum === 0 ? 5 : ((totalSum - 1) % 9) + 1;
   const tailDigit = totalSum % 10;
 
-  // 前後段分半科學和數（看內在結構與後段收尾）
   const splitIdx = Math.max(1, Math.floor(len / 2));
   const frontArr = len === 1 ? arr : arr.slice(0, splitIdx);
   const backArr = len === 1 ? arr : arr.slice(splitIdx);
@@ -252,7 +249,6 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
   const frontRoot = frontSum === 0 ? 5 : ((frontSum - 1) % 9) + 1;
   const backRoot = backSum === 0 ? 5 : ((backSum - 1) % 9) + 1;
 
-  // 河圖先天五行統計
   const hetuElCounts = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
   let oddCount = 0;
   let evenCount = 0;
@@ -275,13 +271,11 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
     hetuElPct[el] = Math.round((hetuElCounts[el] / len) * 100);
   });
 
-  // 總合數尾數五行（河圖定體）與歸一合數洛書宮位（洛書致用）
   const sumTailEl = HETU_EL_BY_DIGIT[tailDigit];
   const mainPalaceMeta = LUOSHU_PALACE_META[digitalRoot];
   const frontPalaceMeta = LUOSHU_PALACE_META[frontRoot];
   const backPalaceMeta = LUOSHU_PALACE_META[backRoot];
 
-  // 綜合權重計算此組數字的主導五行（總合數尾數 45% + 洛書歸一宮五行 35% + 單碼頻率 20%）
   const elScore = { 木: 0, 火: 0, 土: 0, 金: 0, 水: 0 };
   elScore[sumTailEl] += 45;
   elScore[mainPalaceMeta.el] += 35;
@@ -293,7 +287,6 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
   const primaryEl = sortedEls[0];
   const secondaryEl = sortedEls[1];
 
-  // 九宮完整定位資料
   const luoshuPalaces = LUOSHU_GRID_ORDER.map((num) => {
     const meta = LUOSHU_PALACE_META[num];
     const count = luoshuCounts[num] || 0;
@@ -362,13 +355,11 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
   const wealthEl = getControlledEl(dmEl);
   const powerEl = getControllerEl(dmEl);
 
-  // 1. 取得原局基準能量（總和 100）
   const rawScores = {};
   ELEMENT_ORDER.forEach((el) => {
     rawScores[el] = Number(bazi.energyPct?.[el]) || 20;
   });
 
-  // 2. 動態疊加大運、流年、流月、流日之五行權重
   if (dayun) {
     rawScores[dayun.stemEl] += 9;
     rawScores[dayun.branchEl] += 13;
@@ -392,11 +383,9 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
     dynamicPct[el] = Math.round((rawScores[el] / totalScore) * 100);
   });
 
-  // 3. 計算動態同黨（日主＋印星）與異黨（食傷＋財＋官殺）比例
   const samePartyPct = clamp((dynamicPct[dmEl] || 0) + (dynamicPct[resourceEl] || 0), 8, 92);
   const otherPartyPct = 100 - samePartyPct;
 
-  // 4. 寒暖燥濕調候判斷（合參月令與當下流月）
   const natalMonthBr = bazi.pillars?.[1]?.branchIdx ?? 0;
   const activeMonthBr = liuyue ? BRANCHES.indexOf(liuyue.branch) : natalMonthBr;
   const isCold = [10, 11, 0, 1].includes(natalMonthBr) || [11, 0, 1].includes(activeMonthBr);
@@ -421,20 +410,22 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
     climateNeedEl = '火';
   }
 
-  // 5. 找出當下最旺（過重）與最缺五行
   const sortedDynamic = [...ELEMENT_ORDER].sort((a, b) => dynamicPct[b] - dynamicPct[a]);
   const heaviestEl = sortedDynamic[0];
   const lightestEl = sortedDynamic[sortedDynamic.length - 1];
 
-  // 6. 啟動動態五行扶抑判定
+  // 圓滑門檻：若原局本身偏弱（同黨 <= 32%），動態門檻放寬至 46%，避免流年略補就突兀跳離扶身主軸
+  const natalSame = Number(bazi.samePartyPct) || 50;
+  const supportThreshold = natalSame <= 32 ? 46 : 42;
+  const restrainThreshold = natalSame >= 68 ? 54 : 58;
+
   let fuyiCode = 'balance';
   let fuyiMode = '中和順勢（守正穩進）';
   let primaryNeedEl = climateNeedEl || resourceEl;
   let secondaryNeedEl = dmEl;
   let cautionEl = heaviestEl;
 
-  if (samePartyPct <= 41) {
-    // 動態身偏弱 -> 啟動「扶身機制」
+  if (samePartyPct <= supportThreshold) {
     fuyiCode = 'support';
     fuyiMode = '動態扶身（補益印比）';
     if ((dynamicPct[powerEl] || 0) >= 24) {
@@ -450,8 +441,7 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
       secondaryNeedEl = dmEl;
       cautionEl = outputEl;
     }
-  } else if (samePartyPct >= 59) {
-    // 動態身偏旺 -> 啟動「抑身洩秀機制」
+  } else if (samePartyPct >= restrainThreshold) {
     fuyiCode = 'restrain';
     fuyiMode = '動態抑身（洩秀生財）';
     if ((dynamicPct[dmEl] || 0) >= 32) {
@@ -464,7 +454,6 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
       cautionEl = dmEl;
     }
   } else {
-    // 中和區間 -> 以「調候與通關」為最高原則
     fuyiCode = 'mediate';
     fuyiMode = climateNeedEl ? '調候通關（寒暖平衡）' : '中和流通（順勢發揮）';
     primaryNeedEl = climateNeedEl || (dynamicPct[wealthEl] < 16 ? wealthEl : outputEl);
@@ -476,18 +465,18 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
     secondaryNeedEl = climateNeedEl;
   }
 
-  const natalSame = Number(bazi.samePartyPct) || 50;
   const shiftDiff = samePartyPct - natalSame;
   const shiftDesc = shiftDiff >= 4
-    ? `較原局同黨增旺 +${shiftDiff}%`
+    ? `較原局底氣增旺 +${shiftDiff}%`
     : shiftDiff <= -4
-      ? `較原局同黨減弱 ${shiftDiff}%`
+      ? `較原局底氣減弱 ${shiftDiff}%`
       : '與原局強弱比例大體持平';
 
-  const fuyiReason = `日主屬「${dmEl}」，原局同黨佔 ${natalSame}%；計入當下歲運五行生剋後，動態同黨比例為 ${samePartyPct}%（${shiftDesc}），且「${climateLabel}」。故此時動態扶抑機制判定為【${fuyiMode}】：最喜「${primaryNeedEl}」行主導調和，輔以「${secondaryNeedEl}」行流通氣脈；當下「${cautionEl}」行佔比偏高（${dynamicPct[cautionEl]}%），凡事宜避其鋒芒。`;
+  const fuyiReason = `您的本命日主屬「${dmEl}」，原局自身底氣佔 ${natalSame}%；計入當下大運與流年流月五行後，動態底氣調整為 ${samePartyPct}%（${shiftDesc}），整體氣候呈「${climateLabel}」。因此這個階段最適合採【${fuyiMode}】：優先以「${primaryNeedEl}」行作為核心助力、輔以「${secondaryNeedEl}」行調和順氣；而「${cautionEl}」行目前佔比偏高（${dynamicPct[cautionEl]}%），凡事避開過度用力即可。`;
 
   return {
     dmEl,
+    resourceEl,
     natalPct: bazi.energyPct,
     dynamicPct,
     samePartyPct,
@@ -505,7 +494,7 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
 }
 
 // =====================================================================
-// 四、科學和數合八字五行共振與通關解法引擎
+// 四、科學和數合八字五行共振、具體幫助面向與「是否更換」篤定判語
 // =====================================================================
 export function evaluateNumberSynergy(fuyi, numberAnalysis) {
   if (!fuyi || !numberAnalysis) return null;
@@ -513,8 +502,10 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
   const numPrimary = numberAnalysis.primaryEl;
   const numSecondary = numberAnalysis.secondaryEl;
   const numSumEl = numberAnalysis.sumTailEl;
+  const dmEl = fuyi.dmEl;
+  const resourceEl = fuyi.resourceEl || getGeneratingEl(dmEl);
 
-  // 計算疊加此組切身數字後的最終三維五行分佈（數字佔約 14% 環境調頻權重）
+  // 1. 計算疊加此組切身數字後的最終三維五行分佈（數字佔約 14% 環境調頻權重）
   const postNumberPct = {};
   const combinedRaw = {};
   ELEMENT_ORDER.forEach((el) => {
@@ -526,64 +517,130 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
     postNumberPct[el] = Math.round((combinedRaw[el] / totalAfter) * 100);
   });
 
-  // 評估契合度分數（56–96）
+  // 合入切身數字後的最終三維同黨／異黨比例
+  const postSamePartyPct = clamp((postNumberPct[dmEl] || 0) + (postNumberPct[resourceEl] || 0), 8, 92);
+  const postOtherPartyPct = 100 - postSamePartyPct;
+
+  // 2. 評估契合度分數（56–96）
   let score = 74;
-  let relationTag = '中性平穩';
+  let relationTag = '平和相安';
   let relationHeadline = '';
 
   if (numPrimary === fuyi.primaryNeedEl) {
     score += 16;
     relationTag = '核心喜用共振';
-    relationHeadline = `和數主導五行【${numPrimary}】精準命中當下第一喜用，形成強力扶助磁場`;
+    relationHeadline = `和數主導五行【${numPrimary}】精準補進您當下最需要的能量，形成強力扶助磁場`;
   } else if (numPrimary === fuyi.secondaryNeedEl || numSumEl === fuyi.primaryNeedEl) {
     score += 11;
     relationTag = '良性輔助增益';
-    relationHeadline = `和數五行【${numPrimary}】有效呼應當下輔助所需，能為運勢帶來穩健助力`;
+    relationHeadline = `和數五行【${numPrimary}】能有效呼應您的輔助所需，為日常運勢帶來穩健推力`;
   } else if (numPrimary === fuyi.cautionEl) {
     score -= 12;
-    relationTag = '偏重宜化通關';
-    relationHeadline = `和數五行【${numPrimary}】與當下偏重之「${fuyi.cautionEl}」重疊，易放大該段時間的壓力或耗神`;
+    relationTag = '偏重消耗宜調';
+    relationHeadline = `和數五行【${numPrimary}】與您當下偏重的「${fuyi.cautionEl}」重疊，容易無形中放大疲憊或壓力`;
   } else {
     const relToNeed = getElRelation(fuyi.primaryNeedEl, numPrimary);
     if (relToNeed.code === 'resource') {
       score += 7;
       relationTag = '暗中生助喜用';
-      relationHeadline = `和數五行【${numPrimary}】能生旺當下所需之「${fuyi.primaryNeedEl}」，屬細水長流的間接助力`;
+      relationHeadline = `和數五行【${numPrimary}】能默默生旺您當下最需要的「${fuyi.primaryNeedEl}」，屬於細水長流的貴人助力`;
     } else if (relToNeed.code === 'power') {
       score -= 8;
-      relationTag = '輕微牽制須調';
-      relationHeadline = `和數五行【${numPrimary}】略微牽制當下所需之「${fuyi.primaryNeedEl}」，宜搭配通關正色柔化`;
+      relationTag = '略有牽制須調';
+      relationHeadline = `和數五行【${numPrimary}】對您當下所需的「${fuyi.primaryNeedEl}」略有牽制，建議搭配通關正色柔化`;
     } else {
       score += 2;
       relationTag = '平和無沖';
-      relationHeadline = `和數五行【${numPrimary}】與當下動態氣場平和相安，無顯著衝突`;
+      relationHeadline = `和數五行【${numPrimary}】與您當下氣場平和相安，沒有明顯衝突`;
     }
   }
 
   const needPresence = numberAnalysis.hetuElPct[fuyi.primaryNeedEl] || 0;
   if (needPresence >= 25) score += 4;
   if (numSecondary === fuyi.primaryNeedEl || numSecondary === fuyi.secondaryNeedEl) score += 3;
-
   score = clamp(score, 56, 96);
 
-  let grade = '平和適用';
+  let grade = '平穩可用';
   if (score >= 87) grade = '上佳共振';
-  else if (score >= 79) grade = '良性助益';
-  else if (score >= 71) grade = '平穩可用';
+  else if (score >= 80) grade = '良性助益';
+  else if (score >= 72) grade = '平穩可用';
   else grade = '偏耗宜調';
 
-  // 科學和數合五行通關解法
+  // 3. 明確「是否需要更換」三級篤定判語（使用者一眼看懂）
+  let replaceVerdict;
+  if (score >= 82) {
+    replaceVerdict = {
+      code: 'keep',
+      badge: '安心沿用・無須更換',
+      title: `這組${numberAnalysis.typeMeta.label}與您相當契合，請放心繼續使用`,
+      desc: `分數達 ${score} 分，能持續為您補足關鍵底氣與順暢氣場，不必花費心思換號，日常善用下方正色即可放大優勢。`,
+      color: '#1E5A34',
+      bg: '#EDF7F0',
+      border: '#8AB999',
+    };
+  } else if (score >= 72) {
+    replaceVerdict = {
+      code: 'tune',
+      badge: '平穩可用・無須急換',
+      title: `這組${numberAnalysis.typeMeta.label}整體平穩可用，無須急著更換`,
+      desc: `分數為 ${score} 分，沒有顯著沖剋問題；只要搭配下方的「五行通關正色」與日常方位微調，就能讓這組號碼用得更順手。若未來剛好有換號或換約計畫，再趁機挑選 85 分以上組合即可。`,
+      color: '#7D5718',
+      bg: '#FCF6E8',
+      border: '#D4B475',
+    };
+  } else {
+    replaceVerdict = {
+      code: 'replace',
+      badge: '建議評估更換或調頻',
+      title: `這組${numberAnalysis.typeMeta.label}目前偏耗心力，建議評估更換或強化通關`,
+      desc: `分數為 ${score} 分，號碼主氣與您這段時間的動態五行略有拉扯，長期高頻使用容易覺得事倍功半。若為可更換的手機門號、車牌或新租處，建議直接用本系統多試幾組候選號碼挑出 82 分以上；若暫時無法更換，務必依下方通關法柔化。`,
+      color: '#9A3426',
+      bg: '#FDF0EE',
+      border: '#DCA7A0',
+    };
+  }
+
+  // 4. 具體說明這組數字「實際幫到我們哪一方面」與「要留意哪一點」
+  const numRelToDm = getElRelation(dmEl, numPrimary);
+  const palace = numberAnalysis.mainPalaceMeta;
+  const helpByRole = {
+    resource: { title: '貴人運與內心定力', desc: '在溝通協調與遇到卡關時，較容易遇見明理貴人指點，讓您思緒更清楚、少走冤枉路。' },
+    same: { title: '自信氣場與行動底氣', desc: '能幫您穩住個人立場與抗壓性，面對競爭或談判時更有底氣，不容易被旁人牽著走。' },
+    output: { title: '口才表達與創意變現', desc: '有助於提升個人魅力、專業說服力與客戶好感度，讓您的才華與服務更容易被看見。' },
+    wealth: { title: '務實談判與財流進帳', desc: '強化對金錢與資源的敏銳度，利於業務報價、促成合作成交與累積實質收入。' },
+    power: { title: '事業秩序與專業威信', desc: '能為您帶來規律與責任感，利於建立專業形象、管理團隊與對接正規大客戶。' },
+  };
+  const roleHelp = helpByRole[numRelToDm.code] || helpByRole.same;
+
+  const helpAreas = [
+    {
+      title: `主落宮助力：${palace.domain}`,
+      desc: `總合數歸一落於洛書「${palace.num}${palace.gua}宮（${palace.dir}）」，在日常生活中特別有助於「${palace.role}」。`,
+    },
+    {
+      title: `五行對應助力：${roleHelp.title}`,
+      desc: `號碼主氣屬【${numPrimary}】，對您本命「${dmEl}」形成「${numRelToDm.role}」能量，${roleHelp.desc}`,
+    },
+  ];
+
+  const watchOutPoint = score >= 80
+    ? `本組號碼整體助力鮮明，唯一提醒是在順風時保持謙和與財務紀律，把好運穩穩留存下來。`
+    : numPrimary === fuyi.cautionEl
+      ? `因號碼主氣【${numPrimary}】與您當下偏重的五行重疊，高頻使用時容易放大急躁感或額外開銷，談重要合約與金錢往來務必多留一天緩衝再拍板。`
+      : `這組號碼雖無大礙，但在「${fuyi.primaryNeedEl}」行上的直接推力稍嫌溫吞，遇到關鍵轉折期宜搭配下方正色與方位借力。`;
+
+  // 5. 科學和數合五行通關解法
   let bridgeEl = fuyi.primaryNeedEl;
   let solutionLogic = '';
   if (numPrimary === fuyi.cautionEl) {
     bridgeEl = getChildEl(fuyi.cautionEl);
-    solutionLogic = `因原數字【${numPrimary}】與當下偏重五行同頻，依五行生剋「貪生忘剋」通關法則，取【${bridgeEl}】作為居中轉化之橋（${numPrimary}生${bridgeEl}），將多餘阻力導流為正向動能。`;
+    solutionLogic = `這組數字的【${numPrimary}】氣與您當下偏重的五行重疊，依五行「相生通關」原理，我們取【${bridgeEl}】作為居中轉化的橋樑（${numPrimary}生${bridgeEl}），把原本消耗心力的壓力，溫和轉化成推動您前進的助力。`;
   } else if (score >= 80) {
     bridgeEl = fuyi.primaryNeedEl;
-    solutionLogic = `本組切身數字與您當下動態五行相當契合，宜再以【${bridgeEl}】行正色與方位呼應放大優勢，順勢推進關鍵目標。`;
+    solutionLogic = `這組切身數字與您當下的動態五行相當合拍，只要再以【${bridgeEl}】行正色與吉方輕輕呼應，就能把這份順風優勢放大到最大。`;
   } else {
     bridgeEl = fuyi.primaryNeedEl;
-    solutionLogic = `建議以當下最需之【${bridgeEl}】行作為平衡主軸，補強原數列在「${fuyi.primaryNeedEl}」行上的不足，使八字與切身數字形成流暢閉環。`;
+    solutionLogic = `建議以您當下最需要的【${bridgeEl}】行作為生活調頻主軸，補足這組號碼在「${fuyi.primaryNeedEl}」行上的不足，讓本命八字與切身數字彼此呼應、越用越順。`;
   }
 
   const colorInfo = FIVE_COLOR_INFO[bridgeEl] || { name: '大地明黃（土）', hex: '#B68A3E', desc: '厚實穩重' };
@@ -597,6 +654,11 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
     relationTag,
     relationHeadline,
     postNumberPct,
+    postSamePartyPct,
+    postOtherPartyPct,
+    replaceVerdict,
+    helpAreas,
+    watchOutPoint,
     bridgeEl,
     colorInfo,
     recommendDir,
@@ -607,7 +669,7 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
 }
 
 // =====================================================================
-// 五、一生八步大運完整五行生剋 × 動態五行扶抑總覽（新增核心區塊）
+// 五、一生八步大運完整五行生剋 × 動態五行扶抑總覽
 // =====================================================================
 export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear) {
   const dmEl = bazi.dayMasterEl;
@@ -654,9 +716,9 @@ export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear) {
     const isCurrent = currentYear >= dy.startYear && currentYear <= endYear;
 
     const shengKeLabel = `干「${dy.stem}${dy.stemEl}」${stemRel.role}・支「${dy.branch}${dy.branchEl}」${branchRel.role}`;
-    const shengKeExplain = `此十年大運天干「${dy.stem}（${dy.stemEl}）」對日主「${dmStem}${dmEl}」為【${stemRel.label}（${stemRel.role}）】，${stemRel.desc}；地支「${dy.branch}（${dy.branchEl}）」為根基氣場，屬【${branchRel.label}（${branchRel.role}）】，${branchRel.desc}。${dyBranchHits.length > 0 ? `與原局地支構成「${dyBranchHits.slice(0, 2).join('、')}」，此十年環境與人生角色多見實質牽動。` : '與原局地支無劇烈沖激，十年節奏相對平穩有序。'}`;
+    const shengKeExplain = `這十年大運的天干「${dy.stem}（${dy.stemEl}）」對您的本命「${dmStem}${dmEl}」形成【${stemRel.label}（${stemRel.role}）】，${stemRel.desc}；地支「${dy.branch}（${dy.branchEl}）」則是這十年的底層大環境，屬【${branchRel.label}（${branchRel.role}）】，${branchRel.desc}。${dyBranchHits.length > 0 ? `與原局構成「${dyBranchHits.slice(0, 2).join('、')}」，代表這十年生活重心與事業角色容易迎來實質轉變。` : '與原局地支沒有劇烈沖激，十年步調相對平穩有序。'}`;
 
-    const fuyiExplain = `【${fuyi.fuyiMode}】進入「${dy.pillar}」大運後，同黨動態佔比調整為 ${fuyi.samePartyPct}%（異黨 ${fuyi.otherPartyPct}%），氣候偏向「${fuyi.climateLabel}」。此十年最宜以「${fuyi.primaryNeedEl}」行主導平衡、輔以「${fuyi.secondaryNeedEl}」行流通；「${fuyi.cautionEl}」行偏旺，行事須避過度執著與冒進。`;
+    const fuyiExplain = `【${fuyi.fuyiMode}】進入「${dy.pillar}」大運後，您的動態底氣佔比為 ${fuyi.samePartyPct}%（異黨 ${fuyi.otherPartyPct}%），氣候偏向「${fuyi.climateLabel}」。這十年最建議以「${fuyi.primaryNeedEl}」行貫穿事業與生活主軸、輔以「${fuyi.secondaryNeedEl}」行調和；「${fuyi.cautionEl}」行偏旺，行事放寬心態、不硬碰硬就最穩妥。`;
 
     const liunianSummaries = (dy.liunian || []).map((ln) => {
       const lnFuyi = evaluateDynamicFuyi(bazi, { dayun: dy, liunian: ln });
