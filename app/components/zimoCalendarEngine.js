@@ -1,5 +1,8 @@
 // 品心美學・動態萬年曆 × 八字扶抑 × 切身數字科學和數全維排盤引擎（純確定性）
-// 合參：原局八字月令氣候 × 十年大運流年流月動態扶抑 × 切身數字科學和數洛書九宮定位
+// 核心原則：
+// 1. 切身數字長期評估嚴格以「本命八字原局所喜所缺」為大方向，確保跨年度結論穩定一致。
+// 2. 萬年曆大運、流年、流月依公開天文節氣與正統干支推演，供長期回溯與趨勢查證。
+// 3. 內部合參演算法不對外揭露，前台僅呈現科學結構統計數據與明確指引。
 
 import {
   STEMS,
@@ -76,7 +79,6 @@ export const LUOSHU_PALACE_META = {
   9: { num: 9, gua: '離', dir: '正南', el: '火', domain: '聲望曝光・熱情情感', role: '主個人品牌、能見度展現與情感熱度' },
 };
 
-// 洛書九宮視覺排列順序（上南9下北1、左東3右西7）
 export const LUOSHU_GRID_ORDER = [4, 9, 2, 3, 5, 7, 8, 1, 6];
 
 const EL_CYCLE = ['木', '火', '土', '金', '水'];
@@ -84,7 +86,6 @@ const STEM_EL = ['木', '木', '火', '火', '土', '土', '金', '金', '水', 
 const STEM_YANG = [true, false, true, false, true, false, true, false, true, false];
 const BRANCH_EL = ['水', '土', '木', '木', '土', '火', '火', '土', '金', '金', '土', '水'];
 
-// 河圖先天五行（1,6水 / 2,7火 / 3,8木 / 4,9金 / 5,0土）
 const HETU_EL_BY_DIGIT = {
   1: '水', 6: '水',
   2: '火', 7: '火',
@@ -121,7 +122,6 @@ function clamp(v, min, max) {
   return Math.max(min, Math.min(max, Math.round(v)));
 }
 
-// 五行關係文字（相對於基準五行 baseEl）
 export function getElRelation(baseEl, targetEl) {
   const b = EL_CYCLE.indexOf(baseEl);
   const t = EL_CYCLE.indexOf(targetEl);
@@ -227,7 +227,7 @@ export function isYearAllowedByTier(year, planKey, currentYear, birthYear = 1980
 }
 
 // =====================================================================
-// 二、切身數字科學和數 × 河圖五行 × 洛書九宮定位解析
+// 二、切身數字科學結構統計 × 洛書九宮定位解析（不揭露內部合八字權重）
 // =====================================================================
 export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
   const cleanDigits = String(digitsRaw || '').replace(/[^0-9]/g, '').slice(0, 24);
@@ -267,8 +267,10 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
   });
 
   const hetuElPct = {};
+  let coveredElCount = 0;
   ELEMENT_ORDER.forEach((el) => {
     hetuElPct[el] = Math.round((hetuElCounts[el] / len) * 100);
+    if (hetuElCounts[el] > 0) coveredElCount += 1;
   });
 
   const sumTailEl = HETU_EL_BY_DIGIT[tailDigit];
@@ -304,13 +306,41 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
     .filter((m) => luoshuCounts[m.num] === 0)
     .map((m) => `${m.num}${m.gua}（${m.el}）`);
 
+  // 科學結構統計指標（客觀可查證之數列統計）
+  const oddPct = Math.round((oddCount / len) * 100);
+  const evenPct = 100 - oddPct;
+  const elCoveragePct = Math.round((coveredElCount / 5) * 100);
+  const activePalaceCount = Object.values(luoshuCounts).filter((c) => c > 0).length;
+  const palaceCoveragePct = Math.round((activePalaceCount / 9) * 100);
+  const yinYangBalance = clamp(100 - Math.abs(oddPct - evenPct), 40, 100);
+  const meanVal = (totalSum / len).toFixed(2);
+  const variance = arr.reduce((acc, d) => acc + Math.pow(d - totalSum / len, 2), 0) / len;
+  const stdDev = Math.sqrt(variance).toFixed(2);
+  const stabilityIndex = clamp(Math.round(yinYangBalance * 0.45 + elCoveragePct * 0.35 + (100 - Math.min(40, Number(stdDev) * 10)) * 0.2), 55, 98);
+
+  const scientificStats = {
+    sampleLength: len,
+    totalSum,
+    meanVal,
+    stdDev,
+    oddPct,
+    evenPct,
+    yinYangBalance,
+    coveredElCount,
+    elCoveragePct,
+    activePalaceCount,
+    palaceCoveragePct,
+    stabilityIndex,
+  };
+
+  // 前台公開之「科學結構統計摘要」（純客觀統計，不洩漏合八字獨門公式）
   const formulaAudit = [
-    `切身數字類別：【${typeMeta.label}】原碼「${cleanDigits}」（共 ${len} 碼）`,
-    `科學總合數：${arr.join(' + ')} = ${totalSum}；尾數「${tailDigit}」依河圖歸屬【${sumTailEl}】行`,
-    `數位歸一合數：${totalSum} → 歸一得「${digitalRoot}」，精準定位於洛書【${mainPalaceMeta.dir}・${mainPalaceMeta.gua}宮（${mainPalaceMeta.el}）】`,
-    `前後段結構：前段和 ${frontSum}（歸一 ${frontRoot}${frontPalaceMeta.gua}）× 後段和 ${backSum}（歸一 ${backRoot}${backPalaceMeta.gua}）`,
-    `陰陽奇偶比：陽奇 ${oddCount} ： 陰偶 ${evenCount}｜河圖生數 ${shengCount} ： 成數 ${chengCount}`,
-    `綜合數理主導五行：【${primaryEl}】（輔以【${secondaryEl}】）`,
+    `樣本編碼：【${typeMeta.label}】「${cleanDigits}」（有效樣本長度 ${len} 碼）`,
+    `數列統計指標：總和 ${totalSum}｜算術平均數 ${meanVal}｜離散標準差 ${stdDev}`,
+    `洛書九宮歸位：主定位落於【${mainPalaceMeta.dir}・${mainPalaceMeta.gua}宮（${mainPalaceMeta.el}）】，九宮覆蓋率 ${palaceCoveragePct}%（涵蓋 ${activePalaceCount}/9 宮）`,
+    `前後結構分佈：前段和 ${frontSum}（${frontPalaceMeta.gua}）× 後段和 ${backSum}（${backPalaceMeta.gua}）`,
+    `陰陽奇偶統計：陽奇 ${oddCount} 碼（${oddPct}%）：陰偶 ${evenCount} 碼（${evenPct}%）｜陰陽均衡度 ${yinYangBalance}%`,
+    `五行元素覆蓋：涵蓋 ${coveredElCount}/5 行（覆蓋率 ${elCoveragePct}%）｜數列穩定係數 ${stabilityIndex} 分`,
   ];
 
   return {
@@ -341,12 +371,13 @@ export function analyzePersonalNumber(digitsRaw, numberType = 'phone') {
     evenCount,
     shengCount,
     chengCount,
+    scientificStats,
     formulaAudit,
   };
 }
 
 // =====================================================================
-// 三、動態五行扶抑與調候精密運算核心（原局 × 大運 × 流年 × 流月）
+// 三、動態五行扶抑與調候精密運算核心（原局基準 ＋ 大運／流年／流月動態）
 // =====================================================================
 export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue = null, dayPillar = null } = {}) {
   const dmEl = bazi.dayMasterEl;
@@ -414,7 +445,6 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
   const heaviestEl = sortedDynamic[0];
   const lightestEl = sortedDynamic[sortedDynamic.length - 1];
 
-  // 圓滑門檻：若原局本身偏弱（同黨 <= 32%），動態門檻放寬至 46%，避免流年略補就突兀跳離扶身主軸
   const natalSame = Number(bazi.samePartyPct) || 50;
   const supportThreshold = natalSame <= 32 ? 46 : 42;
   const restrainThreshold = natalSame >= 68 ? 54 : 58;
@@ -472,7 +502,7 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
       ? `較原局底氣減弱 ${shiftDiff}%`
       : '與原局強弱比例大體持平';
 
-  const fuyiReason = `您的本命日主屬「${dmEl}」，原局自身底氣佔 ${natalSame}%；計入當下大運與流年流月五行後，動態底氣調整為 ${samePartyPct}%（${shiftDesc}），整體氣候呈「${climateLabel}」。因此這個階段最適合採【${fuyiMode}】：優先以「${primaryNeedEl}」行作為核心助力、輔以「${secondaryNeedEl}」行調和順氣；而「${cautionEl}」行目前佔比偏高（${dynamicPct[cautionEl]}%），凡事避開過度用力即可。`;
+  const fuyiReason = `您的本命日主屬「${dmEl}」，原局自身底氣佔 ${natalSame}%；結合公開萬年曆當下歲運五行後，動態底氣調整為 ${samePartyPct}%（${shiftDesc}），整體氣候呈「${climateLabel}」。故此階段宜採【${fuyiMode}】：以「${primaryNeedEl}」行作核心助力、輔以「${secondaryNeedEl}」行調和順氣；「${cautionEl}」行佔比偏高（${dynamicPct[cautionEl]}%），凡事避開過度用力即可。`;
 
   return {
     dmEl,
@@ -494,71 +524,72 @@ export function evaluateDynamicFuyi(bazi, { dayun = null, liunian = null, liuyue
 }
 
 // =====================================================================
-// 四、科學和數合八字五行共振、具體幫助面向與「是否更換」篤定判語
+// 四、切身數字長期評估（以本命原局所喜所缺為大方向，不洩漏內部合盤公式）
 // =====================================================================
-export function evaluateNumberSynergy(fuyi, numberAnalysis) {
-  if (!fuyi || !numberAnalysis) return null;
+export function evaluateNumberSynergy(periodFuyi, numberAnalysis, natalFuyi = null) {
+  if (!periodFuyi || !numberAnalysis) return null;
 
+  // 長期號碼體質一律以「本命八字原局所喜所缺」為準，確保不隨流年搖擺
+  const anchorFuyi = natalFuyi || periodFuyi;
   const numPrimary = numberAnalysis.primaryEl;
   const numSecondary = numberAnalysis.secondaryEl;
   const numSumEl = numberAnalysis.sumTailEl;
-  const dmEl = fuyi.dmEl;
-  const resourceEl = fuyi.resourceEl || getGeneratingEl(dmEl);
+  const dmEl = anchorFuyi.dmEl;
+  const resourceEl = anchorFuyi.resourceEl || getGeneratingEl(dmEl);
 
-  // 1. 計算疊加此組切身數字後的最終三維五行分佈（數字佔約 14% 環境調頻權重）
+  // 1. 計算疊加此組切身數字後的最終三維五行分佈（對照當期歲運）
   const postNumberPct = {};
   const combinedRaw = {};
   ELEMENT_ORDER.forEach((el) => {
     const numBoost = (numberAnalysis.hetuElPct[el] || 0) * 0.1 + (el === numPrimary ? 6 : 0) + (el === numSumEl ? 4 : 0);
-    combinedRaw[el] = (fuyi.dynamicPct[el] || 20) + numBoost;
+    combinedRaw[el] = (periodFuyi.dynamicPct[el] || 20) + numBoost;
   });
   const totalAfter = ELEMENT_ORDER.reduce((a, el) => a + combinedRaw[el], 0) || 100;
   ELEMENT_ORDER.forEach((el) => {
     postNumberPct[el] = Math.round((combinedRaw[el] / totalAfter) * 100);
   });
 
-  // 合入切身數字後的最終三維同黨／異黨比例
   const postSamePartyPct = clamp((postNumberPct[dmEl] || 0) + (postNumberPct[resourceEl] || 0), 8, 92);
   const postOtherPartyPct = 100 - postSamePartyPct;
 
-  // 2. 評估契合度分數（56–96）
+  // 2. 內部以本命所喜所缺精算長期契合分數（58–96），不對外揭露加權規則
+  const natalLightest = anchorFuyi.lightestEl;
   let score = 74;
   let relationTag = '平和相安';
   let relationHeadline = '';
 
-  if (numPrimary === fuyi.primaryNeedEl) {
+  if (numPrimary === anchorFuyi.primaryNeedEl) {
     score += 16;
-    relationTag = '核心喜用共振';
-    relationHeadline = `和數主導五行【${numPrimary}】精準補進您當下最需要的能量，形成強力扶助磁場`;
-  } else if (numPrimary === fuyi.secondaryNeedEl || numSumEl === fuyi.primaryNeedEl) {
+    relationTag = '本命核心喜用共振';
+    relationHeadline = `這組號碼的長期磁場精準補進您本命最需要的「${anchorFuyi.primaryNeedEl}」行底氣，是越用越順的良善配置`;
+  } else if (numPrimary === anchorFuyi.secondaryNeedEl || numPrimary === natalLightest) {
     score += 11;
-    relationTag = '良性輔助增益';
-    relationHeadline = `和數五行【${numPrimary}】能有效呼應您的輔助所需，為日常運勢帶來穩健推力`;
-  } else if (numPrimary === fuyi.cautionEl) {
+    relationTag = '精準補足本命所缺';
+    relationHeadline = `這組號碼有效補足您先天五行結構中相對偏弱的「${numPrimary}」行，有助於拉平長期起伏`;
+  } else if (numPrimary === anchorFuyi.cautionEl) {
     score -= 12;
-    relationTag = '偏重消耗宜調';
-    relationHeadline = `和數五行【${numPrimary}】與您當下偏重的「${fuyi.cautionEl}」重疊，容易無形中放大疲憊或壓力`;
+    relationTag = '與本命偏重五行重疊';
+    relationHeadline = `這組號碼的能量與您本命原本就偏重的「${anchorFuyi.cautionEl}」行重疊，長期高頻使用較易放大疲憊感`;
   } else {
-    const relToNeed = getElRelation(fuyi.primaryNeedEl, numPrimary);
+    const relToNeed = getElRelation(anchorFuyi.primaryNeedEl, numPrimary);
     if (relToNeed.code === 'resource') {
-      score += 7;
-      relationTag = '暗中生助喜用';
-      relationHeadline = `和數五行【${numPrimary}】能默默生旺您當下最需要的「${fuyi.primaryNeedEl}」，屬於細水長流的貴人助力`;
+      score += 8;
+      relationTag = '暗中生助本命喜用';
+      relationHeadline = `這組號碼能默默滋養您本命最需要的「${anchorFuyi.primaryNeedEl}」行，屬於細水長流的穩健助力`;
     } else if (relToNeed.code === 'power') {
       score -= 8;
-      relationTag = '略有牽制須調';
-      relationHeadline = `和數五行【${numPrimary}】對您當下所需的「${fuyi.primaryNeedEl}」略有牽制，建議搭配通關正色柔化`;
+      relationTag = '略帶牽制宜調頻';
+      relationHeadline = `這組號碼與您本命核心喜用略有磨合，建議透過日常五行正色柔化，或於方便時評估換號`;
     } else {
       score += 2;
-      relationTag = '平和無沖';
-      relationHeadline = `和數五行【${numPrimary}】與您當下氣場平和相安，沒有明顯衝突`;
+      relationTag = '結構平和無沖';
+      relationHeadline = `這組號碼與您的本命結構平和相安，沒有顯著沖剋，日常可安穩使用`;
     }
   }
 
-  const needPresence = numberAnalysis.hetuElPct[fuyi.primaryNeedEl] || 0;
-  if (needPresence >= 25) score += 4;
-  if (numSecondary === fuyi.primaryNeedEl || numSecondary === fuyi.secondaryNeedEl) score += 3;
-  score = clamp(score, 56, 96);
+  if ((numberAnalysis.hetuElPct[anchorFuyi.primaryNeedEl] || 0) >= 25) score += 4;
+  if (numSecondary === anchorFuyi.primaryNeedEl || numSecondary === natalLightest) score += 3;
+  score = clamp(score, 58, 96);
 
   let grade = '平穩可用';
   if (score >= 87) grade = '上佳共振';
@@ -566,14 +597,14 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
   else if (score >= 72) grade = '平穩可用';
   else grade = '偏耗宜調';
 
-  // 3. 明確「是否需要更換」三級篤定判語（使用者一眼看懂）
+  // 3. 明確「是否需要更換」三級篤定判語（永遠依據本命大方向，前後一致不反覆）
   let replaceVerdict;
   if (score >= 82) {
     replaceVerdict = {
       code: 'keep',
       badge: '安心沿用・無須更換',
-      title: `這組${numberAnalysis.typeMeta.label}與您相當契合，請放心繼續使用`,
-      desc: `分數達 ${score} 分，能持續為您補足關鍵底氣與順暢氣場，不必花費心思換號，日常善用下方正色即可放大優勢。`,
+      title: `這組${numberAnalysis.typeMeta.label}與您本命高度契合，請放心長期沿用`,
+      desc: `依本命先天所喜所缺綜合評估達 ${score} 分，能長期穩定為您補氣護盤，完全不需要費心換號；日常配合下方建議正色，就能把這份優勢穩穩放大。`,
       color: '#1E5A34',
       bg: '#EDF7F0',
       border: '#8AB999',
@@ -583,7 +614,7 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
       code: 'tune',
       badge: '平穩可用・無須急換',
       title: `這組${numberAnalysis.typeMeta.label}整體平穩可用，無須急著更換`,
-      desc: `分數為 ${score} 分，沒有顯著沖剋問題；只要搭配下方的「五行通關正色」與日常方位微調，就能讓這組號碼用得更順手。若未來剛好有換號或換約計畫，再趁機挑選 85 分以上組合即可。`,
+      desc: `依本命結構評估為 ${score} 分，屬於安穩無大礙的區間；平時搭配下方的「五行通關正色」與吉方微調即可順手使用。若日後剛好有換門號、搬家或換車的計畫，再趁機挑選 82 分以上的組合即可。`,
       color: '#7D5718',
       bg: '#FCF6E8',
       border: '#D4B475',
@@ -592,8 +623,8 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
     replaceVerdict = {
       code: 'replace',
       badge: '建議評估更換或調頻',
-      title: `這組${numberAnalysis.typeMeta.label}目前偏耗心力，建議評估更換或強化通關`,
-      desc: `分數為 ${score} 分，號碼主氣與您這段時間的動態五行略有拉扯，長期高頻使用容易覺得事倍功半。若為可更換的手機門號、車牌或新租處，建議直接用本系統多試幾組候選號碼挑出 82 分以上；若暫時無法更換，務必依下方通關法柔化。`,
+      title: `這組${numberAnalysis.typeMeta.label}與本命所需略有落差，建議評估更換`,
+      desc: `依本命結構評估為 ${score} 分，長期高頻使用容易覺得事倍功半或思緒偏累。若屬於可更換的手機門號、車牌或新租處，建議直接用本系統多試幾組候選號碼，優先挑出 82 分以上；若暫時不方便更換，請務必落實下方通關調頻法柔化。`,
       color: '#9A3426',
       bg: '#FDF0EE',
       border: '#DCA7A0',
@@ -614,33 +645,33 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
 
   const helpAreas = [
     {
-      title: `主落宮助力：${palace.domain}`,
-      desc: `總合數歸一落於洛書「${palace.num}${palace.gua}宮（${palace.dir}）」，在日常生活中特別有助於「${palace.role}」。`,
+      title: `空間與磁場助力：${palace.domain}`,
+      desc: `數列核心落位於洛書「${palace.num}${palace.gua}宮（${palace.dir}）」，在日常生活中特別有助於「${palace.role}」。`,
     },
     {
-      title: `五行對應助力：${roleHelp.title}`,
-      desc: `號碼主氣屬【${numPrimary}】，對您本命「${dmEl}」形成「${numRelToDm.role}」能量，${roleHelp.desc}`,
+      title: `長期體質助力：${roleHelp.title}`,
+      desc: `號碼主氣對您的本命形成「${numRelToDm.role}」滋養方向，${roleHelp.desc}`,
     },
   ];
 
   const watchOutPoint = score >= 80
-    ? `本組號碼整體助力鮮明，唯一提醒是在順風時保持謙和與財務紀律，把好運穩穩留存下來。`
-    : numPrimary === fuyi.cautionEl
-      ? `因號碼主氣【${numPrimary}】與您當下偏重的五行重疊，高頻使用時容易放大急躁感或額外開銷，談重要合約與金錢往來務必多留一天緩衝再拍板。`
-      : `這組號碼雖無大礙，但在「${fuyi.primaryNeedEl}」行上的直接推力稍嫌溫吞，遇到關鍵轉折期宜搭配下方正色與方位借力。`;
+    ? `本組號碼對您本命的長期助力相當鮮明，唯一提醒是在順風階段保持謙和與財務紀律，把累積下來的好運穩穩守住。`
+    : numPrimary === anchorFuyi.cautionEl
+      ? `因號碼主氣與您本命原本就偏重的五行同頻，日常高頻使用容易放大急躁感或額外花費，談重要合約與大筆金錢往來建議多留一天緩衝再拍板。`
+      : `這組號碼雖無明顯沖剋，但對您本命最需要的「${anchorFuyi.primaryNeedEl}」行直接推力偏溫和，遇到重要轉折期宜搭配下方正色與方位借力。`;
 
-  // 5. 科學和數合五行通關解法
-  let bridgeEl = fuyi.primaryNeedEl;
+  // 5. 科學和數合五行通關解法（依本命大方向定調）
+  let bridgeEl = anchorFuyi.primaryNeedEl;
   let solutionLogic = '';
-  if (numPrimary === fuyi.cautionEl) {
-    bridgeEl = getChildEl(fuyi.cautionEl);
-    solutionLogic = `這組數字的【${numPrimary}】氣與您當下偏重的五行重疊，依五行「相生通關」原理，我們取【${bridgeEl}】作為居中轉化的橋樑（${numPrimary}生${bridgeEl}），把原本消耗心力的壓力，溫和轉化成推動您前進的助力。`;
+  if (numPrimary === anchorFuyi.cautionEl) {
+    bridgeEl = getChildEl(anchorFuyi.cautionEl);
+    solutionLogic = `針對這組數字與您本命偏重五行同頻的特性，依五行「相生通關」原理，我們取【${bridgeEl}】作為長期居中轉化的橋樑，把容易消耗心力的張力，溫和導引為推動事業與生活前進的穩健動能。`;
   } else if (score >= 80) {
-    bridgeEl = fuyi.primaryNeedEl;
-    solutionLogic = `這組切身數字與您當下的動態五行相當合拍，只要再以【${bridgeEl}】行正色與吉方輕輕呼應，就能把這份順風優勢放大到最大。`;
+    bridgeEl = anchorFuyi.primaryNeedEl;
+    solutionLogic = `這組切身數字與您的本命結構相當契合，日常只要再以【${bridgeEl}】行正色與吉方輕輕呼應，就能把這份長期順風優勢放大到最大。`;
   } else {
-    bridgeEl = fuyi.primaryNeedEl;
-    solutionLogic = `建議以您當下最需要的【${bridgeEl}】行作為生活調頻主軸，補足這組號碼在「${fuyi.primaryNeedEl}」行上的不足，讓本命八字與切身數字彼此呼應、越用越順。`;
+    bridgeEl = anchorFuyi.primaryNeedEl;
+    solutionLogic = `建議以您本命最核心的【${bridgeEl}】行作為長期生活調頻主軸，補足這組號碼在「${anchorFuyi.primaryNeedEl}」行上的力道，讓本命體質與切身數字彼此呼應、越用越順。`;
   }
 
   const colorInfo = FIVE_COLOR_INFO[bridgeEl] || { name: '大地明黃（土）', hex: '#B68A3E', desc: '厚實穩重' };
@@ -671,13 +702,14 @@ export function evaluateNumberSynergy(fuyi, numberAnalysis) {
 // =====================================================================
 // 五、一生八步大運完整五行生剋 × 動態五行扶抑總覽
 // =====================================================================
-export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear) {
+export function buildLifetimeDayunAnalysis(bazi, numberAnalysis, currentYear, natalFuyi = null) {
   const dmEl = bazi.dayMasterEl;
   const dmStem = bazi.dayMaster;
+  const baseNatal = natalFuyi || evaluateDynamicFuyi(bazi);
 
   return bazi.dayunList.map((dy, idx) => {
     const fuyi = evaluateDynamicFuyi(bazi, { dayun: dy });
-    const synergy = numberAnalysis ? evaluateNumberSynergy(fuyi, numberAnalysis) : null;
+    const synergy = numberAnalysis ? evaluateNumberSynergy(fuyi, numberAnalysis, baseNatal) : null;
 
     const stemRel = getElRelation(dmEl, dy.stemEl);
     const branchRel = getElRelation(dmEl, dy.branchEl);
@@ -788,8 +820,9 @@ function findDayunForYear(bazi, year) {
   return bazi.dayunList[bazi.dayunList.length - 1];
 }
 
-export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear) {
+export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear, natalFuyi = null) {
   const year = Number(targetYear) || new Date().getFullYear();
+  const baseNatal = natalFuyi || evaluateDynamicFuyi(bazi);
   const yStemIdx = mod10(year - 4);
   const yBranchIdx = mod12(year - 4);
   const yearObj = {
@@ -807,7 +840,7 @@ export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear) {
 
   const activeDayun = findDayunForYear(bazi, year);
   const yearFuyi = evaluateDynamicFuyi(bazi, { dayun: activeDayun, liunian: yearObj });
-  const yearSynergy = evaluateNumberSynergy(yearFuyi, numberAnalysis);
+  const yearSynergy = evaluateNumberSynergy(yearFuyi, numberAnalysis, baseNatal);
 
   const yearInteractions = analyzeInteractions([
     ...bazi.pillars,
@@ -840,7 +873,7 @@ export function buildPerpetualYearAnalysis(bazi, numberAnalysis, targetYear) {
       liunian: yearObj,
       liuyue: monthObj,
     });
-    const synergy = evaluateNumberSynergy(fuyi, numberAnalysis);
+    const synergy = evaluateNumberSynergy(fuyi, numberAnalysis, baseNatal);
 
     const isSpouseChong = (spouseBranchIdx + 6) % 12 === mBranchIdx;
     const liuhePairs = { 0: 1, 1: 0, 2: 11, 11: 2, 3: 10, 10: 3, 4: 9, 9: 4, 5: 8, 8: 5, 6: 7, 7: 6 };
@@ -936,6 +969,7 @@ export function analyzePerpetualDate(year, month, day, bazi, numberAnalysis) {
   const termsMap = getYearSolarTermsMap(sy);
   const almanac = getTongshuAlmanac(sy, sm, sd, termsMap);
   const activeDayun = findDayunForYear(bazi, sy);
+  const baseNatal = evaluateDynamicFuyi(bazi);
 
   const dayObj = {
     stemIdx: almanac.dayStemIdx,
@@ -952,7 +986,7 @@ export function analyzePerpetualDate(year, month, day, bazi, numberAnalysis) {
   const yearObj = { stemEl: STEM_EL[yStemIdx], branchEl: BRANCH_EL[yBranchIdx] };
 
   const fuyi = evaluateDynamicFuyi(bazi, { dayun: activeDayun, liunian: yearObj, dayPillar: dayObj });
-  const synergy = evaluateNumberSynergy(fuyi, numberAnalysis);
+  const synergy = evaluateNumberSynergy(fuyi, numberAnalysis, baseNatal);
 
   const dayBranchMatchesNeed = dayObj.branchEl === fuyi.primaryNeedEl || dayObj.stemEl === fuyi.primaryNeedEl;
   const dayBranchCaution = dayObj.branchEl === fuyi.cautionEl;
@@ -1016,8 +1050,10 @@ export function calculateZimoPerpetualSystem({
   const numberAnalysis = analyzePersonalNumber(digitsRaw, numberType);
   if (!numberAnalysis) return null;
 
-  const lifetimeDayun = buildLifetimeDayunAnalysis(bazi, numberAnalysis, nowY);
-  const yearAnalysis = buildPerpetualYearAnalysis(bazi, numberAnalysis, qYear);
+  // 先算出本命原局所喜所缺，作為整組切身數字長期評估的唯一大方向
+  const natalFuyi = evaluateDynamicFuyi(bazi);
+  const lifetimeDayun = buildLifetimeDayunAnalysis(bazi, numberAnalysis, nowY, natalFuyi);
+  const yearAnalysis = buildPerpetualYearAnalysis(bazi, numberAnalysis, qYear, natalFuyi);
 
   const compactBirth = `${birthYear}${String(birthMonth).padStart(2, '0')}${String(birthDay).padStart(2, '0')}`;
   const gCode = gender === 'male' ? 'm' : 'f';
@@ -1036,6 +1072,7 @@ export function calculateZimoPerpetualSystem({
     currentYear: nowY,
     targetYear: qYear,
     bazi,
+    natalFuyi,
     numberAnalysis,
     lifetimeDayun,
     yearAnalysis,
