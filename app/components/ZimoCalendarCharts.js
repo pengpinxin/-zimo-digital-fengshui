@@ -72,20 +72,20 @@ function drawBrandWatermark(ctx, W, H, fontFam, alpha = 0.045) {
 }
 
 // =====================================================================
-// 一、科學和數・洛書九宮定位排盤（直接標示合數落位 × 八字動態喜忌）
+// 一、科學和數・洛書九宮定位排盤（以本命大方向標註喜忌，長期穩定一致）
 // =====================================================================
 export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
   if (!numberAnalysis || !fuyi) return null;
 
   const getPalaceFuyiBadge = (el) => {
     if (el === fuyi.primaryNeedEl) {
-      return { text: '核心喜用', bg: '#24613B', fg: '#FCF9F3', border: '#8AB999' };
+      return { text: '本命喜用', bg: '#24613B', fg: '#FCF9F3' };
     }
     if (el === fuyi.secondaryNeedEl) {
-      return { text: '輔益調和', bg: '#855E1E', fg: '#FCF9F3', border: '#D4B475' };
+      return { text: '輔益調和', bg: '#855E1E', fg: '#FCF9F3' };
     }
     if (el === fuyi.cautionEl) {
-      return { text: '偏重宜防', bg: '#9A3426', fg: '#FCF9F3', border: '#DCA7A0' };
+      return { text: '偏重宜防', bg: '#9A3426', fg: '#FCF9F3' };
     }
     return null;
   };
@@ -96,24 +96,24 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
         #zm-luoshu-board .zlb-header-strip {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
-          margin-bottom: 10px;
+          gap: 7px;
+          margin-bottom: 11px;
         }
         #zm-luoshu-board .zlb-stat {
           background: #F7F1E6;
-          border: 1px solid rgba(140, 106, 62, 0.3);
-          border-radius: 8px;
-          padding: 7px 4px;
+          border: 1px solid rgba(140, 106, 62, 0.34);
+          border-radius: 9px;
+          padding: 9px 4px;
           text-align: center;
         }
         #zm-luoshu-board .zlb-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
+          gap: 7px;
           background: #E2D4B7;
           border: 1.6px solid #9A7234;
-          border-radius: 10px;
-          padding: 6px;
+          border-radius: 11px;
+          padding: 7px;
           box-shadow: 0 3px 12px rgba(58, 40, 29, 0.1);
         }
         #zm-luoshu-board .zlb-cell {
@@ -121,12 +121,12 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
           background: #FFFDF9;
           border: 1px solid rgba(140, 106, 62, 0.34);
           border-radius: 8px;
-          padding: 8px 5px 7px 5px;
+          padding: 9px 6px 8px 6px;
           text-align: center;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          min-height: 106px;
+          min-height: 112px;
         }
         #zm-luoshu-board .zlb-cell.main-hit {
           background: linear-gradient(180deg, #FFF8EA 0%, #F7E5C4 100%);
@@ -140,7 +140,7 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
           background: linear-gradient(180deg, #FFF8EA 0%, #F5E7CC 100%);
         }
         #zm-luoshu-board .zlb-num {
-          font-size: 1.42rem;
+          font-size: 1.52rem;
           font-weight: 900;
           line-height: 1.05;
           font-variant-numeric: tabular-nums;
@@ -150,14 +150,14 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
           flex-wrap: wrap;
           justify-content: center;
           gap: 3px;
-          margin-top: 4px;
+          margin-top: 5px;
         }
         #zm-luoshu-board .zlb-pill {
-          font-size: 0.6rem;
+          font-size: 0.62rem;
           font-weight: 800;
-          padding: 1px 5px;
+          padding: 1px 6px;
           border-radius: 6px;
-          line-height: 1.3;
+          line-height: 1.35;
           white-space: nowrap;
         }
       `}</style>
@@ -165,24 +165,22 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
       {/* 頂部三大科學和數指標 */}
       <div className="zlb-header-strip">
         <div className="zlb-stat">
-          <div style={{ fontSize: '0.66rem', color: '#6E6258' }}>科學總合數</div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#241810' }}>
+          <div style={{ fontSize: '0.7rem', color: '#6E6258', fontWeight: 700 }}>數列總和</div>
+          <div style={{ fontSize: '1.14rem', fontWeight: 900, color: '#241810', marginTop: '2px' }}>
             {numberAnalysis.totalSum}
-            <span style={{ fontSize: '0.68rem', color: '#855E1E', marginLeft: '3px' }}>尾{numberAnalysis.tailDigit}({numberAnalysis.sumTailEl})</span>
+            <span style={{ fontSize: '0.7rem', color: '#855E1E', marginLeft: '3px' }}>尾{numberAnalysis.tailDigit}</span>
           </div>
         </div>
         <div className="zlb-stat" style={{ borderColor: '#9A3426', background: '#FFF9F0' }}>
-          <div style={{ fontSize: '0.66rem', color: '#9A3426', fontWeight: 700 }}>主合數九宮落位</div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 900, color: '#9A3426' }}>
+          <div style={{ fontSize: '0.7rem', color: '#9A3426', fontWeight: 800 }}>主合數九宮落位</div>
+          <div style={{ fontSize: '1.14rem', fontWeight: 900, color: '#9A3426', marginTop: '2px' }}>
             {numberAnalysis.digitalRoot}・{numberAnalysis.mainPalaceMeta.gua}宮
-            <span style={{ fontSize: '0.7rem', marginLeft: '2px' }}>({numberAnalysis.mainPalaceMeta.el})</span>
           </div>
         </div>
         <div className="zlb-stat">
-          <div style={{ fontSize: '0.66rem', color: '#6E6258' }}>動態契合度</div>
-          <div style={{ fontSize: '1.05rem', fontWeight: 900, color: synergy?.score >= 80 ? '#24613B' : synergy?.score >= 71 ? '#855E1E' : '#9A3426' }}>
+          <div style={{ fontSize: '0.7rem', color: '#6E6258', fontWeight: 700 }}>本命長期契合</div>
+          <div style={{ fontSize: '1.14rem', fontWeight: 900, color: synergy?.score >= 80 ? '#24613B' : synergy?.score >= 72 ? '#855E1E' : '#9A3426', marginTop: '2px' }}>
             {synergy?.score ?? 75} 分
-            <span style={{ fontSize: '0.68rem', marginLeft: '3px' }}>{synergy?.grade}</span>
           </div>
         </div>
       </div>
@@ -197,7 +195,7 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
               key={p.num}
               className={`zlb-cell${p.isMainSumPalace ? ' main-hit' : ''}${p.el === fuyi.primaryNeedEl ? ' fuyi-good' : ''}`}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.62rem', color: '#6E6258', fontWeight: 700 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.66rem', color: '#6E6258', fontWeight: 700 }}>
                 <span>{p.dir}</span>
                 <span style={{ color: elColor, fontWeight: 800 }}>{p.gua}・{p.el}</span>
               </div>
@@ -206,7 +204,7 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
                 <div className="zlb-num" style={{ color: p.isMainSumPalace ? '#9A3426' : elColor }}>
                   {p.num}
                 </div>
-                <div style={{ fontSize: '0.62rem', color: '#4A3528', fontWeight: 700, marginTop: '2px', lineHeight: 1.2 }}>
+                <div style={{ fontSize: '0.67rem', color: '#4A3528', fontWeight: 700, marginTop: '2px', lineHeight: 1.25 }}>
                   {p.domain.split('・')[0]}
                 </div>
               </div>
@@ -223,10 +221,8 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
                   )}
                 </div>
 
-                <div style={{ fontSize: '0.61rem', color: p.count > 0 ? '#241810' : '#9E9388', fontWeight: p.count > 0 ? 800 : 600, marginTop: '4px' }}>
+                <div style={{ fontSize: '0.64rem', color: p.count > 0 ? '#241810' : '#9E9388', fontWeight: p.count > 0 ? 800 : 600, marginTop: '4px' }}>
                   {p.count > 0 ? `原碼見 ${p.count} 次` : '原碼未見'}
-                  {p.isFrontPalace && !p.isMainSumPalace ? '・前和' : ''}
-                  {p.isBackPalace && !p.isMainSumPalace ? '・後和' : ''}
                 </div>
               </div>
             </div>
@@ -234,14 +230,16 @@ export function ScientificLuoshuBoard({ numberAnalysis, fuyi, synergy }) {
         })}
       </div>
 
-      {/* 底部定位摘要條 */}
-      <div style={{ marginTop: '8px', background: '#F7F1E6', borderRadius: '7px', padding: '7px 10px', fontSize: '0.73rem', color: '#4A3528', lineHeight: 1.6, textAlign: 'center' }}>
-        前段和數 <strong>{numberAnalysis.frontSum}（歸一 {numberAnalysis.frontRoot}{numberAnalysis.frontPalaceMeta.gua}）</strong>
-        <span style={{ margin: '0 6px', color: '#9A7234' }}>×</span>
-        後段和數 <strong>{numberAnalysis.backSum}（歸一 {numberAnalysis.backRoot}{numberAnalysis.backPalaceMeta.gua}）</strong>
-        <span style={{ margin: '0 6px', color: '#9A7234' }}>→</span>
-        主導五行 <strong style={{ color: ELEMENT_COLOR[numberAnalysis.primaryEl] }}>{numberAnalysis.primaryEl}（輔{numberAnalysis.secondaryEl}）</strong>
-      </div>
+      {/* 底部客觀科學結構統計摘要條 */}
+      {numberAnalysis.scientificStats && (
+        <div style={{ marginTop: '9px', background: '#F7F1E6', borderRadius: '8px', padding: '8px 10px', fontSize: '0.76rem', color: '#4A3528', lineHeight: 1.65, textAlign: 'center' }}>
+          陰陽均衡度 <strong>{numberAnalysis.scientificStats.yinYangBalance}%</strong>
+          <span style={{ margin: '0 7px', color: '#B68A3E' }}>｜</span>
+          五行覆蓋率 <strong>{numberAnalysis.scientificStats.elCoveragePct}%</strong>
+          <span style={{ margin: '0 7px', color: '#B68A3E' }}>｜</span>
+          數列穩定係數 <strong style={{ color: '#24613B' }}>{numberAnalysis.scientificStats.stabilityIndex} 分</strong>
+        </div>
+      )}
     </div>
   );
 }
@@ -271,16 +269,16 @@ export function PerpetualTwelveMonthsBoard({
         #zm-months-board .zmb-trend-box {
           background: #FFFDF9;
           border: 1px solid rgba(140, 106, 62, 0.34);
-          border-radius: 9px;
-          padding: 10px 8px 8px 8px;
-          margin-bottom: 10px;
+          border-radius: 10px;
+          padding: 12px 9px 9px 9px;
+          margin-bottom: 11px;
         }
         #zm-months-board .zmb-bars {
           display: grid;
           grid-template-columns: repeat(12, minmax(0, 1fr));
           gap: 3px;
           align-items: end;
-          height: 82px;
+          height: 86px;
           padding-top: 10px;
         }
         #zm-months-board .zmb-bar-col {
@@ -303,7 +301,7 @@ export function PerpetualTwelveMonthsBoard({
         #zm-months-board .zmb-grid {
           display: grid;
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 6px;
+          gap: 7px;
         }
         @media (min-width: 560px) {
           #zm-months-board .zmb-grid {
@@ -313,14 +311,14 @@ export function PerpetualTwelveMonthsBoard({
         #zm-months-board .zmb-card {
           background: #FFFDF9;
           border: 1.2px solid rgba(140, 106, 62, 0.34);
-          border-radius: 9px;
-          padding: 8px 6px;
+          border-radius: 10px;
+          padding: 9px 5px;
           text-align: center;
           cursor: pointer;
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 2px;
+          gap: 3px;
           transition: 0.15s ease;
         }
         #zm-months-board .zmb-card.active {
@@ -330,13 +328,13 @@ export function PerpetualTwelveMonthsBoard({
           box-shadow: 0 4px 12px rgba(58, 40, 29, 0.24);
         }
         #zm-months-board .zmb-card.locked {
-          opacity: 0.78;
+          opacity: 0.8;
         }
       `}</style>
 
       {/* 年度氣場走勢柱狀圖 */}
       <div className="zmb-trend-box">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px', marginBottom: '4px', fontSize: '0.73rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '4px', marginBottom: '5px', fontSize: '0.78rem' }}>
           <strong style={{ color: '#241810' }}>
             {year} 年（{yearObj.pillar}・{activeDayun.pillar}大運）全年十二流月氣場走勢
           </strong>
@@ -347,7 +345,7 @@ export function PerpetualTwelveMonthsBoard({
           {months.map((m, idx) => {
             const tone = getToneColors(m.overallScore);
             const isSel = selectedMonthIdx === idx;
-            const barH = Math.max(18, Math.round(((m.overallScore - 50) / 48) * 58));
+            const barH = Math.max(18, Math.round(((m.overallScore - 50) / 48) * 60));
             return (
               <button
                 key={m.monthLabel}
@@ -356,7 +354,7 @@ export function PerpetualTwelveMonthsBoard({
                 onClick={() => onSelectMonth && onSelectMonth(idx)}
                 title={`${m.monthLabel}（${m.pillar}）：${m.overallScore}分`}
               >
-                <span style={{ fontSize: '0.56rem', fontWeight: 800, color: isSel ? '#9A3426' : '#6E6258', marginBottom: '2px', fontVariantNumeric: 'tabular-nums' }}>
+                <span style={{ fontSize: '0.58rem', fontWeight: 800, color: isSel ? '#9A3426' : '#6E6258', marginBottom: '2px', fontVariantNumeric: 'tabular-nums' }}>
                   {m.overallScore}
                 </span>
                 <div
@@ -367,7 +365,7 @@ export function PerpetualTwelveMonthsBoard({
                     boxShadow: isSel ? '0 0 0 2px #FCE6A6' : 'none',
                   }}
                 />
-                <span style={{ fontSize: '0.57rem', fontWeight: isSel ? 900 : 700, color: isSel ? '#9A3426' : '#4A3528', marginTop: '3px', whiteSpace: 'nowrap' }}>
+                <span style={{ fontSize: '0.6rem', fontWeight: isSel ? 900 : 700, color: isSel ? '#9A3426' : '#4A3528', marginTop: '3px', whiteSpace: 'nowrap' }}>
                   {m.monthLabel.replace('月', '')}
                 </span>
               </button>
@@ -381,6 +379,7 @@ export function PerpetualTwelveMonthsBoard({
         {months.map((m, idx) => {
           const isSel = selectedMonthIdx === idx;
           const tone = getToneColors(m.overallScore);
+          const cleanSolarHint = String(m.solarHint || '').replace(/^次年/, '翌年');
           return (
             <button
               key={m.monthLabel}
@@ -388,24 +387,24 @@ export function PerpetualTwelveMonthsBoard({
               className={`zmb-card${isSel ? ' active' : ''}${isLockedYear ? ' locked' : ''}`}
               onClick={() => onSelectMonth && onSelectMonth(idx)}
             >
-              <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.64rem' }}>
+              <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.68rem', padding: '0 2px' }}>
                 <span style={{ fontWeight: 800, color: isSel ? '#FCE6A6' : '#4A3528' }}>{m.monthLabel}</span>
                 <span style={{ fontWeight: 700, color: isSel ? '#E5C686' : '#855E1E' }}>{m.pillar}</span>
               </div>
 
-              <div style={{ fontSize: '1.14rem', fontWeight: 900, color: isSel ? '#FCE6A6' : tone.text, lineHeight: 1.15, margin: '2px 0', fontVariantNumeric: 'tabular-nums' }}>
+              <div style={{ fontSize: '1.22rem', fontWeight: 900, color: isSel ? '#FCE6A6' : tone.text, lineHeight: 1.15, margin: '2px 0', fontVariantNumeric: 'tabular-nums' }}>
                 {m.overallScore}
-                <span style={{ fontSize: '0.66rem', fontWeight: 700, marginLeft: '2px' }}>分</span>
+                <span style={{ fontSize: '0.68rem', fontWeight: 700, marginLeft: '2px' }}>分</span>
               </div>
 
               <div style={{ display: 'flex', gap: '3px', flexWrap: 'wrap', justifyContent: 'center' }}>
                 <span
                   style={{
-                    fontSize: '0.6rem',
+                    fontSize: '0.62rem',
                     fontWeight: 800,
-                    padding: '1px 5px',
+                    padding: '1px 6px',
                     borderRadius: '6px',
-                    background: isSel ? 'rgba(252,230,166,0.2)' : tone.badgeBg,
+                    background: isSel ? 'rgba(252,230,166,0.22)' : tone.badgeBg,
                     color: isSel ? '#FCE6A6' : tone.badgeFg,
                     whiteSpace: 'nowrap',
                   }}
@@ -414,11 +413,11 @@ export function PerpetualTwelveMonthsBoard({
                 </span>
                 <span
                   style={{
-                    fontSize: '0.58rem',
+                    fontSize: '0.6rem',
                     fontWeight: 700,
-                    padding: '1px 4px',
+                    padding: '1px 5px',
                     borderRadius: '6px',
-                    background: isSel ? 'rgba(255,255,255,0.12)' : '#F4ECE0',
+                    background: isSel ? 'rgba(255,255,255,0.14)' : '#F4ECE0',
                     color: isSel ? '#F2DFB8' : '#6E6258',
                     whiteSpace: 'nowrap',
                   }}
@@ -427,8 +426,8 @@ export function PerpetualTwelveMonthsBoard({
                 </span>
               </div>
 
-              <div style={{ fontSize: '0.59rem', color: isSel ? '#E2D0B4' : '#7A6B5C', marginTop: '2px' }}>
-                約 {m.solarHint.slice(0, 5)}
+              <div style={{ fontSize: '0.61rem', color: isSel ? '#E2D0B4' : '#7A6B5C', marginTop: '2px', whiteSpace: 'nowrap' }}>
+                約 {cleanSolarHint}
               </div>
             </button>
           );
@@ -439,42 +438,46 @@ export function PerpetualTwelveMonthsBoard({
 }
 
 // =====================================================================
-// 三、三維五行動態平衡數據儀表板（原局 → 歲運 → 疊加切身數字）
+// 三、三維五行動態平衡數據儀表板（真正三維連動：原局 → 歲運流月 → 合數字）
 // =====================================================================
-export function ThreeDimElementDashboard({ fuyi, synergy, labelPrefix = '本年度' }) {
+export function ThreeDimElementDashboard({ fuyi, synergy, labelPrefix = '當下流月' }) {
   if (!fuyi || !synergy) return null;
+
+  const finalSame = synergy.postSamePartyPct ?? fuyi.samePartyPct;
+  const finalOther = synergy.postOtherPartyPct ?? fuyi.otherPartyPct;
+  const diffFromDynamic = finalSame - fuyi.samePartyPct;
 
   return (
     <div id="zm-3d-dashboard">
       <style jsx global>{`
         #zm-3d-dashboard .z3d-box {
           background: #FFFDF9;
-          border: 1px solid rgba(140, 106, 62, 0.34);
-          border-radius: 9px;
-          padding: 11px 10px;
+          border: 1px solid rgba(140, 106, 62, 0.35);
+          border-radius: 10px;
+          padding: 13px 12px;
         }
         #zm-3d-dashboard .z3d-row {
           display: grid;
-          grid-template-columns: 36px 1fr 116px;
-          gap: 8px;
+          grid-template-columns: 38px 1fr 124px;
+          gap: 9px;
           align-items: center;
-          padding: 6px 0;
-          border-bottom: 1px dashed rgba(140, 106, 62, 0.2);
+          padding: 7px 0;
+          border-bottom: 1px dashed rgba(140, 106, 62, 0.22);
         }
         #zm-3d-dashboard .z3d-row:last-child { border-bottom: none; }
         #zm-3d-dashboard .z3d-badge-el {
-          width: 32px;
-          height: 32px;
+          width: 34px;
+          height: 34px;
           border-radius: 50%;
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 0.9rem;
+          font-size: 0.94rem;
           font-weight: 800;
           border: 1.5px solid currentColor;
         }
         #zm-3d-dashboard .z3d-track {
-          height: 8px;
+          height: 9px;
           background: #EDE3D2;
           border-radius: 6px;
           overflow: hidden;
@@ -484,37 +487,44 @@ export function ThreeDimElementDashboard({ fuyi, synergy, labelPrefix = '本年�
 
       <div className="z3d-box">
         {/* 動態扶抑機制頭條 */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '10px' }}>
           <div>
-            <div style={{ fontSize: '0.7rem', color: '#6E6258', fontWeight: 700 }}>{labelPrefix}動態扶抑判定</div>
-            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#9A3426' }}>{fuyi.fuyiMode}</div>
+            <div style={{ fontSize: '0.74rem', color: '#6E6258', fontWeight: 700 }}>{labelPrefix}三維動態扶抑</div>
+            <div style={{ fontSize: '1.02rem', fontWeight: 900, color: '#9A3426', marginTop: '2px' }}>{fuyi.fuyiMode}</div>
           </div>
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.68rem', color: '#6E6258' }}>氣候調候</div>
-            <div style={{ fontSize: '0.76rem', fontWeight: 800, color: '#4A3528' }}>{fuyi.climateLabel}</div>
+            <div style={{ fontSize: '0.7rem', color: '#6E6258' }}>節氣氣候調候</div>
+            <div style={{ fontSize: '0.8rem', fontWeight: 800, color: '#4A3528', marginTop: '2px' }}>{fuyi.climateLabel}</div>
           </div>
         </div>
 
-        {/* 動態同黨／異黨能量比例條 */}
-        <div style={{ background: '#F7F1E6', borderRadius: '8px', padding: '8px 9px', marginBottom: '10px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.72rem', fontWeight: 800, color: '#241810', marginBottom: '4px' }}>
-            <span>動態同黨 {fuyi.samePartyPct}%（日主＋印星）</span>
-            <span>動態異黨 {fuyi.otherPartyPct}%（食傷財官）</span>
+        {/* 三維合參最終底氣比例條（已含原局＋歲運流月＋切身數字） */}
+        <div style={{ background: '#F7F1E6', borderRadius: '9px', padding: '10px 11px', marginBottom: '11px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.76rem', fontWeight: 800, color: '#241810', marginBottom: '5px' }}>
+            <span>
+              三維合數後底氣 {finalSame}%
+              {diffFromDynamic !== 0 && (
+                <span style={{ fontSize: '0.68rem', color: diffFromDynamic > 0 ? '#24613B' : '#9A3426', marginLeft: '4px' }}>
+                  ({diffFromDynamic > 0 ? `+${diffFromDynamic}%` : `${diffFromDynamic}%`})
+                </span>
+              )}
+            </span>
+            <span>外在動能 {finalOther}%</span>
           </div>
-          <div style={{ height: '10px', borderRadius: '7px', overflow: 'hidden', display: 'flex', background: '#E5D9C4' }}>
-            <div style={{ width: `${fuyi.samePartyPct}%`, background: 'linear-gradient(90deg, #9A3426 0%, #C86C4A 100%)' }} />
-            <div style={{ width: `${fuyi.otherPartyPct}%`, background: 'linear-gradient(90deg, #3D6B99 0%, #244C73 100%)' }} />
+          <div style={{ height: '11px', borderRadius: '7px', overflow: 'hidden', display: 'flex', background: '#E5D9C4' }}>
+            <div style={{ width: `${finalSame}%`, background: 'linear-gradient(90deg, #9A3426 0%, #C86C4A 100%)' }} />
+            <div style={{ width: `${finalOther}%`, background: 'linear-gradient(90deg, #3D6B99 0%, #244C73 100%)' }} />
           </div>
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '8px', flexWrap: 'wrap', marginTop: '6px', fontSize: '0.71rem', fontWeight: 700 }}>
-            <span style={{ color: '#24613B' }}>第一喜用：{fuyi.primaryNeedEl}</span>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: '10px', flexWrap: 'wrap', marginTop: '7px', fontSize: '0.75rem', fontWeight: 800 }}>
+            <span style={{ color: '#24613B' }}>當期核心喜用：{fuyi.primaryNeedEl}</span>
             <span style={{ color: '#855E1E' }}>輔助調和：{fuyi.secondaryNeedEl}</span>
             <span style={{ color: '#9A3426' }}>偏重宜防：{fuyi.cautionEl}</span>
           </div>
         </div>
 
-        {/* 五行三層對照精密數據（原局 → 歲運 → 疊加數字） */}
-        <div style={{ fontSize: '0.7rem', color: '#6E6258', fontWeight: 700, display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}>
-          <span>五行能量動態演變</span>
+        {/* 五行三層對照精密數據（原局 → 歲運 → 合數字） */}
+        <div style={{ fontSize: '0.74rem', color: '#6E6258', fontWeight: 700, display: 'flex', justifyContent: 'space-between', marginBottom: '5px' }}>
+          <span>五行三維能量演變</span>
           <span>原局 → 歲運 → 合數字</span>
         </div>
 
@@ -533,15 +543,15 @@ export function ThreeDimElementDashboard({ fuyi, synergy, labelPrefix = '本年�
               </div>
 
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginBottom: '4px' }}>
-                  <span style={{ fontSize: '0.75rem', fontWeight: 800, color: '#241810' }}>合數後 {post}%</span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                  <span style={{ fontSize: '0.8rem', fontWeight: 800, color: '#241810' }}>合數後 {post}%</span>
                   {isNeed && (
-                    <span style={{ fontSize: '0.6rem', fontWeight: 800, padding: '1px 5px', borderRadius: '6px', background: '#24613B', color: '#FCF9F3' }}>
+                    <span style={{ fontSize: '0.62rem', fontWeight: 800, padding: '1px 6px', borderRadius: '6px', background: '#24613B', color: '#FCF9F3' }}>
                       核心喜用
                     </span>
                   )}
                   {isWarn && (
-                    <span style={{ fontSize: '0.6rem', fontWeight: 800, padding: '1px 5px', borderRadius: '6px', background: '#9A3426', color: '#FCF9F3' }}>
+                    <span style={{ fontSize: '0.62rem', fontWeight: 800, padding: '1px 6px', borderRadius: '6px', background: '#9A3426', color: '#FCF9F3' }}>
                       偏重宜防
                     </span>
                   )}
@@ -551,7 +561,7 @@ export function ThreeDimElementDashboard({ fuyi, synergy, labelPrefix = '本年�
                 </div>
               </div>
 
-              <div style={{ textAlign: 'right', fontSize: '0.69rem', fontWeight: 700, color: '#4A3528', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+              <div style={{ textAlign: 'right', fontSize: '0.73rem', fontWeight: 700, color: '#4A3528', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                 {natal}% → {dyn}% → <strong style={{ color: col }}>{post}%</strong>
               </div>
             </div>
@@ -567,8 +577,9 @@ export function ThreeDimElementDashboard({ fuyi, synergy, labelPrefix = '本年�
 // =====================================================================
 export async function downloadPerpetualShareCard(systemData, report) {
   if (typeof document === 'undefined' || !systemData || !report) return false;
-  const { bazi, numberAnalysis, yearAnalysis } = systemData;
+  const { bazi, natalFuyi, numberAnalysis, yearAnalysis } = systemData;
   const { year, yearObj, activeDayun, yearFuyi, yearSynergy, avgScore, months } = yearAnalysis;
+  const baseNatal = natalFuyi || yearFuyi;
 
   const W = 1080;
   const H = 1920;
@@ -597,7 +608,6 @@ export async function downloadPerpetualShareCard(systemData, report) {
   drawRoundRect(ctx, 64, 64, W - 128, H - 128, 20);
   ctx.stroke();
 
-  // 底層宣紙品牌浮水印
   drawBrandWatermark(ctx, W, H, fontFam, 0.055);
 
   // 2. 頂部朱紅圓印「品」與標題
@@ -619,7 +629,7 @@ export async function downloadPerpetualShareCard(systemData, report) {
   ctx.fillText('紫墨河洛・動態萬年曆', W / 2, 200);
   ctx.fillStyle = '#855E1E';
   ctx.font = `700 24px ${fontFam}`;
-  ctx.fillText('八字動態扶抑 ・ 科學和數 ・ 合五行全維解盤', W / 2, 244);
+  ctx.fillText('本命八字扶抑 ・ 科學和數 ・ 公開萬年曆全維解盤', W / 2, 244);
 
   // 3. 基本三維定位資訊卡
   ctx.fillStyle = '#FFFDF9';
@@ -632,14 +642,14 @@ export async function downloadPerpetualShareCard(systemData, report) {
   ctx.fillStyle = '#9A3426';
   ctx.font = `800 27px ${fontFam}`;
   ctx.fillText(
-    `${numberAnalysis.typeMeta.label}：${numberAnalysis.cleanDigits} ｜ 總合數 ${numberAnalysis.totalSum} → 歸一 ${numberAnalysis.digitalRoot}${numberAnalysis.mainPalaceMeta.gua}宮`,
+    `${numberAnalysis.typeMeta.label}：${numberAnalysis.cleanDigits} ｜ ${yearSynergy.replaceVerdict.badge}`,
     W / 2,
     312
   );
   ctx.fillStyle = '#4A3528';
   ctx.font = `600 23px ${fontFam}`;
   ctx.fillText(
-    `本命日主：${bazi.dayMaster}${bazi.dayMasterEl} ｜ ${year} 歲次${yearObj.pillar}（${activeDayun.pillar}大運）｜ 契合度 ${yearSynergy.score} 分`,
+    `本命日主：${bazi.dayMaster}${bazi.dayMasterEl} ｜ ${year} 歲次${yearObj.pillar}（${activeDayun.pillar}大運）｜ 本命評分 ${yearSynergy.score} 分`,
     W / 2,
     356
   );
@@ -651,12 +661,12 @@ export async function downloadPerpetualShareCard(systemData, report) {
 
   const gridX = 160;
   const gridY = 448;
-  const gridW = W - 320; // 760
+  const gridW = W - 320;
   const gridPad = 12;
   const gridGap = 10;
   const cellW = (gridW - gridPad * 2 - gridGap * 2) / 3;
   const cellH = 122;
-  const gridH = gridPad * 2 + cellH * 3 + gridGap * 2; // 410
+  const gridH = gridPad * 2 + cellH * 3 + gridGap * 2;
 
   ctx.fillStyle = '#E2D4B7';
   drawRoundRect(ctx, gridX, gridY, gridW, gridH, 18);
@@ -671,8 +681,8 @@ export async function downloadPerpetualShareCard(systemData, report) {
     const x = gridX + gridPad + col * (cellW + gridGap);
     const y = gridY + gridPad + row * (cellH + gridGap);
     const isMain = p.isMainSumPalace;
-    const isNeed = p.el === yearFuyi.primaryNeedEl;
-    const isWarn = p.el === yearFuyi.cautionEl;
+    const isNeed = p.el === baseNatal.primaryNeedEl;
+    const isWarn = p.el === baseNatal.cautionEl;
 
     ctx.fillStyle = isMain ? '#FFF5E0' : isNeed ? '#F0F7F2' : '#FFFDF9';
     ctx.strokeStyle = isMain ? '#9A3426' : isNeed ? '#24613B' : 'rgba(140,106,62,0.4)';
@@ -702,7 +712,7 @@ export async function downloadPerpetualShareCard(systemData, report) {
       subBadge = '★ 主合數落位';
       subColor = '#9A3426';
     } else if (isNeed) {
-      subBadge = '核心喜用宮';
+      subBadge = '本命喜用宮';
       subColor = '#24613B';
     } else if (isWarn) {
       subBadge = '偏重宜防';
@@ -718,11 +728,11 @@ export async function downloadPerpetualShareCard(systemData, report) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#241810';
   ctx.font = `800 26px ${fontFam}`;
-  ctx.fillText(`${year} 年度萬年曆・十二流月氣場走勢（均分 ${avgScore} 分）`, W / 2, calTitleY);
+  ctx.fillText(`${year} 年度公開萬年曆・十二流月氣場走勢（均分 ${avgScore} 分）`, W / 2, calTitleY);
 
   const chartX = 94;
   const chartY = 924;
-  const chartW = W - 188; // 892
+  const chartW = W - 188;
   const chartH = 356;
 
   ctx.fillStyle = '#FFFDF9';
@@ -732,7 +742,6 @@ export async function downloadPerpetualShareCard(systemData, report) {
   ctx.fill();
   ctx.stroke();
 
-  // 水平基準參考線（80分、70分）
   ctx.strokeStyle = 'rgba(140, 106, 62, 0.22)';
   ctx.lineWidth = 1.2;
   [1030, 1110, 1190].forEach((ly) => {
@@ -800,7 +809,7 @@ export async function downloadPerpetualShareCard(systemData, report) {
   ctx.fillStyle = '#F2DFB8';
   ctx.font = `700 26px ${fontFam}`;
   ctx.fillText(
-    `${yearFuyi.fuyiMode.split('（')[0]} ｜ 喜【${yearSynergy.bridgeEl}】通關 ｜ ${yearSynergy.colorInfo.name}`,
+    `${yearSynergy.replaceVerdict.badge} ｜ 喜【${yearSynergy.bridgeEl}】通關 ｜ ${yearSynergy.colorInfo.name}`,
     W / 2,
     boxY + 162
   );
@@ -844,7 +853,6 @@ export async function downloadPerpetualShareCard(systemData, report) {
   ctx.font = `800 28px ${fontFam}`;
   ctx.fillText('www.pengpinxin.com', W / 2, 1830);
 
-  // 表層淡雅浮水印
   drawBrandWatermark(ctx, W, H, fontFam, 0.03);
 
   const link = document.createElement('a');
