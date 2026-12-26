@@ -17,10 +17,18 @@ const PRO_PLANS = {
 
 // 紫墨河洛演數四階官方定價（後端鎖定金額，防止前端竄改）
 const ZIMO_PLANS = {
-  single: { code: 's', name: '紫墨河洛演數（單組深度報告永久保存）', price: 99, days: -1 },
-  month: { code: 'm', name: '紫墨河洛演數（30天不限次通行）', price: 299, days: 30 },
-  year: { code: 'y', name: '紫墨河洛演數（年度 365天通行）', price: 999, days: 365 },
-  lifetime: { code: 'l', name: '紫墨河洛演數（終身永久授權）', price: 1880, days: 0 },
+  single: { code: 's', name: '紫墨河洛演數（單組深度報告永久保存）', price: 180, days: -1 },
+  month: { code: 'm', name: '紫墨河洛演數（30天不限次通行）', price: 480, days: 30 },
+  year: { code: 'y', name: '紫墨河洛演數（年度 365天通行）', price: 1180, days: 365 },
+  lifetime: { code: 'l', name: '紫墨河洛演數（終身永久授權）', price: 1980, days: 0 },
+};
+
+// 正統正規紫微斗數四階官方定價（後端鎖定金額，防止前端竄改）
+const ZIWEI_PLANS = {
+  single: { code: 's', name: '品心正統正規紫微斗數（單命盤全詳批永久保存）', price: 380, days: -1 },
+  month: { code: 'm', name: '品心正統正規紫微斗數（30天不限命盤通行）', price: 780, days: 30 },
+  year: { code: 'y', name: '品心正統正規紫微斗數（年度 365天通行）', price: 1480, days: 365 },
+  lifetime: { code: 'l', name: '品心正統正規紫微斗數（終身永久授權）', price: 2780, days: 0 },
 };
 
 const ZIMO_CAT_CODE = { choice: '0', career: '1', wealth: '2', love: '3' };
@@ -71,6 +79,8 @@ export async function POST(request) {
       proPlan,
       zimoPlan,
       zimoCase,
+      ziweiPlan,
+      ziweiCase,
       itemName,
       totalAmount,
       customerName,
@@ -83,6 +93,7 @@ export async function POST(request) {
 
     const selectedPro = proPlan && PRO_PLANS[proPlan] ? PRO_PLANS[proPlan] : null;
     const selectedZimo = !selectedPro && zimoPlan && ZIMO_PLANS[zimoPlan] ? ZIMO_PLANS[zimoPlan] : null;
+    const selectedZiwei = !selectedPro && !selectedZimo && ziweiPlan && ZIWEI_PLANS[ziweiPlan] ? ZIWEI_PLANS[ziweiPlan] : null;
 
     // 單組紫墨報告必須帶入有效起卦參數（數字＋10碼時間戳記＋類別）
     let zimoDigits = '';
@@ -97,11 +108,27 @@ export async function POST(request) {
       }
     }
 
+    // 單命盤紫微詳批必須帶入有效生辰參數（8碼國曆日期＋時辰索引＋性別）
+    let ziweiDate = '';
+    let ziweiShichen = 6;
+    let ziweiGender = 'f';
+    if (selectedZiwei && ziweiPlan === 'single') {
+      ziweiDate = String(ziweiCase?.compactDate || '').replace(/[^0-9]/g, '');
+      const rawSc = Number(ziweiCase?.shichen ?? 6);
+      ziweiShichen = Number.isFinite(rawSc) ? Math.min(11, Math.max(0, Math.floor(rawSc))) : 6;
+      ziweiGender = ziweiCase?.gender === 'male' || ziweiCase?.gender === 'm' ? 'm' : 'f';
+      if (ziweiDate.length !== 8) {
+        return NextResponse.json({ success: false, error: '單命盤詳批缺少有效的生辰資料，請先排盤再結帳' }, { status: 400 });
+      }
+    }
+
     const amount = selectedPro
       ? selectedPro.price
       : selectedZimo
         ? selectedZimo.price
-        : Math.round(Number(totalAmount) || 0);
+        : selectedZiwei
+          ? selectedZiwei.price
+          : Math.round(Number(totalAmount) || 0);
 
     if (amount <= 0) {
       return NextResponse.json({ success: false, error: '訂單金額無效' }, { status: 400 });
@@ -111,7 +138,9 @@ export async function POST(request) {
       ? selectedPro.name
       : selectedZimo
         ? selectedZimo.name
-        : cleanText(itemName || '品心美學服務與書籍', 200);
+        : selectedZiwei
+          ? selectedZiwei.name
+          : cleanText(itemName || '品心美學服務與書籍', 200);
     const rawRemark = String(remark || note || '').trim();
     const safeRemark = cleanText(rawRemark, 100);
     const ecpayItemName = safeRemark
@@ -119,10 +148,10 @@ export async function POST(request) {
       : rawItemName;
 
     const { tradeDate, compactDate } = getTaiwanDateParts();
-    const prefix = selectedPro ? 'PB' : selectedZimo ? 'ZM' : 'PX';
+    const prefix = selectedPro ? 'PB' : selectedZimo ? 'ZM' : selectedZiwei ? 'ZW' : 'PX';
     const MerchantTradeNo = prefix + compactDate + Math.floor(100 + Math.random() * 900);
 
-    // 1. 寄待付款明細給老師信箱（含完整地址與單組起數資訊）
+    // 1. 寄待付款明細給老師信箱（含完整地址與單盤起數資訊）
     const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
     if (gmailPass) {
       try {
@@ -164,10 +193,15 @@ export async function POST(request) {
       customField3 = `PRO:${proPlan}|${cleanText(shippingAddress, 34)}`;
     } else if (selectedZimo) {
       if (zimoPlan === 'single') {
-        // 最長：ZM:s|24位數|10位時間|1位類別 = 43 字元
         customField3 = `ZM:s|${zimoDigits}|${zimoStamp}|${ZIMO_CAT_CODE[zimoCat]}`;
       } else {
         customField3 = `ZM:${selectedZimo.code}|${cleanText(shippingAddress, 44)}`;
+      }
+    } else if (selectedZiwei) {
+      if (ziweiPlan === 'single') {
+        customField3 = `ZW:s|${ziweiDate}|${ziweiShichen}|${ziweiGender}`;
+      } else {
+        customField3 = `ZW:${selectedZiwei.code}|${cleanText(shippingAddress, 44)}`;
       }
     }
 
@@ -177,14 +211,22 @@ export async function POST(request) {
       MerchantTradeDate: tradeDate,
       PaymentType: 'aio',
       TotalAmount: String(amount),
-      TradeDesc: selectedPro ? 'PinXinProBazi' : selectedZimo ? 'PinXinZimoHeluo' : 'PinXinMeixueOrder',
+      TradeDesc: selectedPro
+        ? 'PinXinProBazi'
+        : selectedZimo
+          ? 'PinXinZimoHeluo'
+          : selectedZiwei
+            ? 'PinXinZiweiDoushu'
+            : 'PinXinMeixueOrder',
       ItemName: ecpayItemName,
       ReturnURL: `${baseUrl}/api/ecpay/callback`,
       ClientBackURL: selectedPro
         ? `${baseUrl}/calendar?tab=pro`
         : selectedZimo
           ? `${baseUrl}/zimo`
-          : `${baseUrl}/order-success?orderno=${MerchantTradeNo}&amount=${amount}`,
+          : selectedZiwei
+            ? `${baseUrl}/ziwei`
+            : `${baseUrl}/order-success?orderno=${MerchantTradeNo}&amount=${amount}`,
       ChoosePayment: 'Credit',
       EncryptType: '1',
       CustomField1: cleanText(customerName, 50),
@@ -197,6 +239,8 @@ export async function POST(request) {
       baseParams.OrderResultURL = `${baseUrl}/api/bazi-license`;
     } else if (selectedZimo) {
       baseParams.OrderResultURL = `${baseUrl}/api/zimo-license`;
+    } else if (selectedZiwei) {
+      baseParams.OrderResultURL = `${baseUrl}/api/ziwei-license`;
     }
 
     if (safeRemark) {
