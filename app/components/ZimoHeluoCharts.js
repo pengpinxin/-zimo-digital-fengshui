@@ -17,6 +17,39 @@ function drawRoundRect(ctx, x, y, w, h, r) {
   ctx.closePath();
 }
 
+// 中文自動換行輔助函式（確保大字指引整齊置中、絕不超出邊框）
+function wrapCanvasText(ctx, text, maxWidth, maxLines = 3) {
+  const chars = Array.from(String(text || '').trim());
+  if (chars.length === 0) return [];
+  const lines = [];
+  let current = '';
+  for (let i = 0; i < chars.length; i += 1) {
+    const next = current + chars[i];
+    if (ctx.measureText(next).width > maxWidth && current) {
+      lines.push(current);
+      current = chars[i];
+      if (lines.length >= maxLines - 1) {
+        const rest = chars.slice(i).join('');
+        if (ctx.measureText(rest).width <= maxWidth) {
+          lines.push(rest);
+        } else {
+          let trimmed = '';
+          for (const ch of rest) {
+            if (ctx.measureText(`${trimmed}${ch}…`).width > maxWidth) break;
+            trimmed += ch;
+          }
+          lines.push(`${trimmed}…`);
+        }
+        return lines;
+      }
+    } else {
+      current = next;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
 // 宣紙淡雅品牌浮水印（裁切於內框之中，不干擾主圖閱讀）
 function drawBrandWatermark(ctx, W, H, fontFam, alpha = 0.045) {
   ctx.save();
@@ -343,7 +376,7 @@ export function HexagramSvg({ hexInfo, movingYao = 0, tiIsUpper = null, width = 
 }
 
 // =====================================================================
-// 四、1080×1920 宣紙卦象分享圖卡下載（含品牌浮水印與正式官網落款）
+// 四、1080×1920 宣紙卦象分享圖卡下載（強化放大底部核心指引・含品牌浮水印與官網）
 // =====================================================================
 export async function downloadZimoShareCard(result, _shareUrl) {
   if (typeof document === 'undefined' || !result) return false;
@@ -381,45 +414,46 @@ export async function downloadZimoShareCard(result, _shareUrl) {
   // 品牌朱紅圓印「品」
   ctx.fillStyle = '#9A3426';
   ctx.beginPath();
-  ctx.arc(W / 2, 165, 48, 0, Math.PI * 2);
+  ctx.arc(W / 2, 138, 42, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = '#D1A954';
   ctx.lineWidth = 4;
   ctx.stroke();
   ctx.fillStyle = '#FCF9F3';
-  ctx.font = `800 46px ${fontFam}`;
+  ctx.font = `800 42px ${fontFam}`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('品', W / 2, 167);
+  ctx.fillText('品', W / 2, 140);
 
   // 標題與正統副標
   ctx.fillStyle = '#241810';
-  ctx.font = `800 58px ${fontFam}`;
-  ctx.fillText('紫墨河洛演數', W / 2, 275);
+  ctx.font = `800 54px ${fontFam}`;
+  ctx.fillText('紫墨河洛演數', W / 2, 226);
   ctx.fillStyle = '#855E1E';
-  ctx.font = `700 28px ${fontFam}`;
-  ctx.fillText('河圖為體 ・ 洛書為用 ・ 指引方向', W / 2, 330);
+  ctx.font = `700 26px ${fontFam}`;
+  ctx.fillText('河圖為體 ・ 洛書為用 ・ 指引方向', W / 2, 276);
 
   // 起卦資訊卡片
   ctx.fillStyle = '#FFFDF9';
   ctx.strokeStyle = 'rgba(140, 106, 62, 0.45)';
   ctx.lineWidth = 2.5;
-  drawRoundRect(ctx, 110, 388, W - 220, 162, 22);
+  drawRoundRect(ctx, 100, 314, W - 200, 118, 20);
   ctx.fill();
   ctx.stroke();
 
+  const digitFontPx = result.digits.cleanDigits.length > 14 ? 23 : 27;
   ctx.fillStyle = '#9A3426';
-  ctx.font = `700 28px ${fontFam}`;
-  ctx.fillText(`問事類別：${result.narrative.catLabel} ｜ 起數：${result.digits.cleanDigits}`, W / 2, 445);
+  ctx.font = `700 ${digitFontPx}px ${fontFam}`;
+  ctx.fillText(`問事類別：${result.narrative.catLabel} ｜ 起數：${result.digits.cleanDigits}`, W / 2, 354);
   ctx.fillStyle = '#4A3528';
-  ctx.font = `600 24px ${fontFam}`;
-  ctx.fillText(`國曆 ${result.time.solarText}（農曆 ${result.time.lunarText}）`, W / 2, 500);
+  ctx.font = `600 23px ${fontFam}`;
+  ctx.fillText(`國曆 ${result.time.solarText}（農曆 ${result.time.lunarText}）`, W / 2, 398);
 
   // 繪製六爻 Canvas 輔助函式
   const drawCanvasHex = (hex, cx, topY, mov) => {
-    const bw = 200;
-    const bh = 20;
-    const gy = 36;
+    const bw = 190;
+    const bh = 18;
+    const gy = 32;
     [5, 4, 3, 2, 1, 0].forEach((idx, order) => {
       const y = topY + order * gy;
       const isM = mov > 0 && idx === mov - 1;
@@ -428,22 +462,22 @@ export async function downloadZimoShareCard(result, _shareUrl) {
         drawRoundRect(ctx, cx - bw / 2, y, bw, bh, 5);
         ctx.fill();
       } else {
-        drawRoundRect(ctx, cx - bw / 2, y, 86, bh, 5);
+        drawRoundRect(ctx, cx - bw / 2, y, 81, bh, 5);
         ctx.fill();
-        drawRoundRect(ctx, cx + 14, y, 86, bh, 5);
+        drawRoundRect(ctx, cx + 14, y, 81, bh, 5);
         ctx.fill();
       }
       if (isM) {
         ctx.fillStyle = '#9A3426';
-        ctx.font = `900 24px ${fontFam}`;
-        ctx.fillText(hex.lines[idx] === 1 ? '○' : '✕', cx + bw / 2 + 26, y + 11);
+        ctx.font = `900 22px ${fontFam}`;
+        ctx.fillText(hex.lines[idx] === 1 ? '○' : '✕', cx + bw / 2 + 24, y + 10);
       }
     });
   };
 
   // 本卦 → 變卦展示框
   ctx.fillStyle = '#FFFDF9';
-  drawRoundRect(ctx, 110, 588, W - 220, 432, 24);
+  drawRoundRect(ctx, 100, 456, W - 200, 376, 22);
   ctx.fill();
   ctx.strokeStyle = 'rgba(140, 106, 62, 0.45)';
   ctx.lineWidth = 2.5;
@@ -451,35 +485,35 @@ export async function downloadZimoShareCard(result, _shareUrl) {
 
   ctx.fillStyle = '#6E6258';
   ctx.font = `700 24px ${fontFam}`;
-  ctx.fillText('本卦（起始現況）', 310, 640);
-  ctx.fillText('變卦（演進趨勢）', 770, 640);
+  ctx.fillText('本卦（起始現況）', 305, 500);
+  ctx.fillText('變卦（演進趨勢）', 775, 500);
 
-  drawCanvasHex(result.ben, 310, 682, result.movingYao);
-  drawCanvasHex(result.bian, 770, 682, 0);
+  drawCanvasHex(result.ben, 305, 534, result.movingYao);
+  drawCanvasHex(result.bian, 775, 534, 0);
 
   ctx.fillStyle = '#9A7234';
-  ctx.font = `800 50px ${fontFam}`;
-  ctx.fillText('→', W / 2, 782);
+  ctx.font = `800 48px ${fontFam}`;
+  ctx.fillText('→', W / 2, 622);
 
   ctx.fillStyle = '#241810';
-  ctx.font = `800 42px ${fontFam}`;
-  ctx.fillText(result.ben.name, 310, 942);
-  ctx.fillText(result.bian.name, 770, 942);
+  ctx.font = `800 40px ${fontFam}`;
+  ctx.fillText(result.ben.name, 305, 760);
+  ctx.fillText(result.bian.name, 775, 760);
 
   ctx.fillStyle = '#855E1E';
   ctx.font = `700 24px ${fontFam}`;
-  ctx.fillText(`第 ${result.movingYao} 爻動（${result.yaoInfo.name}）｜體卦${result.tiTrigram.el}・${result.relBen.label}`, W / 2, 990);
+  ctx.fillText(`第 ${result.movingYao} 爻動（${result.yaoInfo.name}）｜體卦${result.tiTrigram.el}・${result.relBen.label}`, W / 2, 804);
 
   // 洛書九宮盤
   ctx.fillStyle = '#241810';
-  ctx.font = `800 32px ${fontFam}`;
-  ctx.fillText('洛書九宮盤（橫豎斜三數和皆為 15）', W / 2, 1082);
+  ctx.font = `800 30px ${fontFam}`;
+  ctx.fillText('洛書九宮盤（橫豎斜三數和皆為 15）', W / 2, 878);
 
-  const cellSize = 132;
-  const gap = 14;
+  const cellSize = 122;
+  const gap = 12;
   const gridW = cellSize * 3 + gap * 2;
   const gx0 = (W - gridW) / 2;
-  const gy0 = 1124;
+  const gy0 = 912;
 
   LUOSHU_GRID.forEach((cell) => {
     const x = gx0 + cell.col * (cellSize + gap);
@@ -489,48 +523,104 @@ export async function downloadZimoShareCard(result, _shareUrl) {
     ctx.fillStyle = isHit ? ELEMENT_BG[cell.postEl] : '#F7F1E6';
     ctx.strokeStyle = isHit ? ELEMENT_COLOR[cell.postEl] : 'rgba(140, 106, 62, 0.35)';
     ctx.lineWidth = isHit ? 4 : 2;
-    drawRoundRect(ctx, x, y, cellSize, cellSize, 16);
+    drawRoundRect(ctx, x, y, cellSize, cellSize, 15);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#6E6258';
-    ctx.font = `700 18px ${fontFam}`;
-    ctx.fillText(`${cell.dir}・${cell.bagua}`, x + cellSize / 2, y + 30);
+    ctx.font = `700 17px ${fontFam}`;
+    ctx.fillText(`${cell.dir}・${cell.bagua}`, x + cellSize / 2, y + 26);
 
     ctx.fillStyle = ELEMENT_COLOR[cell.postEl];
-    ctx.font = `900 50px ${fontFam}`;
-    ctx.fillText(String(cell.num), x + cellSize / 2, y + 76);
+    ctx.font = `900 46px ${fontFam}`;
+    ctx.fillText(String(cell.num), x + cellSize / 2, y + 68);
 
     ctx.fillStyle = isHit ? '#241810' : '#9B8F83';
-    ctx.font = `700 18px ${fontFam}`;
-    ctx.fillText(isHit ? `出現 ${cnt} 次` : '未見', x + cellSize / 2, y + 112);
+    ctx.font = `700 17px ${fontFam}`;
+    ctx.fillText(isHit ? `出現 ${cnt} 次` : '未見', x + cellSize / 2, y + 102);
   });
 
-  // 核心箴言總評
-  ctx.fillStyle = '#4A3528';
-  drawRoundRect(ctx, 130, 1595, W - 260, 124, 22);
+  // 底部放大核心方向指引區（整張分享圖卡的視覺重點）
+  const boxX = 94;
+  const boxY = 1336;
+  const boxW = W - 188;
+  const boxH = 374;
+
+  const panelBg = ctx.createLinearGradient(boxX, boxY, boxX, boxY + boxH);
+  panelBg.addColorStop(0, '#503829');
+  panelBg.addColorStop(1, '#322117');
+  ctx.fillStyle = panelBg;
+  drawRoundRect(ctx, boxX, boxY, boxW, boxH, 24);
   ctx.fill();
-  ctx.fillStyle = '#F6E6C2';
-  ctx.font = `800 32px ${fontFam}`;
-  ctx.fillText(`節奏總評：${result.narrative.posture}`, W / 2, 1640);
-  ctx.fillStyle = '#FCF7EE';
-  ctx.font = `600 24px ${fontFam}`;
-  ctx.fillText(`本卦「${result.ben.motto}」・變卦「${result.bian.motto}」`, W / 2, 1688);
+
+  ctx.strokeStyle = '#C99E4C';
+  ctx.lineWidth = 3.2;
+  drawRoundRect(ctx, boxX, boxY, boxW, boxH, 24);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(246, 230, 194, 0.28)';
+  ctx.lineWidth = 1.5;
+  drawRoundRect(ctx, boxX + 12, boxY + 12, boxW - 24, boxH - 24, 16);
+  ctx.stroke();
+
+  const directionTag = result.narrative.directionTag || result.narrative.posture;
+  const takeawayText = result.narrative.shareTakeaway || result.narrative.summaryAdvice || result.ben.keyAction;
+
+  // 小標題：紫墨核心方向指引
+  ctx.fillStyle = '#E5C686';
+  ctx.font = `700 25px ${fontFam}`;
+  ctx.fillText('紫墨核心方向指引', W / 2, boxY + 46);
+
+  // 超大主定調（50px，一眼看清進退方向）
+  ctx.fillStyle = '#FCE6A6';
+  ctx.font = `900 50px ${fontFam}`;
+  ctx.fillText(directionTag, W / 2, boxY + 108);
+
+  // 本卦與變卦箴言（30px 清晰呈現）
+  ctx.fillStyle = '#F2DFB8';
+  ctx.font = `700 30px ${fontFam}`;
+  ctx.fillText(`本卦「${result.ben.motto}」轉向「${result.bian.motto}」｜${result.narrative.posture}`, W / 2, boxY + 166);
+
+  // 細金分隔線
+  ctx.strokeStyle = 'rgba(218, 179, 102, 0.48)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(boxX + 64, boxY + 200);
+  ctx.lineTo(boxX + boxW - 64, boxY + 200);
+  ctx.stroke();
+
+  // 核心白話指引（36px 大字自動換行，最多 3 行）
+  ctx.fillStyle = '#FFFDF9';
+  ctx.font = `700 36px ${fontFam}`;
+  let takeawayLines = wrapCanvasText(ctx, takeawayText, boxW - 92, 3);
+  let lineHeight = 52;
+  if (takeawayLines.length >= 3) {
+    ctx.font = `700 32px ${fontFam}`;
+    takeawayLines = wrapCanvasText(ctx, takeawayText, boxW - 88, 3);
+    lineHeight = 46;
+  }
+  const textAreaTop = boxY + 214;
+  const textAreaH = boxH - 228;
+  const blockH = (takeawayLines.length - 1) * lineHeight;
+  const firstLineY = textAreaTop + (textAreaH - blockH) / 2;
+  takeawayLines.forEach((line, idx) => {
+    ctx.fillText(line, W / 2, firstLineY + idx * lineHeight);
+  });
 
   // 底部正式官網落款（不含電話與 LINE）
   ctx.strokeStyle = 'rgba(140, 106, 62, 0.38)';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
-  ctx.moveTo(260, 1748);
-  ctx.lineTo(W - 260, 1748);
+  ctx.moveTo(240, 1744);
+  ctx.lineTo(W - 240, 1744);
   ctx.stroke();
 
   ctx.fillStyle = '#241810';
-  ctx.font = `800 28px ${fontFam}`;
+  ctx.font = `800 30px ${fontFam}`;
   ctx.fillText('品心美學・彭品心老師官方網站', W / 2, 1786);
   ctx.fillStyle = '#855E1E';
-  ctx.font = `700 25px ${fontFam}`;
-  ctx.fillText('www.pengpinxin.com', W / 2, 1828);
+  ctx.font = `800 28px ${fontFam}`;
+  ctx.fillText('www.pengpinxin.com', W / 2, 1830);
 
   // 表層極淡保護浮水印（即使局部裁切亦保有品牌標記）
   drawBrandWatermark(ctx, W, H, fontFam, 0.032);
