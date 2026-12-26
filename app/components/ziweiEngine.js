@@ -4,10 +4,10 @@
 import { solarToLunarExact } from './baziProEngine';
 
 export const ZIWEI_PLANS = [
-  { key: 'single', title: '單命盤全詳批', duration: '綁定本盤永久保存', price: 299, badge: '單盤解鎖', days: -1 },
-  { key: 'month', title: '30 天通行', duration: '30 天不限命盤數', price: 599, badge: '親友合參', days: 30 },
-  { key: 'year', title: '年度通行', duration: '365 天不限次排盤', price: 1280, badge: '推薦・$107/月', days: 365 },
-  { key: 'lifetime', title: '終身永久', duration: '永久免續費', price: 2680, badge: '一次買斷', days: 0 },
+  { key: 'single', title: '單命盤全詳批', duration: '綁定本盤永久保存', price: 880, badge: '單盤解鎖', days: -1 },
+  { key: 'month', title: '30 天通行', duration: '30 天不限命盤數', price: 1580, badge: '親友合參', days: 30 },
+  { key: 'year', title: '年度通行', duration: '365 天不限次排盤', price: 2880, badge: '推薦・$240/月', days: 365 },
+  { key: 'lifetime', title: '終身永久', duration: '永久免續費', price: 5880, badge: '一次買斷', days: 0 },
 ];
 
 export const STEMS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
