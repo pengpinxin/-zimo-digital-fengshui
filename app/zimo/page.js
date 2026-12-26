@@ -106,7 +106,7 @@ function ZimoPerpetualContent() {
   const [mounted, setMounted] = useState(false);
   const [currentYear, setCurrentYear] = useState(2026);
 
-  // 生辰八字檔案（與免費八字、紫微共用本機儲存）
+  // 生辰檔案（與免費八字、紫微共用本機儲存）
   const [profiles, setProfiles] = useState([]);
   const [activeProfileId, setActiveProfileId] = useState('');
   const [showBirthForm, setShowBirthForm] = useState(false);
@@ -133,7 +133,7 @@ function ZimoPerpetualContent() {
   const [selectedDayunIdx, setSelectedDayunIdx] = useState(0);
   const [isSharedView, setIsSharedView] = useState(false);
 
-  // 指定日期萬年曆三維擇日狀態
+  // 指定日期萬年曆擇日狀態
   const [pickMonth, setPickMonth] = useState(1);
   const [pickDay, setPickDay] = useState(1);
 
@@ -382,7 +382,7 @@ function ZimoPerpetualContent() {
     [bYear, bMonth, safeSolarDay]
   );
 
-  // 核心三維計算
+  // 核心排盤計算
   const systemData = useMemo(() => {
     if (!activeSetup) return null;
     return calculateZimoPerpetualSystem({
@@ -452,7 +452,14 @@ function ZimoPerpetualContent() {
 
   const pickedDateAnalysis = useMemo(() => {
     if (!systemData || !isTargetYearUnlocked) return null;
-    return analyzePerpetualDate(targetYear, pickMonth, pickDay, systemData.bazi, systemData.numberAnalysis);
+    return analyzePerpetualDate(
+      targetYear,
+      pickMonth,
+      pickDay,
+      systemData.bazi,
+      systemData.numberAnalysis,
+      systemData.fivePointOrigin
+    );
   }, [systemData, isTargetYearUnlocked, targetYear, pickMonth, pickDay]);
 
   const shareUrl = useMemo(() => {
@@ -645,9 +652,10 @@ function ZimoPerpetualContent() {
     persistSavedNumbers(savedNumbers.filter((x) => x.id !== id));
   };
 
+  // 以下分享與下載功能嚴格限定「已解鎖該年度權限」後方可觸發
   const handleCopyShareLink = async () => {
-    if (!systemData || !shareUrl) return;
-    const text = `我在品心美學・動態萬年曆八字科學和數系統測算【${systemData.numberAnalysis.typeMeta.label} ${systemData.numberAnalysis.cleanDigits}】，本命長期契合度 ${systemData.yearAnalysis.yearSynergy.score} 分（${systemData.yearAnalysis.yearSynergy.replaceVerdict.badge}）：\n${shareUrl}`;
+    if (!isTargetYearUnlocked || !systemData || !shareUrl) return;
+    const text = `我在品心美學・動態萬年曆測算【${systemData.numberAnalysis.typeMeta.label} ${systemData.numberAnalysis.cleanDigits}】，五行生剋評分 ${systemData.yearAnalysis.yearSynergy.score} 分（${systemData.yearAnalysis.yearSynergy.replaceVerdict.badge}）：\n${shareUrl}`;
     try {
       await navigator.clipboard.writeText(text);
       alert('已複製專屬解盤分享連結，可直接貼給親友。');
@@ -657,11 +665,11 @@ function ZimoPerpetualContent() {
   };
 
   const handleNativeShare = async () => {
-    if (!systemData || !shareUrl) return;
+    if (!isTargetYearUnlocked || !systemData || !shareUrl) return;
     if (typeof navigator !== 'undefined' && navigator.share) {
       try {
         await navigator.share({
-          title: `品心美學・動態萬年曆八字科學和數解盤`,
+          title: `品心美學・動態萬年曆全維解盤`,
           text: `${systemData.numberAnalysis.typeMeta.label} ${systemData.numberAnalysis.cleanDigits}｜${report?.masterDirection || ''}`,
           url: shareUrl,
         });
@@ -672,7 +680,7 @@ function ZimoPerpetualContent() {
   };
 
   const handleDownloadCard = async () => {
-    if (!systemData || !report) return;
+    if (!isTargetYearUnlocked || !systemData || !report) return;
     setCardBusy(true);
     try {
       await downloadPerpetualShareCard(systemData, report);
@@ -684,11 +692,11 @@ function ZimoPerpetualContent() {
   };
 
   const handleCopyFullReport = async () => {
-    if (!systemData || !report) return;
+    if (!isTargetYearUnlocked || !systemData || !report) return;
     const text = formatPerpetualTextReport(systemData, report);
     try {
       await navigator.clipboard.writeText(text);
-      alert('已複製完整《動態萬年曆八字科學和數合五行》詳批底稿，可直接貼至備忘錄永久保存。');
+      alert('已複製完整《動態萬年曆三維科學數理》詳批底稿，可直接貼至備忘錄永久保存。');
     } catch (e) {
       alert('複製失敗，請手動選取內容');
     }
@@ -767,7 +775,7 @@ function ZimoPerpetualContent() {
     }
   };
 
-  const scrollToUpgradeBox = (preferPlan = 'lifetime') => {
+  const scrollToUpgradeBox = (preferPlan = 'year') => {
     setSelectedPlan(preferPlan);
     setTimeout(() => {
       document.getElementById('zimo-checkout-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -934,11 +942,12 @@ function ZimoPerpetualContent() {
           background: linear-gradient(180deg, #563E2E 0%, #3A281D 100%);
           color: #FCF7EE;
           border: 1.3px solid #B68A3E;
-          font-size: 0.94rem;
+          font-size: 0.96rem;
           font-weight: 800;
-          letter-spacing: 0.8px;
+          letter-spacing: 1px;
           cursor: pointer;
           box-shadow: 0 3px 10px rgba(58, 40, 29, 0.22);
+          white-space: nowrap;
         }
         #zimo-page .zm-btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
         #zimo-page .zm-btn-soft {
@@ -1084,11 +1093,11 @@ function ZimoPerpetualContent() {
         <div className="zm-banner">
           <h1 className="zm-title">動態萬年曆・八字科學和數</h1>
           <GoldDivider id="div-zimo-perpetual" />
-          <p className="zm-sub">本命八字所喜 ・ 切身數字和數 ・ 公開萬年曆查證</p>
+          <p className="zm-sub">五行生剋 ・ 洛書方位 ・ 公開萬年曆</p>
         </div>
 
         <p style={{ fontSize: '0.88rem', color: '#4A443F', lineHeight: 1.88, textAlign: 'center', textWrap: 'balance', margin: '0 4px 14px 4px' }}>
-          以您的<strong style={{ color: '#241810' }}>本命八字先天所喜所缺</strong>平衡長期使用的<strong style={{ color: '#9A3426' }}>切身真實數字（手機・門牌・車牌・帳務）</strong>，並以<strong style={{ color: '#241810' }}>公開萬年曆大運流年流月</strong>精算每一年、每一月的抉擇、事業、財運與感情走向；有統計依據、經得起歲月回溯，讓您萬事不求人、人生不迷路。
+          依正統<strong style={{ color: '#241810' }}>五行生剋與互補平衡原理</strong>，精準剖析您長期使用的<strong style={{ color: '#9A3426' }}>切身真實數字（手機・門牌・車牌・帳務）</strong>、本命性格特點，並結合<strong style={{ color: '#241810' }}>公開萬年曆大運流年流月</strong>，陪您看清進退方向、安心守福避險。
         </p>
 
         {notice && (
@@ -1106,16 +1115,16 @@ function ZimoPerpetualContent() {
 
         {isSharedView && systemData && (
           <div style={{ background: '#FFF8EA', border: '1.2px dashed #B68A3E', borderRadius: '10px', padding: '10px 12px', marginBottom: '13px', fontSize: '0.82rem', color: '#4A3528', lineHeight: 1.7, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-            <span>您正在檢視分享的三維解盤（{systemData.numberAnalysis.typeMeta.label}：<strong>{systemData.numberAnalysis.cleanDigits}</strong>）。可隨時改輸您的生辰與切身數字。</span>
+            <span>您正在檢視分享的排盤設定（{systemData.numberAnalysis.typeMeta.label}：<strong>{systemData.numberAnalysis.cleanDigits}</strong>）。可隨時改輸您的生辰與切身數字。</span>
             <button type="button" className="zm-btn-soft" onClick={() => setShowBirthForm(true)}>排我的專屬盤</button>
           </div>
         )}
 
-        {/* 步驟一：生辰檔案 × 切身數字三維排盤輸入卡 */}
+        {/* 步驟一：生辰檔案 × 切身數字輸入卡 */}
         <div className="zm-panel">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '11px' }}>
             <h2 style={{ margin: 0, fontSize: '1.04rem', fontWeight: 900, color: '#241810' }}>
-              三維合參設定：本命生辰 × 切身數字
+              三維科學和數排盤設定
             </h2>
             <button
               type="button"
@@ -1145,7 +1154,7 @@ function ZimoPerpetualContent() {
           {!showBirthForm && (
             <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.3)', borderRadius: '9px', padding: '9px 12px', marginBottom: '12px', fontSize: '0.82rem', color: '#241810', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px' }}>
               <span>
-                <strong>目前合參生辰：</strong>
+                <strong>目前排盤生辰：</strong>
                 {pName || '本命檔案'}（國曆 {bYear}/{bMonth}/{safeSolarDay}・{SHICHEN_OPTIONS[bShichen]?.label.split(' ')[0]}・{bGender === 'male' ? '乾造' : '坤造'}）
               </span>
               <span style={{ fontSize: '0.74rem', color: '#24613B', fontWeight: 700 }}>與免費八字自動同步</span>
@@ -1156,7 +1165,7 @@ function ZimoPerpetualContent() {
             {showBirthForm && (
               <div style={{ background: '#FFFDF8', border: '1.2px dashed rgba(168,124,50,0.55)', borderRadius: '10px', padding: '12px 11px', marginBottom: '13px' }}>
                 <div style={{ fontSize: '0.84rem', fontWeight: 800, color: '#4A3528', marginBottom: '8px' }}>
-                  第一步｜設定本命生辰（用於精算本命所喜所缺與一生大運）
+                  第一步｜設定本命生辰
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1.25fr 1fr', gap: '8px', marginBottom: '9px' }}>
                   <input
@@ -1258,7 +1267,7 @@ function ZimoPerpetualContent() {
             {savedNumbers.length > 0 && (
               <div style={{ marginTop: '9px' }}>
                 <div style={{ fontSize: '0.75rem', color: '#6E6258', marginBottom: '5px' }}>
-                  已記憶之切身數字（點擊可快速切換比對不同號碼分數）：
+                  已記憶之切身數字（點擊可快速切換比對不同號碼）：
                 </div>
                 <div className="zm-pill-bar" style={{ marginBottom: 0 }}>
                   {savedNumbers.map((entry) => {
@@ -1287,7 +1296,7 @@ function ZimoPerpetualContent() {
             )}
 
             <button type="submit" className="zm-btn-primary" style={{ marginTop: '12px' }}>
-              啟動三維排盤（本命八字 × 科學和數 × 公開萬年曆）
+              啟動三維科學和數排盤
             </button>
           </form>
         </div>
@@ -1295,7 +1304,7 @@ function ZimoPerpetualContent() {
         {/* ====================== 排盤結果區 ====================== */}
         {systemData && report && (
           <div id="zimo-result-top" style={{ scrollMarginTop: '72px' }}>
-            {/* 免費公開視覺總覽：三維核心定調 ＋ 三大精密定位圖盤 */}
+            {/* 視覺總覽區：未付費僅展示基礎四柱、公開洛書框架與公開萬年曆干支，嚴格隱藏一切核心答案 */}
             <div className="zm-panel">
               <div style={{ background: '#F7F1E6', borderRadius: '9px', padding: '10px 12px', marginBottom: '12px', fontSize: '0.82rem', color: '#241810', lineHeight: 1.72 }}>
                 <div>
@@ -1309,55 +1318,86 @@ function ZimoPerpetualContent() {
                   <span>｜日主 <strong style={{ color: ELEMENT_COLOR[systemData.bazi.dayMasterEl] }}>{systemData.bazi.dayMaster}{systemData.bazi.dayMasterEl}</strong></span>
                 </div>
                 <div>
-                  <strong>合參切身數字：</strong>【{systemData.numberAnalysis.typeMeta.label}】{systemData.numberAnalysis.cleanDigits}
+                  <strong>受測數字：</strong>【{systemData.numberAnalysis.typeMeta.label}】{systemData.numberAnalysis.cleanDigits}
                   <span style={{ marginLeft: '8px', color: '#855E1E', fontWeight: 700 }}>
                     所屬大運：{systemData.yearAnalysis.activeDayun.pillar}（{systemData.yearAnalysis.activeDayun.age}）
                   </span>
                 </div>
               </div>
 
-              {/* 三維核心方向定調深色金邊橫幅 */}
-              <div style={{ background: 'linear-gradient(180deg, #523A2B 0%, #38261B 100%)', color: '#FCF7EE', borderRadius: '11px', padding: '15px 14px', textAlign: 'center', marginBottom: '13px', border: '1.4px solid #C29543' }}>
-                <div style={{ fontSize: '0.75rem', color: '#E5C686', letterSpacing: '1.2px' }}>
-                  {targetYear} 年度三維合參總定調（本命八字 × 公開萬年曆 × 切身數字）
-                </div>
-                <div style={{ fontSize: '1.34rem', fontWeight: 900, color: '#FCE6A6', letterSpacing: '1.6px', marginTop: '4px' }}>
-                  {report.masterDirection}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap', fontSize: '0.82rem', color: '#F2DFB8', marginTop: '7px' }}>
-                  <span>年度萬年曆均分 <strong>{systemData.yearAnalysis.avgScore} 分</strong></span>
-                  <span>｜</span>
-                  <span>本命契合 <strong>{systemData.yearAnalysis.yearSynergy.score} 分（{systemData.yearAnalysis.yearSynergy.replaceVerdict.badge}）</strong></span>
-                </div>
-              </div>
-
-              {/* 圖盤一：科學和數・洛書九宮定位盤（錨定本命原局大方向） */}
-              <div style={{ marginBottom: '16px' }}>
-                <div style={{ fontSize: '0.96rem', fontWeight: 900, color: '#241810', marginBottom: '8px' }}>
-                  一、科學和數・洛書九宮定位排盤
-                </div>
-                <ScientificLuoshuBoard
-                  numberAnalysis={systemData.numberAnalysis}
-                  fuyi={systemData.natalFuyi || systemData.yearAnalysis.yearFuyi}
-                  synergy={systemData.yearAnalysis.yearSynergy}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowAudit((v) => !v)}
-                  style={{ width: '100%', marginTop: '9px', padding: '9px 12px', background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.34)', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, color: '#4A3528', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
-                >
-                  <span>展開客觀科學結構統計數據</span>
-                  <span>{showAudit ? '收合' : '展開'}</span>
-                </button>
-                {showAudit && (
-                  <div style={{ marginTop: '7px', background: '#FFFDF9', border: '1px dashed rgba(140,106,62,0.45)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.8rem', color: '#2B1F17', lineHeight: 1.82 }}>
-                    {systemData.numberAnalysis.formulaAudit.map((line, i) => <div key={i}>・{line}</div>)}
-                  </div>
+              {/* 深色金邊總定調橫幅（未付費嚴格不洩漏分數、判語與方向） */}
+              <div style={{ background: 'linear-gradient(180deg, #523A2B 0%, #38261B 100%)', color: '#FCF7EE', borderRadius: '11px', padding: '15px 14px', textAlign: 'center', marginBottom: '14px', border: '1.4px solid #C29543' }}>
+                {isTargetYearUnlocked ? (
+                  <>
+                    <div style={{ fontSize: '0.78rem', color: '#E5C686', letterSpacing: '1.2px' }}>
+                      {targetYear} 年度三維科學和數總定調
+                    </div>
+                    <div style={{ fontSize: '1.36rem', fontWeight: 900, color: '#FCE6A6', letterSpacing: '1.6px', marginTop: '5px' }}>
+                      {report.masterDirection}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px', fontSize: '0.84rem', color: '#F2DFB8', marginTop: '8px' }}>
+                      <div>年度萬年曆均分 <strong>{systemData.yearAnalysis.avgScore} 分</strong></div>
+                      <div>{systemData.yearAnalysis.yearSynergy.principleLabel}・<strong>{systemData.yearAnalysis.yearSynergy.replaceVerdict.badge}</strong></div>
+                    </div>
+                  </>
+                ) : isAnyUnlocked ? (
+                  <>
+                    <div style={{ fontSize: '0.78rem', color: '#E5C686', letterSpacing: '1.2px' }}>
+                      切身數字長期五行定調（{targetYear} 年度流月待升階）
+                    </div>
+                    <div style={{ fontSize: '1.26rem', fontWeight: 900, color: '#FCE6A6', letterSpacing: '1.4px', marginTop: '5px' }}>
+                      {systemData.yearAnalysis.yearSynergy.replaceVerdict.badge}
+                    </div>
+                    <div style={{ fontSize: '0.82rem', color: '#F2DFB8', marginTop: '7px' }}>
+                      {systemData.yearAnalysis.yearSynergy.principleLabel}（評分 <strong>{systemData.yearAnalysis.yearSynergy.score} 分</strong>）
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div style={{ fontSize: '0.76rem', color: '#E5C686', letterSpacing: '1.2px' }}>
+                      三維科學和數精密演算已完成
+                    </div>
+                    <div style={{ fontSize: '1.24rem', fontWeight: 900, color: '#FCE6A6', letterSpacing: '1.4px', marginTop: '5px' }}>
+                      專屬五行生剋結論・靜待解鎖
+                    </div>
+                    <div style={{ fontSize: '0.8rem', color: '#F2DFB8', marginTop: '7px', lineHeight: 1.6 }}>
+                      解鎖後立即揭曉是否需要更換、五行生剋原理、本命性格與全年萬年曆詳批
+                    </div>
+                  </>
                 )}
               </div>
 
-              {/* 圖盤二：動態萬年曆年度切換與十二流月定位盤 */}
+              {/* 圖盤一：洛書九宮方位與五行生剋定位盤（保留九宮格・零公式外洩・未付費上鎖） */}
+              <div style={{ marginBottom: '16px' }}>
+                <div style={{ fontSize: '0.96rem', fontWeight: 900, color: '#241810', marginBottom: '8px' }}>
+                  一、洛書九宮方位・五行生剋定位盤
+                </div>
+                <ScientificLuoshuBoard
+                  numberAnalysis={systemData.numberAnalysis}
+                  synergy={systemData.yearAnalysis.yearSynergy}
+                  isUnlocked={isAnyUnlocked}
+                />
+
+                {isAnyUnlocked && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setShowAudit((v) => !v)}
+                      style={{ width: '100%', marginTop: '9px', padding: '9px 12px', background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.34)', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 700, color: '#4A3528', cursor: 'pointer', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}
+                    >
+                      <span>展開客觀結構統計摘要</span>
+                      <span>{showAudit ? '收合' : '展開'}</span>
+                    </button>
+                    {showAudit && (
+                      <div style={{ marginTop: '7px', background: '#FFFDF9', border: '1px dashed rgba(140,106,62,0.45)', borderRadius: '8px', padding: '10px 12px', fontSize: '0.8rem', color: '#2B1F17', lineHeight: 1.82 }}>
+                        {report.structureAudit.map((line, i) => <div key={i}>・{line}</div>)}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+
+              {/* 圖盤二：公開萬年曆・十二流月定位盤（未解鎖時只顯示干支與節氣框架） */}
               <div style={{ marginBottom: '16px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
                   <div>
@@ -1432,41 +1472,57 @@ function ZimoPerpetualContent() {
                 />
               </div>
 
-              {/* 圖盤三：三維五行動態平衡數據儀表板（即時連動所選年份＋所選流月） */}
+              {/* 圖盤三：三維五行動態平衡儀表板（未解鎖時顯示上鎖預覽） */}
               <div>
                 <div style={{ fontSize: '0.96rem', fontWeight: 900, color: '#241810', marginBottom: '8px' }}>
-                  三、三維五行動態平衡儀表板（即時連動：{targetYear} 年 {report.activeMonth.monthLabel}）
+                  三、當月五行平衡與動態扶抑儀表板（{targetYear} 年 {report.activeMonth.monthLabel}）
                 </div>
                 <ThreeDimElementDashboard
                   fuyi={report.activeMonth.fuyi}
                   synergy={report.activeMonth.synergy}
                   labelPrefix={`${targetYear} 年 ${report.activeMonth.monthLabel}（${report.activeMonth.pillar}）`}
+                  isUnlocked={isTargetYearUnlocked}
                 />
               </div>
 
-              {/* 分享連結與 9:16 宣紙全維圖卡下載 */}
-              <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed rgba(140,106,62,0.34)' }}>
-                <div className="zm-share-grid">
-                  <button type="button" className="zm-btn-soft" style={{ width: '100%', padding: '10px 6px' }} onClick={handleCopyShareLink}>
-                    複製三維解盤連結
-                  </button>
-                  <button type="button" className="zm-btn-soft" style={{ width: '100%', padding: '10px 6px' }} onClick={handleNativeShare}>
-                    分享給親友
+              {/* 商業把關：分享連結與 9:16 宣紙分享圖卡嚴格限定「付費解鎖後」才會顯示 */}
+              {isTargetYearUnlocked ? (
+                <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed rgba(140,106,62,0.34)' }}>
+                  <div className="zm-share-grid">
+                    <button type="button" className="zm-btn-soft" style={{ width: '100%', padding: '10px 6px' }} onClick={handleCopyShareLink}>
+                      複製解盤分享連結
+                    </button>
+                    <button type="button" className="zm-btn-soft" style={{ width: '100%', padding: '10px 6px' }} onClick={handleNativeShare}>
+                      分享給親友
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className="zm-btn-soft"
+                    style={{ width: '100%', marginTop: '8px', padding: '10px 8px', background: '#FFF8EA', borderColor: '#B68A3E', color: '#241810' }}
+                    disabled={cardBusy}
+                    onClick={handleDownloadCard}
+                  >
+                    {cardBusy ? '正在繪製宣紙全維圖卡...' : '下載 9:16 宣紙萬年曆與九宮定位分享圖卡'}
                   </button>
                 </div>
-                <button
-                  type="button"
-                  className="zm-btn-soft"
-                  style={{ width: '100%', marginTop: '8px', padding: '10px 8px', background: '#FFF8EA', borderColor: '#B68A3E', color: '#241810' }}
-                  disabled={cardBusy}
-                  onClick={handleDownloadCard}
-                >
-                  {cardBusy ? '正在繪製宣紙全維圖卡...' : '下載 9:16 宣紙萬年曆與九宮定位分享圖卡'}
-                </button>
-              </div>
+              ) : (
+                <div style={{ marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed rgba(140,106,62,0.34)', textAlign: 'center' }}>
+                  <button
+                    type="button"
+                    className="zm-btn-primary"
+                    onClick={() => scrollToUpgradeBox(isAnyUnlocked ? 'lifetime' : 'year')}
+                  >
+                    {isAnyUnlocked ? '升級解鎖此年度與專屬分享圖卡' : '立即解鎖完整詳批與專屬分享圖卡'}
+                  </button>
+                  <div style={{ fontSize: '0.75rem', color: '#6E6258', marginTop: '6px' }}>
+                    ※ 9:16 宣紙萬年曆與九宮定位分享圖卡為付費解鎖貴賓專屬權益
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* ====================== 權限門檻判斷 ====================== */}
+            {/* ====================== 權限門檻提示（已付低階但切換至超限年份） ====================== */}
             {isAnyUnlocked && !isTargetYearUnlocked && (
               <div className="zm-panel" style={{ background: 'linear-gradient(180deg, #FFFDF7 0%, #F7ECDA 100%)', border: '1.6px solid #9A3426', textAlign: 'center' }}>
                 <span style={{ display: 'inline-block', padding: '3px 12px', borderRadius: '12px', background: '#9A3426', color: '#FCF9F3', fontSize: '0.75rem', fontWeight: 700, marginBottom: '7px' }}>
@@ -1476,7 +1532,7 @@ function ZimoPerpetualContent() {
                   {targetYear} 年度完整萬年曆詳批需升級權限查看
                 </h3>
                 <p style={{ margin: '0 0 13px 0', fontSize: '0.86rem', color: '#4A3528', lineHeight: 1.78, textWrap: 'balance' }}>
-                  您目前的方案為「<strong>{accessWindow.shortLabel}</strong>」（可完整檢視 {accessWindow.minYear} 至 {accessWindow.maxYear} 年）。升級至「<strong>終身全盤萬年曆（NT$ 8,880）</strong>」即可永久開放一生跨大運全年度、全月份與任意日期三維擇日。
+                  您目前的方案為「<strong>{accessWindow.shortLabel}</strong>」（可完整檢視 {accessWindow.minYear} 至 {accessWindow.maxYear} 年）。升級至「<strong>終身全盤萬年曆（NT$ 8,880）</strong>」即可永久開放一生跨大運全年度、全月份與任意日期擇日。
                 </p>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
                   <button type="button" className="zm-btn-soft" style={{ width: '100%', padding: '10px 6px' }} onClick={() => setTargetYear(currentYear)}>
@@ -1489,10 +1545,10 @@ function ZimoPerpetualContent() {
               </div>
             )}
 
-            {/* ====================== 情況 B：在權限範圍內 → 展示完整大氣詳批 ====================== */}
+            {/* ====================== 付費解鎖後：完整六大權威詳批模組 ====================== */}
             {isTargetYearUnlocked && (
               <div>
-                {/* 模組一：【最醒目結論卡】是否需要更換 × 具體幫助哪一方面 × 客觀科學統計 */}
+                {/* 模組壹：核心結論 — 五行生剋／互補平衡原理 × 是否更換 × 具體影響 */}
                 {(() => {
                   const rv = report.numberStructureReport.replaceVerdict;
                   const st = report.numberStructureReport.scientificStats;
@@ -1500,22 +1556,28 @@ function ZimoPerpetualContent() {
                     <div className="zm-panel">
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
                         <h3 className="zm-sec-title" style={{ margin: 0 }}>
-                          壹、切身數字核心結論：是否更換與具體助力
+                          壹、核心結論：五行生剋原理與是否更換
                         </h3>
                         <button type="button" className="zm-btn-soft" onClick={handleCopyFullReport}>複製完整詳盤底稿</button>
                       </div>
 
-                      {/* 篤定大字判語卡 */}
+                      {/* 醒目大字結論卡（明確標註五行生剋／互補原理） */}
                       <div style={{ background: rv.bg, border: `1.8px solid ${rv.border}`, borderRadius: '11px', padding: '15px 14px', marginBottom: '13px' }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '7px' }}>
-                          <span style={{ display: 'inline-block', padding: '3px 11px', borderRadius: '14px', background: rv.color, color: '#FCF9F3', fontSize: '0.78rem', fontWeight: 800, letterSpacing: '0.5px' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                          <span style={{ display: 'inline-block', padding: '3px 11px', borderRadius: '14px', background: rv.color, color: '#FCF9F3', fontSize: '0.79rem', fontWeight: 800, letterSpacing: '0.5px' }}>
                             {rv.badge}
                           </span>
                           <span style={{ fontSize: '0.96rem', fontWeight: 900, color: rv.color }}>
-                            本命長期評分 {systemData.yearAnalysis.yearSynergy.score} 分
+                            綜合評分 {systemData.yearAnalysis.yearSynergy.score} 分
                           </span>
                         </div>
-                        <div style={{ fontSize: '1.08rem', fontWeight: 900, color: '#241810', lineHeight: 1.45, marginBottom: '6px' }}>
+
+                        {/* 五行生剋原理獨立醒目標籤條 */}
+                        <div style={{ display: 'inline-block', padding: '4px 11px', borderRadius: '8px', background: 'rgba(255,255,255,0.85)', border: `1.2px solid ${rv.border}`, color: rv.color, fontSize: '0.84rem', fontWeight: 900, marginBottom: '9px' }}>
+                          {rv.principleBadge}
+                        </div>
+
+                        <div style={{ fontSize: '1.08rem', fontWeight: 900, color: '#241810', lineHeight: 1.48, marginBottom: '7px' }}>
                           {rv.title}
                         </div>
                         <p className="zm-body" style={{ margin: 0, color: '#2B1F17' }}>
@@ -1523,38 +1585,47 @@ function ZimoPerpetualContent() {
                         </p>
                       </div>
 
-                      {/* 具體幫助了我們哪一方面（條列大字重點卡） */}
+                      {/* 具體幫助或警示面向 */}
                       <div style={{ fontSize: '0.94rem', fontWeight: 900, color: '#241810', marginBottom: '8px' }}>
-                        這組【{systemData.numberAnalysis.typeMeta.label}】具體幫助了您哪些方面？
+                        這組【{systemData.numberAnalysis.typeMeta.label}】在生活中的具體影響：
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: '9px', marginBottom: '12px' }}>
                         {report.numberStructureReport.helpAreas.map((area, i) => (
-                          <div key={i} style={{ background: '#FFFDF9', border: '1px solid rgba(140,106,62,0.34)', borderLeft: '4px solid #24613B', borderRadius: '9px', padding: '12px 13px' }}>
-                            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#1E5A34', marginBottom: '4px' }}>
+                          <div
+                            key={i}
+                            style={{
+                              background: '#FFFDF9',
+                              border: '1px solid rgba(140,106,62,0.34)',
+                              borderLeft: `4px solid ${rv.code === 'replace' ? '#9A3426' : '#24613B'}`,
+                              borderRadius: '9px',
+                              padding: '12px 13px',
+                            }}
+                          >
+                            <div style={{ fontSize: '0.94rem', fontWeight: 800, color: rv.code === 'replace' ? '#9A3426' : '#1E5A34', marginBottom: '4px' }}>
                               {area.title}
                             </div>
                             <div className="zm-body">{area.desc}</div>
                           </div>
                         ))}
-                        <div style={{ background: '#FFF9F0', border: '1px solid rgba(182,138,62,0.42)', borderLeft: '4px solid #9A3426', borderRadius: '9px', padding: '12px 13px' }}>
-                          <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#9A3426', marginBottom: '4px' }}>
-                            日常使用最需要留意的一點
+                        <div style={{ background: '#FFF9F0', border: '1px solid rgba(182,138,62,0.42)', borderLeft: '4px solid #855E1E', borderRadius: '9px', padding: '12px 13px' }}>
+                          <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#855E1E', marginBottom: '4px' }}>
+                            紫墨老師實務提醒
                           </div>
                           <div className="zm-body">{report.numberStructureReport.watchOutPoint}</div>
                         </div>
                       </div>
 
-                      {/* 客觀科學結構統計 4 格數據儀表 */}
+                      {/* 客觀結構統計 4 格數據儀表（零公式外洩） */}
                       {st && (
                         <div>
                           <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#4A3528', marginBottom: '4px' }}>
-                            客觀科學結構統計數據（樣本長度 {st.sampleLength} 碼）
+                            客觀結構統計指標（受測長度 {st.sampleLength} 碼）
                           </div>
                           <div className="zm-stats-4">
                             <div className="zm-stat-tile">
                               <div style={{ fontSize: '0.72rem', color: '#6E6258' }}>陰陽均衡度</div>
                               <div style={{ fontSize: '1.18rem', fontWeight: 900, color: '#241810', marginTop: '2px' }}>{st.yinYangBalance}%</div>
-                              <div style={{ fontSize: '0.68rem', color: '#855E1E' }}>奇{st.oddPct}%：偶{st.evenPct}%</div>
+                              <div style={{ fontSize: '0.68rem', color: '#855E1E' }}>陽{st.oddPct}%：陰{st.evenPct}%</div>
                             </div>
                             <div className="zm-stat-tile">
                               <div style={{ fontSize: '0.72rem', color: '#6E6258' }}>五行覆蓋率</div>
@@ -1562,14 +1633,14 @@ function ZimoPerpetualContent() {
                               <div style={{ fontSize: '0.68rem', color: '#855E1E' }}>涵蓋 {st.coveredElCount}/5 行</div>
                             </div>
                             <div className="zm-stat-tile">
-                              <div style={{ fontSize: '0.72rem', color: '#6E6258' }}>九宮覆蓋率</div>
+                              <div style={{ fontSize: '0.72rem', color: '#6E6258' }}>九宮方位覆蓋</div>
                               <div style={{ fontSize: '1.18rem', fontWeight: 900, color: '#241810', marginTop: '2px' }}>{st.palaceCoveragePct}%</div>
                               <div style={{ fontSize: '0.68rem', color: '#855E1E' }}>涵蓋 {st.activePalaceCount}/9 宮</div>
                             </div>
                             <div className="zm-stat-tile">
-                              <div style={{ fontSize: '0.72rem', color: '#6E6258' }}>數列穩定係數</div>
+                              <div style={{ fontSize: '0.72rem', color: '#6E6258' }}>結構穩定係數</div>
                               <div style={{ fontSize: '1.18rem', fontWeight: 900, color: '#24613B', marginTop: '2px' }}>{st.stabilityIndex} 分</div>
-                              <div style={{ fontSize: '0.68rem', color: '#855E1E' }}>標準差 {st.stdDev}</div>
+                              <div style={{ fontSize: '0.68rem', color: '#855E1E' }}>綜合結構參考</div>
                             </div>
                           </div>
                         </div>
@@ -1583,9 +1654,55 @@ function ZimoPerpetualContent() {
                   );
                 })()}
 
-                {/* 模組二：科學和數合五行通關解法 */}
+                {/* 模組貳：【全新重點】本命性格特點與心性深度解析 */}
+                {report.personalityProfile && (
+                  <div className="zm-panel">
+                    <h3 className="zm-sec-title">貳、本命性格特點與心性深度解析</h3>
+
+                    <div style={{ background: 'linear-gradient(180deg, #FFFDF8 0%, #F7EFE2 100%)', border: '1.3px solid #C29543', borderRadius: '10px', padding: '13px 14px', marginBottom: '12px' }}>
+                      <div style={{ fontSize: '1.04rem', fontWeight: 900, color: '#241810', marginBottom: '7px' }}>
+                        {report.personalityProfile.headline}
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
+                        {report.personalityProfile.keywords.map((kw) => (
+                          <span key={kw} style={{ fontSize: '0.76rem', fontWeight: 800, padding: '3px 10px', borderRadius: '12px', background: '#4A3528', color: '#FCE6A6' }}>
+                            {kw}
+                          </span>
+                        ))}
+                      </div>
+                      <div style={{ fontSize: '0.82rem', color: '#6B4812', fontWeight: 700, lineHeight: 1.65 }}>
+                        {report.personalityProfile.climateNote}
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                      <div style={{ background: '#FFFDF9', border: '1px solid rgba(140,106,62,0.34)', borderRadius: '9px', padding: '12px 14px' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#241810', marginBottom: '4px' }}>一、核心性格底蘊</div>
+                        <div className="zm-body">{report.personalityProfile.coreTrait}</div>
+                      </div>
+                      <div style={{ background: '#FFFDF9', border: '1px solid rgba(140,106,62,0.34)', borderRadius: '9px', padding: '12px 14px' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#1E5A34', marginBottom: '4px' }}>二、天生優勢與致勝舞台</div>
+                        <div className="zm-body">{report.personalityProfile.strengths}</div>
+                      </div>
+                      <div style={{ background: '#FFFDF9', border: '1px solid rgba(140,106,62,0.34)', borderRadius: '9px', padding: '12px 14px' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#855E1E', marginBottom: '4px' }}>三、人際互動與情感特質</div>
+                        <div className="zm-body">{report.personalityProfile.interpersonal}</div>
+                      </div>
+                      <div style={{ background: '#FFF9F0', border: '1px solid rgba(182,138,62,0.42)', borderRadius: '9px', padding: '12px 14px' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#9A3426', marginBottom: '4px' }}>四、須提防的內在盲點</div>
+                        <div className="zm-body">{report.personalityProfile.blindSpot}</div>
+                      </div>
+                      <div style={{ background: '#F7F1E6', borderLeft: '4px solid #9A3426', borderRadius: '9px', padding: '12px 14px' }}>
+                        <div style={{ fontSize: '0.92rem', fontWeight: 900, color: '#4A3528', marginBottom: '4px' }}>五、這組切身數字對您心性的影響</div>
+                        <div className="zm-body">{report.personalityProfile.numberInteraction}</div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* 模組參：五行通關調頻解法 */}
                 <div className="zm-panel">
-                  <h3 className="zm-sec-title">貳、科學和數合五行通關解法</h3>
+                  <h3 className="zm-sec-title">參、五行通關調頻解法</h3>
                   <p className="zm-body" style={{ margin: '0 0 11px 0' }}>
                     {report.scientificSolution.logic}
                   </p>
@@ -1611,11 +1728,11 @@ function ZimoPerpetualContent() {
                   </div>
                 </div>
 
-                {/* 模組三：一生八步大運完整五行生剋 × 動態五行扶抑詳解 */}
+                {/* 模組肆：一生八步大運完整五行生剋 × 動態五行扶抑詳解 */}
                 <div className="zm-panel">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '6px', marginBottom: '8px' }}>
                     <h3 className="zm-sec-title" style={{ margin: 0 }}>
-                      參、一生八步大運・五行生剋與動態扶抑
+                      肆、一生八步大運・五行生剋與動態扶抑
                     </h3>
                     <span style={{ fontSize: '0.75rem', color: '#855E1E', fontWeight: 700 }}>點擊切換各步十年大運</span>
                   </div>
@@ -1715,9 +1832,9 @@ function ZimoPerpetualContent() {
                   )}
                 </div>
 
-                {/* 模組四：公開萬年曆年度總覽 × 選定流月「抉擇・事業・財運・感情」四維深度詳批 */}
+                {/* 模組伍：公開萬年曆年度總覽 × 選定流月「抉擇・事業・財運・感情」四維深度詳批 */}
                 <div className="zm-panel">
-                  <h3 className="zm-sec-title">肆、{report.yearOverview.title}</h3>
+                  <h3 className="zm-sec-title">伍、{report.yearOverview.title}</h3>
                   <div style={{ background: '#FFF8EA', border: '1px solid rgba(182,138,62,0.5)', borderRadius: '8px', padding: '9px 12px', fontSize: '0.82rem', color: '#6B4812', fontWeight: 700, marginBottom: '10px', lineHeight: 1.68 }}>
                     {report.yearOverview.modeHint}
                   </div>
@@ -1787,15 +1904,15 @@ function ZimoPerpetualContent() {
                   </div>
                 </div>
 
-                {/* 模組五：萬年曆指定日期三維擇日檢核 */}
+                {/* 模組陸：萬年曆指定日期擇日檢核 */}
                 <div className="zm-panel">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '11px' }}>
                     <div>
                       <h3 className="zm-sec-title" style={{ margin: 0 }}>
-                        伍、萬年曆指定日期・三維日課擇日檢核
+                        陸、萬年曆指定日期・日課擇日檢核
                       </h3>
                       <div style={{ fontSize: '0.78rem', color: '#6E6258', marginTop: '3px' }}>
-                        簽約、開工、重要談判或約會前，即時驗算該日與您八字及切身數字之契合度
+                        簽約、開工、重要談判或約會前，即時驗算該日吉凶與專屬黃道吉時
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
@@ -1882,7 +1999,7 @@ function ZimoPerpetualContent() {
                     {isAnyUnlocked ? '升級解鎖更大萬年曆年限' : '解鎖動態萬年曆全維深度詳盤'}
                   </span>
                   <h3 style={{ margin: '0 0 6px 0', fontSize: '1.12rem', fontWeight: 900, color: '#241810' }}>
-                    動態萬年曆 × 八字扶抑 × 科學和數合五行永久解盤
+                    動態萬年曆・三維科學和數永久解盤
                   </h3>
                   <p style={{ margin: 0, fontSize: '0.84rem', color: '#4A443F', lineHeight: 1.75, textWrap: 'balance' }}>
                     系統自助精算較老師人工親算（NT$ 1,680 起）更省時實惠；支援反覆切換切身數字比對，萬事不求人、人生不迷路。
@@ -1891,12 +2008,12 @@ function ZimoPerpetualContent() {
 
                 <div style={{ background: '#F7F1E6', border: '1px solid rgba(140,106,62,0.28)', borderRadius: '9px', padding: '12px 14px', fontSize: '0.84rem', lineHeight: 1.84, color: '#1A1816', marginBottom: '12px' }}>
                   <div style={{ fontWeight: 900, color: '#855E1E', marginBottom: '4px' }}>解鎖後立即完整開啟六大旗艦模組：</div>
-                  <div>① <strong>切身數字更換判語與具體助力</strong>：以本命所喜所缺明確告知是否更換與加分面向</div>
-                  <div>② <strong>客觀科學結構統計與五行通關解法</strong>：附正色、方位、生活尾數調頻法</div>
-                  <div>③ <strong>一生八步大運五行生剋與扶抑總表</strong>：看清一生黃金十年與各步流年節奏</div>
-                  <div>④ <strong>公開萬年曆逐月「抉擇・事業・財運・感情」四維詳解</strong>：點選任一月份立見</div>
-                  <div>⑤ <strong>萬年曆指定日期三維擇日</strong>：簽約、談事、約會即時驗算吉時與沖合</div>
-                  <div>⑥ <strong>歷史回溯驗證 ＋ 未來部署 ＋ 一鍵複製全篇底稿</strong></div>
+                  <div>① <strong>五行生剋與互補原理・明確更換判語</strong>：直接揭曉是否需更換及具體助力警示</div>
+                  <div>② <strong>本命性格特點深度解析</strong>：拆解天賦優勢、情感風格、內在盲點與心性影響</div>
+                  <div>③ <strong>洛書九宮方位點亮與五行通關調頻法</strong>：附專屬正色、吉方與生活節律建議</div>
+                  <div>④ <strong>一生八步大運五行生剋與動態扶抑總表</strong>：看清一生黃金十年與逐年流年節奏</div>
+                  <div>⑤ <strong>公開萬年曆逐月四維詳解與日課擇日</strong>：抉擇、事業、財運、愛情一次全解</div>
+                  <div>⑥ <strong>專屬 9:16 宣紙分享圖卡下載 ＋ 一鍵複製完整詳批底稿</strong></div>
                 </div>
 
                 <div style={{ fontSize: '0.86rem', fontWeight: 800, color: '#241810', marginBottom: '5px' }}>
@@ -2015,7 +2132,7 @@ function ZimoPerpetualContent() {
         </div>
 
         <footer style={{ textAlign: 'center', fontSize: '0.78rem', color: '#6E6258', lineHeight: 1.8, paddingTop: '8px' }}>
-          <div>※ 本系統結合正統八字五行生剋、動態扶抑與公開萬年曆推演編寫，屬傳統命理文化與理性思辨參考。</div>
+          <div>※ 本系統依正統五行生剋原理、洛書方位與公開萬年曆推演編寫，屬傳統命理文化與理性思辨參考。</div>
           <div style={{ marginTop: '4px', fontWeight: 700, color: '#4A3528' }}>品心美學工作室（統編：00704948）｜www.pengpinxin.com</div>
         </footer>
       </div>
