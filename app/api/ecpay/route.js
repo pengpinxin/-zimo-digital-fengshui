@@ -25,10 +25,10 @@ const ZIMO_PLANS = {
 
 // 正統正規紫微斗數四階官方定價（後端鎖定金額，防止前端竄改）
 const ZIWEI_PLANS = {
-  single: { code: 's', name: '品心正統正規紫微斗數（單命盤全詳批永久保存）', price: 380, days: -1 },
-  month: { code: 'm', name: '品心正統正規紫微斗數（30天不限命盤通行）', price: 780, days: 30 },
-  year: { code: 'y', name: '品心正統正規紫微斗數（年度 365天通行）', price: 1480, days: 365 },
-  lifetime: { code: 'l', name: '品心正統正規紫微斗數（終身永久授權）', price: 2780, days: 0 },
+  single: { code: 's', name: '品心正統正規紫微斗數（單命盤全詳批永久保存）', price: 880, days: -1 },
+  month: { code: 'm', name: '品心正統正規紫微斗數（30天不限命盤通行）', price: 1580, days: 30 },
+  year: { code: 'y', name: '品心正統正規紫微斗數（年度 365天通行）', price: 2880, days: 365 },
+  lifetime: { code: 'l', name: '品心正統正規紫微斗數（終身永久授權）', price: 5880, days: 0 },
 };
 
 const ZIMO_CAT_CODE = { choice: '0', career: '1', wealth: '2', love: '3' };
