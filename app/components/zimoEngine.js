@@ -10,12 +10,12 @@ import {
 } from './baziProEngine';
 import { buildUpgradedZimoCopy, cleanColorName } from './zimoCopyEngine';
 
-// 四階官方授權方案（與後端 app/api/zimo-license/route.js 鎖定價同步）
+// 四階官方授權方案（與後端 app/api/ecpay/route.js 鎖定價同步）
 export const ZIMO_PLANS = [
-  { key: 'single', title: '單組深度報告', duration: '綁定本組永久保存', price: 199, badge: '單次解鎖', days: -1 },
-  { key: 'month', title: '30 天通行', duration: '30 天不限次起數', price: 499, badge: '密集推演', days: 30 },
-  { key: 'year', title: '年度通行', duration: '365 天不限次', price: 1280, badge: '推薦・$107/月', days: 365 },
-  { key: 'lifetime', title: '終身永久', duration: '永久免續費', price: 2580, badge: '一次買斷', days: 0 },
+  { key: 'single', title: '單組深度報告', duration: '綁定本組永久保存', price: 99, badge: '單次解鎖', days: -1 },
+  { key: 'month', title: '30 天通行', duration: '30 天不限次起數', price: 299, badge: '密集推演', days: 30 },
+  { key: 'year', title: '年度通行', duration: '365 天不限次', price: 999, badge: '推薦・$83/月', days: 365 },
+  { key: 'lifetime', title: '終身永久', duration: '永久免續費', price: 1880, badge: '一次買斷', days: 0 },
 ];
 
 export const ZIMO_CATEGORIES = [
@@ -247,9 +247,9 @@ function getBridgeElement(fromEl, toEl) {
   const a = EL_CYCLE.indexOf(fromEl);
   const b = EL_CYCLE.indexOf(toEl);
   const diff = (b - a + 5) % 5;
-  if (diff === 2) return EL_CYCLE[(a + 1) % 5]; // from 剋 to -> 通關為 from 所生
-  if (diff === 3) return EL_CYCLE[(b + 1) % 5]; // to 剋 from -> 通關為 to 所生
-  return EL_CYCLE[(a + 4) % 5]; // 非剋關係時取生扶主體之元素
+  if (diff === 2) return EL_CYCLE[(a + 1) % 5];
+  if (diff === 3) return EL_CYCLE[(b + 1) % 5];
+  return EL_CYCLE[(a + 4) % 5];
 }
 
 // 依天文月支取得五行旺相休囚死狀態
@@ -382,7 +382,7 @@ export function analyzeDigitsStructure(digitsStr) {
   };
 }
 
-// 依據提問類別、起數結構與本互變錯綜卦產出高差異化結構詳解文案
+// 依據提問類別、起數結構與本互變錯綜卦產出穩重溫潤、方向明確之結構詳解文案
 function buildDetailedNarrative({
   digits,
   stamp,
@@ -411,7 +411,7 @@ function buildDetailedNarrative({
   let posture = '穩健觀察・分步驗證';
   if (rawScore >= 5) posture = '氣機順遂・把握推進';
   else if (rawScore >= 2) posture = '平穩偏進・按章落實';
-  else if (rawScore >= -1) posture = '氣機拉鋸・控險微調';
+  else if (rawScore >= -1) posture = '氣機拉鋸・審時微調';
   else posture = '壓力偏顯・守勢蓄力';
 
   const bridgeColorRaw = FIVE_COLOR_INFO[bridgeEl]?.name || '';
@@ -473,6 +473,10 @@ function buildDetailedNarrative({
     catLabel,
     posture,
     rawScore,
+    directionTag: upgraded.directionTag,
+    directionAdvice: upgraded.directionAdvice,
+    warmClosing: upgraded.warmClosing,
+    shareTakeaway: upgraded.shareTakeaway,
     tiRoleText: `${tiIsUpper ? '上卦' : '下卦'}為體（代表自己／主觀核心，屬${tiEl}，當令處「${tiSeason.state}」）`,
     yongRoleText: `${tiIsUpper ? '下卦' : '上卦'}為用（代表外境／所問之事，屬${yongEl}，當令處「${yongSeason.state}」）`,
     stages,
@@ -484,7 +488,7 @@ function buildDetailedNarrative({
     movingLineLabel: upgraded.movingLineLabel,
     movingLineText: upgraded.movingLineText,
     baziNote,
-    summaryAdvice: upgraded.movingLineText || ben.caution,
+    summaryAdvice: upgraded.directionAdvice || upgraded.movingLineText || ben.caution,
   };
 }
 
@@ -661,13 +665,13 @@ export function formatZimoTextReport(result) {
     `輸入數字：${result.digits.cleanDigits}（總和 ${result.digits.sum}｜數位歸一 ${result.digits.digitalRoot}｜型態：${result.digits.patternTag}）`,
     `起卦天時：國曆 ${result.time.solarText}（農曆 ${result.time.lunarText}｜${result.time.yearPillar}年 ${result.time.monthPillar}月 ${result.time.dayPillar}日）`,
     '------------------------------------',
+    `方向定調：${result.narrative.directionTag || result.narrative.posture}`,
     `本卦：${result.ben.name}（${result.ben.upper.nature}${result.ben.lower.nature}｜${result.ben.motto}）`,
     `互卦：${result.hu.name}（${result.hu.motto}）`,
     `變卦：${result.bian.name}（${result.bian.motto}）｜動爻：第 ${result.movingYao} 爻（${result.yaoInfo.name}）`,
     `錯卦（反面鏡像）：${result.cuo.name}｜綜卦（換位視角）：${result.zong.name}`,
     `體用結構：${result.narrative.tiRoleText}；${result.narrative.yongRoleText}`,
     `關係演進：本卦【${result.relBen.label}】→ 互卦【${result.relHu.label}】→ 變卦【${result.relBian.label}】`,
-    `節奏總評：${result.narrative.posture}`,
     '------------------------------------',
     ...result.narrative.stages.map(s => `${s.stage}｜${s.title}\n${s.body}`),
     '------------------------------------',
