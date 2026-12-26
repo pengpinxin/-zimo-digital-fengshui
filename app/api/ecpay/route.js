@@ -15,12 +15,12 @@ const PRO_PLANS = {
   lifetime: { name: '品心專業八字細盤（終身永久授權）', price: 2980, days: 0 },
 };
 
-// 紫墨河洛演數四階官方定價（後端鎖定金額，防止前端竄改）
+// 動態萬年曆・八字科學和數系統四階官方定價（尊榮旗艦・後端鎖定金額）
 const ZIMO_PLANS = {
-  single: { code: 's', name: '紫墨河洛演數（單組深度報告永久保存）', price: 180, days: -1 },
-  month: { code: 'm', name: '紫墨河洛演數（30天不限次通行）', price: 480, days: 30 },
-  year: { code: 'y', name: '紫墨河洛演數（年度 365天通行）', price: 1180, days: 365 },
-  lifetime: { code: 'l', name: '紫墨河洛演數（終身永久授權）', price: 1980, days: 0 },
+  single: { code: 's', name: '品心動態萬年曆科學和數系統（單盤深度解鎖・前後1年）', price: 1280, days: -1 },
+  month: { code: 'm', name: '品心動態萬年曆科學和數系統（30天通行・前後2年）', price: 2280, days: 30 },
+  year: { code: 'y', name: '品心動態萬年曆科學和數系統（年度訂閱365天・前後3年）', price: 3880, days: 365 },
+  lifetime: { code: 'l', name: '品心動態萬年曆科學和數系統（終身全盤萬年曆）', price: 8880, days: 0 },
 };
 
 // 正統正規紫微斗數四階官方定價（後端鎖定金額，防止前端竄改）
@@ -95,7 +95,7 @@ export async function POST(request) {
     const selectedZimo = !selectedPro && zimoPlan && ZIMO_PLANS[zimoPlan] ? ZIMO_PLANS[zimoPlan] : null;
     const selectedZiwei = !selectedPro && !selectedZimo && ziweiPlan && ZIWEI_PLANS[ziweiPlan] ? ZIWEI_PLANS[ziweiPlan] : null;
 
-    // 單組紫墨報告必須帶入有效起卦參數（數字＋10碼時間戳記＋類別）
+    // 單盤紫墨解鎖必須帶入有效生辰與切身數字參數（數字＋10碼生辰時辰＋性別碼）
     let zimoDigits = '';
     let zimoStamp = '';
     let zimoCat = 'choice';
@@ -104,7 +104,7 @@ export async function POST(request) {
       zimoStamp = String(zimoCase?.stamp || '').replace(/[^0-9]/g, '');
       zimoCat = ZIMO_CAT_CODE[zimoCase?.category] ? zimoCase.category : 'choice';
       if (!zimoDigits || zimoStamp.length !== 10) {
-        return NextResponse.json({ success: false, error: '單組報告缺少有效的起數資料，請先起局再結帳' }, { status: 400 });
+        return NextResponse.json({ success: false, error: '單盤解鎖缺少有效的生辰或切身數字資料，請先完成排盤再結帳' }, { status: 400 });
       }
     }
 
@@ -151,7 +151,7 @@ export async function POST(request) {
     const prefix = selectedPro ? 'PB' : selectedZimo ? 'ZM' : selectedZiwei ? 'ZW' : 'PX';
     const MerchantTradeNo = prefix + compactDate + Math.floor(100 + Math.random() * 900);
 
-    // 1. 寄待付款明細給老師信箱（含完整地址與單盤起數資訊）
+    // 1. 寄待付款明細給老師信箱（含完整地址與單盤資訊）
     const gmailPass = (process.env.GMAIL_APP_PASSWORD || '').replace(/\s+/g, '');
     if (gmailPass) {
       try {
@@ -214,7 +214,7 @@ export async function POST(request) {
       TradeDesc: selectedPro
         ? 'PinXinProBazi'
         : selectedZimo
-          ? 'PinXinZimoHeluo'
+          ? 'PinXinZimoPerpetual'
           : selectedZiwei
             ? 'PinXinZiweiDoushu'
             : 'PinXinMeixueOrder',
